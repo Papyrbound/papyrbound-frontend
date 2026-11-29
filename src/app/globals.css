@@ -32,6 +32,13 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-control: var(--muted);
+  /* Surface roles reuse the existing palette in each theme. */
+  --color-shell: var(--card);
+  --color-surface: var(--background);
+  --color-tray: var(--card);
+  --color-field: var(--muted);
+  --color-border-control: var(--soft-border);
+  --color-text-secondary: var(--muted-foreground);
   --color-surface-soft: var(--muted);
   --color-sidebar: var(--card);
   --color-sidebar-foreground: var(--foreground);
@@ -52,9 +59,9 @@
   --radius-menu: 16px;
   --radius-selection: 12px;
   --radius-section: 16px;
-  --radius-control: 32px;
-  --radius-button: 32px;
-  --radius-dialog: 32px;
+  --radius-control: 12px;
+  --radius-button: 12px;
+  --radius-dialog: 24px;
   --radius-cover: 6px;
   --spacing-control: 2.25rem;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);

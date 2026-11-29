@@ -253,3 +253,24 @@ app-specific calendar dropdowns, tooltip delay, reader context-menu bridge,
 focus restoration and dismissal behavior when updating these components.
 Book-cover rounding remains a content-specific choice; cards, dialogs and
 controls follow the Maia surface and control shapes.
+
+## Surface and hierarchy refinement
+
+The supplied layered desktop UI references refine the Maia foundation. Keep the
+existing Papyrbound palette, with semantic surface roles: `shell` for app chrome,
+`surface` for the content canvas, `tray` for grouped content, `field` for inputs,
+`control` for supporting actions, and `popover` for floating surfaces. Their
+theme-specific values come from the existing color tokens.
+
+Use 24px dialog corners, 16px group/menu corners, 12px controls and 8px menu items
+or segmented-control interiors. This proportional scale overrides the preset's
+blanket pill rounding. Book covers retain their separate 6px token; switches,
+avatars and progress tracks retain their functional shapes.
+
+Group related settings inside one shared surface with subtle row dividers.
+Use compact semibold section labels, medium-weight row titles, and readable
+secondary descriptions. Reserve solid primary buttons for the main action;
+supporting actions use secondary or ghost variants. Status colors convey actual
+meaning, with labels and icons accompanying color. Selection uses a persistent
+surface change, hover uses a separate transient surface, and keyboard focus
+retains a visible ring. Floating surfaces use the shared restrained menu shadow.
