@@ -51,12 +51,12 @@
   --radius-4xl: 32px;
   --radius-menu: 16px;
   --radius-selection: 12px;
-  --radius-section: 24px;
-  --radius-control: 12px;
-  --radius-button: 999px;
-  --radius-dialog: 24px;
+  --radius-section: 16px;
+  --radius-control: 32px;
+  --radius-button: 32px;
+  --radius-dialog: 32px;
   --radius-cover: 6px;
-  --spacing-control: 2rem;
+  --spacing-control: 2.25rem;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-selection: 0 0 0 1px var(--border);
   --shadow-menu: 0 8px 28px -8px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 5%);

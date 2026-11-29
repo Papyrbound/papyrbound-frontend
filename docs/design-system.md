@@ -239,3 +239,17 @@ button and Ctrl/Command+Shift+F restore controls, including from EPUB content.
   certification.
 - This pass verifies the frontend in the browser. It does not replace testing
   the newly styled interface in a fresh native installer.
+
+
+## Active shadcn preset
+
+Preset `bbVJxYW` uses Maia, Inter with inherited heading typography, Lucide,
+default radii, default menu surfaces, and subtle menu highlights. The existing
+Papyrbound light/dark colors and chart colors remain authoritative instead of
+installing the preset's neutral color values.
+
+Shared controls use the official Base UI Maia style recipes. Preserve the
+app-specific calendar dropdowns, tooltip delay, reader context-menu bridge,
+focus restoration and dismissal behavior when updating these components.
+Book-cover rounding remains a content-specific choice; cards, dialogs and
+controls follow the Maia surface and control shapes.
