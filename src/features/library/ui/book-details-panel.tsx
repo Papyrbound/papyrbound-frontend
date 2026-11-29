@@ -120,7 +120,7 @@ export function BookDetailsPanel({
       </div>
       <div className={reading ? "mt-[26px]" : "mt-6"}>
         <p className="h-5 text-xs leading-5 text-muted-foreground">
-          {reading ? "Currently reading" : itemLabel}
+          {reading ? (book.progress >= 100 ? "Finished reading" : "Currently reading") : itemLabel}
         </p>
         <h2
           className={`${reading ? "mt-2.5" : "mt-2"} text-2xl font-semibold leading-[34px]`}
@@ -141,7 +141,7 @@ export function BookDetailsPanel({
         {(reading
           ? [
               [
-                "Current chapter",
+                kind === "comics" ? "Current page" : "Current chapter",
                 book.sourceId ? "Saved in reader" : "Sample title",
               ],
               [
