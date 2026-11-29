@@ -8,10 +8,11 @@ import { useSettingsUI } from "../stores/settings-ui-store";
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 
 import { Switch } from "@/shared/ui/switch";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 
@@ -49,18 +50,28 @@ function SettingsRow({
 }) {
   return (
     <div
-      className={`flex min-h-18 flex-wrap items-center justify-between gap-3 py-4 sm:flex-nowrap sm:gap-5 border-b border-border/60 ${className}`}
+      className={`flex min-h-18 flex-wrap items-center justify-between gap-3 border-b border-border/60 py-4 last:border-0 sm:flex-nowrap sm:gap-5 ${className}`}
     >
-      <div>
+      <div className="min-w-0">
         <h3 className="text-sm font-medium leading-6">{label}</h3>
         {description && (
-          <p className="mt-1 text-xs leading-[18px] text-muted-foreground">
+          <p className="mt-1 text-[13px] leading-5 text-text-secondary">
             {description}
           </p>
         )}
       </div>
       {children}
     </div>
+  );
+}
+
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId} className="mb-3 px-1 text-sm font-semibold leading-5">{title}</h2>
+      <Card className="gap-0 px-5 py-0">{children}</Card>
+    </section>
   );
 }
 
@@ -83,16 +94,13 @@ export function SettingsPage() {
       </header>
       <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
         <div className="space-y-7">
-          <section className="border-b border-border/60 pb-6">
-            <h2 className="mb-2 text-base font-semibold leading-[26px]">
-              Appearance
-            </h2>
+          <SettingsGroup title="Appearance">
             <SettingsRow
               label="Theme"
               description="Choose how Papyrbound looks."
             >
               <div
-                className="flex h-9 w-full shrink-0 sm:w-[280px] rounded-button bg-muted p-1"
+                className="flex h-9 w-full shrink-0 rounded-control bg-field p-1 sm:w-60"
                 role="group"
                 aria-label="Theme"
               >
@@ -102,7 +110,7 @@ export function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     aria-pressed={preferences.theme === theme}
-                    className={`h-7 flex-1 px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-selected shadow-soft hover:bg-selected dark:bg-foreground/10 dark:hover:bg-foreground/15" : "text-muted-foreground"}`}
+                    className={`h-7 flex-1 rounded-lg px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected dark:hover:bg-selected" : "text-text-secondary"}`}
                     onClick={() => updatePreferences({ theme })}
                   >
                     {theme}
@@ -132,11 +140,8 @@ export function SettingsPage() {
                 onCheckedChange={(labels) => ui.patch({ labels })}
               />
             </SettingsRow>
-          </section>
-          <section className="border-b border-border/60 pb-6">
-            <h2 className="mb-2 text-base font-semibold leading-[26px]">
-              Reading
-            </h2>
+          </SettingsGroup>
+          <SettingsGroup title="Reading">
             {[
               [
                 "Page colour",
@@ -194,33 +199,28 @@ export function SettingsPage() {
                 onCheckedChange={(resume) => ui.patch({ resume })}
               />
             </SettingsRow>
-            <p className="pt-2 text-xs leading-[18px] text-muted-foreground">
+            <p className="pb-4 text-xs leading-5 text-text-secondary">
               These defaults apply to your EPUB reader.
             </p>
-          </section>
-          <section>
-            <h2 className="text-ui-section">Library</h2>
+          </SettingsGroup>
+          <SettingsGroup title="Library">
             <SettingsRow label="Show demo content" description="Explore fictional books and sample collections. These do not unlock reading titles."><Switch aria-label="Show demo content" checked={ui.showDemo} onCheckedChange={(showDemo) => ui.patch({ showDemo })} /></SettingsRow>
-          </section>
-          <section className="border-b border-border/60 pb-6">
-            <h2 className="text-base font-semibold leading-7">Dictionary</h2>
-            <p className="mt-2 text-sm text-muted-foreground">English definitions are included for offline reading. Select a word in an EPUB and choose Look up.</p>
-            <p className="mt-3 text-xs leading-5 text-muted-foreground">Open English WordNet 2025, by the Open English WordNet Community, derived from Princeton WordNet. Adapted under CC BY 4.0. <a href="/dictionary/NOTICE.txt" target="_blank" rel="noreferrer" className="underline underline-offset-2">Source and attribution</a></p>
-          </section>
+          </SettingsGroup>
+          <SettingsGroup title="Dictionary">
+            <div className="py-4">
+              <p className="text-sm leading-6 text-text-secondary">English definitions are included for offline reading. Select a word in an EPUB and choose Look up.</p>
+              <p className="mt-3 text-xs leading-5 text-text-secondary">Open English WordNet 2025, by the Open English WordNet Community, derived from Princeton WordNet. Adapted under CC BY 4.0. <a href="/dictionary/NOTICE.txt" target="_blank" rel="noreferrer" className="underline underline-offset-2">Source and attribution</a></p>
+            </div>
+          </SettingsGroup>
+          <SettingsGroup title="Accessibility">
+            <SettingsRow label="Reduce animations" description="Use less motion throughout the interface.">
+              <Switch aria-label="Reduce animations" checked={preferences.reduceMotion} onCheckedChange={(reduceMotion) => updatePreferences({ reduceMotion })} />
+            </SettingsRow>
+          </SettingsGroup>
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
             <span>
               {profile.name} · Profile and appearance saved on this device.
             </span>
-            <label className="flex items-center gap-3">
-              Reduce animations
-              <Switch
-                aria-label="Reduce animations"
-                checked={preferences.reduceMotion}
-                onCheckedChange={(reduceMotion) =>
-                  updatePreferences({ reduceMotion })
-                }
-              />
-            </label>
           </div>
         </div>
         <section className="pt-1 xl:sticky xl:top-20">

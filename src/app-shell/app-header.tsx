@@ -125,7 +125,7 @@ export function AppHeader() {
     pathname === "/collections";
   const hasPanel = gallery || pathname === "/";
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-border/55 bg-background px-4">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4">
       <SidebarTrigger className="mr-3 text-muted-foreground md:hidden" />
       <div className="mr-3 hidden items-center gap-1 md:flex">
         <TooltipHint content="Go back"><Button
@@ -163,7 +163,7 @@ export function AppHeader() {
         <AddBookDialog compact={compact} />
         {gallery && (
           <div
-            className="flex h-8 items-center gap-0.5 rounded-full bg-secondary p-0.5"
+            className="flex h-8 items-center gap-0.5 rounded-control bg-field p-0.5"
             role="group"
             aria-label="Library view"
           >
@@ -174,8 +174,8 @@ export function AppHeader() {
                 size="icon-sm"
                 className={
                   view === v
-                    ? "size-7 rounded-full bg-background text-foreground shadow-soft hover:bg-background"
-                    : "size-7 rounded-full text-muted-foreground hover:text-foreground"
+                    ? "size-7 rounded-lg bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected dark:hover:bg-selected"
+                    : "size-7 rounded-lg text-text-secondary hover:text-foreground"
                 }
                 aria-label={`${v} view`}
                 aria-pressed={view === v}

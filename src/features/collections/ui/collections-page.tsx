@@ -206,7 +206,7 @@ export function CollectionToolbar() {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button size="sm" onClick={() => ui.patch({ editor: "new" })}>
+      <Button size="sm" variant="secondary" onClick={() => ui.patch({ editor: "new" })}>
         <Plus />
         <span className="hidden sm:inline">New collection</span>
         <span className="sr-only sm:hidden">New collection</span>

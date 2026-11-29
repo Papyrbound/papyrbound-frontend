@@ -36,8 +36,9 @@ export function ProfilePage() {
   const highlights = annotations.filter(
     (note) => note.kind === "highlight" && bookIds.has(note.bookId),
   );
+  const personalBookCount = books.filter((book) => !isDemoBook(book)).length;
   const stats = [
-    { label, count: books.filter((book) => !isDemoBook(book)).length, href: "/library" },
+    { label: personalBookCount === 1 ? (kind === "comics" ? "Comic" : "Book") : label, count: personalBookCount, href: "/library" },
     { label: "Finished", count: books.filter((book) => !isDemoBook(book) && book.progress >= 100).length, href: "/reading-lists?list=completed" },
     { label: "Highlights", count: highlights.filter((note) => books.some((book) => book.id === note.bookId && !isDemoBook(book))).length, href: "/annotations" },
     { label: "Collections", count: collections.filter((collection) => !isDemoCollection(collection) && (collection.kind ?? "books") === kind).length, href: "/collections" },
@@ -62,7 +63,7 @@ export function ProfilePage() {
             <div className="relative -mt-12 rounded-full ring-[6px] ring-card">
               <ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={96} />
             </div>
-            <Button variant="outline" className="mt-4 rounded-full px-4" onClick={() => setEditing(true)}>
+            <Button variant="outline" className="mt-4 px-4" onClick={() => setEditing(true)}>
               <Pencil />
               Edit profile
             </Button>
