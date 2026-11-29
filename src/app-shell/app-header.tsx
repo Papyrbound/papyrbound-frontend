@@ -163,7 +163,7 @@ export function AppHeader() {
         <AddBookDialog compact={compact} />
         {gallery && (
           <div
-            className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-control border border-soft-border bg-secondary p-1 shadow-soft"
+            className="flex h-8 items-center gap-0.5 rounded-full bg-secondary p-0.5"
             role="group"
             aria-label="Library view"
           >
@@ -174,8 +174,8 @@ export function AppHeader() {
                 size="icon-sm"
                 className={
                   view === v
-                    ? "h-6 w-7 rounded-lg border-foreground/10 bg-selected text-foreground shadow-soft hover:bg-selected dark:bg-foreground/15 dark:hover:bg-foreground/20"
-                    : "h-6 w-7 rounded-lg text-muted-foreground"
+                    ? "size-7 rounded-full bg-background text-foreground shadow-soft hover:bg-background"
+                    : "size-7 rounded-full text-muted-foreground hover:text-foreground"
                 }
                 aria-label={`${v} view`}
                 aria-pressed={view === v}
@@ -188,7 +188,7 @@ export function AppHeader() {
         )}
         {hasPanel && (
           <TooltipHint content={panelOpen ? "Hide details panel" : "Show details panel"}><Button
-            variant="outline"
+            variant={panelOpen ? "secondary" : "ghost"}
             size="icon-sm"
             aria-label={panelOpen ? "Hide details panel" : "Show details panel"}
             aria-pressed={panelOpen}
