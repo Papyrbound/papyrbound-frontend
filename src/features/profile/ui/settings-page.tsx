@@ -110,7 +110,7 @@ export function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     aria-pressed={preferences.theme === theme}
-                    className={`h-7 flex-1 rounded-lg px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected dark:hover:bg-selected" : "text-text-secondary"}`}
+                    className={`h-7 flex-1 rounded-lg px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected-strong dark:hover:bg-selected-strong" : "text-text-secondary"}`}
                     onClick={() => updatePreferences({ theme })}
                   >
                     {theme}
@@ -209,7 +209,7 @@ export function SettingsPage() {
           <SettingsGroup title="Dictionary">
             <div className="py-4">
               <p className="text-sm leading-6 text-text-secondary">English definitions are included for offline reading. Select a word in an EPUB and choose Look up.</p>
-              <p className="mt-3 text-xs leading-5 text-text-secondary">Open English WordNet 2025, by the Open English WordNet Community, derived from Princeton WordNet. Adapted under CC BY 4.0. <a href="/dictionary/NOTICE.txt" target="_blank" rel="noreferrer" className="underline underline-offset-2">Source and attribution</a></p>
+              <p className="mt-3 text-xs leading-5 text-text-secondary">Open English WordNet 2025, by the Open English WordNet Community, derived from Princeton WordNet. Adapted under CC BY 4.0. <a href="/dictionary/NOTICE.txt" target="_blank" rel="noreferrer" className="text-link underline underline-offset-2">Source and attribution</a></p>
             </div>
           </SettingsGroup>
           <SettingsGroup title="Accessibility">

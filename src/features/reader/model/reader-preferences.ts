@@ -3,7 +3,7 @@ export const defaultReaderPreferences: ReaderPreferences = { fontSize: 20, zoom:
 
 /** Reading surfaces are independent of the surrounding application's theme. */
 export function readerSurface(page: string) {
-  if (page === "Dark") return { background: "#242424", foreground: "#e5e5e5", muted: "#aaaaaa" };
+  if (page === "Dark") return { background: "#1A1918", foreground: "#F2F1EE", muted: "#B5B4AF" };
   if (page === "White") return { background: "#ffffff", foreground: "#343434", muted: "#6b6b6b" };
   return { background: "#f3f0e7", foreground: "#343434", muted: "#69665f" };
 }

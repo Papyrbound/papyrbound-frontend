@@ -256,11 +256,11 @@ controls follow the Maia surface and control shapes.
 
 ## Surface and hierarchy refinement
 
-The supplied layered desktop UI references refine the Maia foundation. Keep the
-existing Papyrbound palette, with semantic surface roles: `shell` for app chrome,
+The supplied layered desktop UI references refine the Maia foundation, with
+semantic surface roles: `shell` for app chrome,
 `surface` for the content canvas, `tray` for grouped content, `field` for inputs,
 `control` for supporting actions, and `popover` for floating surfaces. Their
-theme-specific values come from the existing color tokens.
+theme-specific values come from the shared color tokens.
 
 Use 24px dialog corners, 16px group/menu corners, 12px controls and 8px menu items
 or segmented-control interiors. This proportional scale overrides the preset's
@@ -274,3 +274,20 @@ supporting actions use secondary or ghost variants. Status colors convey actual
 meaning, with labels and icons accompanying color. Selection uses a persistent
 surface change, hover uses a separate transient surface, and keyboard focus
 retains a visible ring. Floating surfaces use the shared restrained menu shadow.
+
+### Warm reference palette
+
+The user's later instruction to adopt the reference colors supersedes the earlier
+palette-preservation constraint. Dark mode uses the reference's exact warm values:
+shell `#131211`, surface `#1A1918`, tray `#141312`, raised `#1F1E1C`, control
+`#252422`, field `#232220`, selected `#262523`, strong selection `#2A2927`,
+solid/text `#F2F1EE`, secondary text `#B5B4AF`, tertiary `#9C9B96`, disabled
+`#6E6D69`, and link `#7FB2F5`. Hairline, control and strong borders use
+`#2A2927`, `#33322F` and `#45443F` respectively. Light mode is a warm companion
+using the same ink/paper family, with darker semantic text colors for readability.
+
+Green/success, blue/info, yellow/warning, rose/danger, orange/attention and
+purple/identity expose background, border, text and solid tokens. Dark values
+match the reference. Use these colors only where their status meaning applies.
+The Dark reading page uses the same warm surface/text colors; White and Paper
+remain independently selectable reading themes.

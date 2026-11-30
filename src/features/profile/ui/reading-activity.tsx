@@ -153,7 +153,7 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
                 <div className="grid grid-flow-col grid-rows-[repeat(7,12px)] auto-cols-[12px] gap-1">
                   {chartDays.map((d) => (
                     <TooltipHint key={d.date} content={`${d.date}: ${d.minutes ?? 0} minutes read`}><button
-                      className={`aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${day === d.date ? "ring-1 ring-foreground ring-offset-1 ring-offset-card" : ""} ${d.minutes === null ? "invisible" : d.minutes === 0 ? "bg-border" : d.minutes < 20 ? "bg-neutral-300 dark:bg-neutral-600" : d.minutes < 35 ? "bg-neutral-400" : d.minutes < 50 ? "bg-neutral-500" : "bg-neutral-700 dark:bg-neutral-200"}`}
+                      className={`aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${day === d.date ? "ring-1 ring-foreground ring-offset-1 ring-offset-card" : ""} ${d.minutes === null ? "invisible" : d.minutes === 0 ? "bg-control" : d.minutes < 20 ? "bg-activity-1" : d.minutes < 35 ? "bg-activity-2" : d.minutes < 50 ? "bg-activity-3" : "bg-activity-4"}`}
                       aria-label={`${d.date}: ${d.minutes ?? 0} minutes read`}
                       aria-pressed={day === d.date}
                       disabled={d.minutes === null}
@@ -172,10 +172,10 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
               Less
               {[
                 "bg-border",
-                "bg-neutral-300",
-                "bg-neutral-400",
-                "bg-neutral-500",
-                "bg-neutral-700",
+                "bg-activity-1",
+                "bg-activity-2",
+                "bg-activity-3",
+                "bg-activity-4",
               ].map((c) => (
                 <span key={c} className={`size-3 rounded-sm ${c}`} />
               ))}

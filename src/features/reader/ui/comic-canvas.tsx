@@ -9,7 +9,7 @@ export function ComicCanvas({ archive, pages, preferences, scroller, offset, onR
 }) {
   const loaded = useRef(new Set<number>());
   const fitPage = preferences.fit === "page";
-  return <div ref={scroller} tabIndex={0} aria-label="Comic pages" className="min-h-0 flex-1 overflow-auto bg-[#191919] outline-none focus-visible:ring-2 focus-visible:ring-ring" onScroll={onScroll}>
+  return <div ref={scroller} tabIndex={0} aria-label="Comic pages" className="min-h-0 flex-1 overflow-auto bg-reader-canvas outline-none focus-visible:ring-2 focus-visible:ring-ring" onScroll={onScroll}>
     <div className={`flex items-start ${preferences.direction === "rtl" ? "flex-row-reverse" : "flex-row"} ${fitPage ? "h-full" : "min-h-full"}`} style={{ width: `${preferences.zoom * 100}%`, height: fitPage ? `${preferences.zoom * 100}%` : undefined }}>
       {pages.map((page) => <div key={page} className={`flex min-w-0 flex-1 justify-center ${fitPage ? "h-full" : ""}`}>
         <img src={archive.resource(archive.entries[page].path)} alt={`Comic page ${page + 1}`} className={fitPage ? "h-full w-full object-contain" : "block h-auto w-full"} onLoad={() => {

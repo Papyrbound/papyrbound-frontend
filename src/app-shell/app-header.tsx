@@ -174,7 +174,7 @@ export function AppHeader() {
                 size="icon-sm"
                 className={
                   view === v
-                    ? "size-7 rounded-lg bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected dark:hover:bg-selected"
+                    ? "size-7 rounded-lg bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected-strong dark:hover:bg-selected-strong"
                     : "size-7 rounded-lg text-text-secondary hover:text-foreground"
                 }
                 aria-label={`${v} view`}
