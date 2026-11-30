@@ -1,4 +1,4 @@
-export type ReaderAction = "next" | "previous" | "page-down" | "page-up" | "scroll-down" | "scroll-up" | "start" | "end" | "first" | "last" | "focus" | "search" | "contents" | "bookmarks" | "annotations" | "help" | "increase" | "decrease" | "reset" | "fit-width" | "fit-page" | "fit-original" | "spread" | "direction";
+export type ReaderAction = "next" | "previous" | "page-down" | "page-up" | "scroll-down" | "scroll-up" | "start" | "end" | "first" | "last" | "focus" | "search" | "contents" | "bookmarks" | "annotations" | "help" | "increase" | "decrease" | "reset" | "fit-width" | "fit-page" | "fit-original" | "spread" | "direction" | "previews";
 
 type Key = Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "repeat" | "isComposing" | "defaultPrevented">;
 
@@ -38,6 +38,7 @@ export function readerKeyAction(event: Key, context: { kind: "books" | "comics";
   if (key === "n" && context.kind === "books") return "annotations";
   if (key === "?" || key === "f1") return "help";
   if (context.kind === "comics") {
+    if (key === "s") return "previews";
     if (key === "w") return "fit-original";
     if (key === "d") return "spread";
     if (key === "j") return "direction";
@@ -64,5 +65,6 @@ export const readerShortcutHints = [
 ];
 
 export function readerHints(comic: boolean) {
-  return readerShortcutHints.map(hint => comic && hint.label === "Contents / bookmarks / annotations" ? { label: "Pages / bookmarks", keys: ["G", "B"] } : hint);
+  const hints = readerShortcutHints.map(hint => comic && hint.label === "Contents / bookmarks / annotations" ? { label: "Pages / bookmarks", keys: ["G", "B"] } : hint);
+  return comic ? [...hints, { label: "Toggle page previews", keys: ["S"] }] : hints;
 }

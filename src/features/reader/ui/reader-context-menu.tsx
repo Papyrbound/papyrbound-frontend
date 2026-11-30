@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { BookOpen, BookmarkPlus, Copy, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check } from "lucide-react";
+import { BookOpen, BookmarkPlus, Copy, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check, GalleryHorizontalEnd } from "lucide-react";
 import { toast } from "sonner";
 import type { Annotation } from "@/features/annotations/model/annotation";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
@@ -51,6 +51,8 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
           <ContextMenuItem onClick={() => reader.action("increase")}><ZoomIn />Zoom in<DropdownMenuShortcut>+</DropdownMenuShortcut></ContextMenuItem>
           <ContextMenuItem onClick={() => reader.action("decrease")}><ZoomOut />Zoom out<DropdownMenuShortcut>−</DropdownMenuShortcut></ContextMenuItem>
           <ContextMenuItem onClick={() => reader.action("reset")}><RotateCcw />Reset zoom<DropdownMenuShortcut>0</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem onClick={() => reader.action("previews")}><GalleryHorizontalEnd />Page previews<DropdownMenuShortcut>S</DropdownMenuShortcut></ContextMenuItem>
           <ContextMenuSeparator />
         </>}
         {!reader.comic && <><ContextMenuItem disabled={!word} onClick={() => setLookup(word)}><BookOpen />Look up</ContextMenuItem>

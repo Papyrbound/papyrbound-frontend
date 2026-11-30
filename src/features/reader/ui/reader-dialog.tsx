@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, X, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, X, GalleryHorizontalEnd, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import { getImportedFile } from "@/features/library/model/import-storage";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
@@ -22,6 +22,7 @@ import { ReaderAnnotations } from "./reader-annotations";
 import { ReaderSearch } from "./reader-search";
 import { ReaderAppearance, ReaderShortcutHelp } from "./reader-appearance";
 import { readerKeyAction, readerPageScroll, type ReaderAction } from "../model/reader-shortcuts";
+import { ComicPageDrawer } from "./comic-page-drawer";
 import { ComicCanvas } from "./comic-canvas";
 import { comicPages } from "../model/comic-pages";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
@@ -74,6 +75,9 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const [index, setIndex] = useLocalUIState(Math.min(initialLocation?.index ?? saved?.index ?? 0, archive.entries.length - 1));
   const { fontSize, zoom } = ui.reader;
   const setZoom = (zoom: number) => ui.patch({ reader: { ...ui.reader, zoom } });
+  const [previewsOpen, setPreviewsOpen] = useLocalUIState(false);
+  const previewsTrigger = useRef<HTMLButtonElement>(null);
+  const closePreviews = () => { setPreviewsOpen(false); previewsTrigger.current?.focus(); };
   const [tool, setTool] = useLocalUIState<"contents" | "annotations" | "bookmarks" | "search" | "appearance" | "help" | null>(null);
   const [source, setSource] = useLocalUIState("");
   const [error, setError] = useLocalUIState("");
@@ -214,7 +218,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         if (next === index) scrollEdge(command === "last"); else navigate(next, command === "last" ? 1 : 0);
         break;
       }
-      case "focus": setTool(null); toggleControls(); break;
+      case "focus": setTool(null); setPreviewsOpen(false); toggleControls(); break;
+      case "previews": if (archive.kind === "comics") { setTool(null); if (controlsHidden) toggleControls(); setPreviewsOpen(open => !open); } break;
       case "search": openTool(archive.kind === "books" ? "search" : "contents"); break;
       case "annotations": if (archive.kind === "books") openTool(command); break;
       case "contents": case "bookmarks": case "help": openTool(command); break;
@@ -230,10 +235,14 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     }
   };
   const keyboard = (event: KeyboardEvent) => {
-    if (event.key === "Escape") return; // Shared overlays dismiss the topmost surface.
+
     const target = event.target as Element | null;
     const dialog = root.current?.closest('[role="dialog"]');
     const blocked = Array.from(document.querySelectorAll('[role="menu"],[role="listbox"],[data-slot="popover-content"],[role="dialog"]')).some(node => node !== dialog && node.getClientRects().length > 0);
+    if (event.key === "Escape") {
+      if (previewsOpen && !blocked) { event.preventDefault(); event.stopPropagation(); closePreviews(); }
+      return; // Shared overlays dismiss the topmost surface first.
+    }
     const command = readerKeyAction(event, { kind: archive.kind, rtl: ui.reader.direction === "rtl", blocked,
       editable: !!target?.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"],[role="combobox"],[role="slider"],[role="tablist"]'),
       button: !!target?.closest?.('button,[role="button"]') });
@@ -386,6 +395,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} open={tool === "search"} onOpenChange={open => setTool(open ? "search" : null)} />}
         <ReaderAppearance comic={archive.kind === "comics"} open={tool === "appearance"} onOpenChange={open => setTool(open ? "appearance" : null)} />
         {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><TooltipHint content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></TooltipHint><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><TooltipHint content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></TooltipHint></div>}
+        {archive.kind === "comics" && <TooltipHint content="Page previews (S)"><Button ref={previewsTrigger} size="icon-sm" variant="ghost" aria-label="Page previews" aria-expanded={previewsOpen} aria-controls="comic-page-previews" onClick={() => action("previews")}><GalleryHorizontalEnd /></Button></TooltipHint>}
         <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>
@@ -397,6 +407,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         observe(index, restoreOffset.current); touch(); setReady(true);
       }} onError={() => { setReady(false); setError("This comic page could not be decoded."); }} />}
     </ReaderContextMenu>
+    {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} navigate={navigate} onClose={closePreviews} />}
     <div className={controlsHidden ? "hidden" : "relative shrink-0 border-t border-soft-border bg-shell px-4 py-1.5 sm:px-6"}>
       <Progress value={progress} aria-label="Reading progress" className="absolute inset-x-0 top-0 gap-0 [&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:rounded-none" />
       <div className="grid grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3">

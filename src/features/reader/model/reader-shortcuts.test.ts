@@ -50,3 +50,10 @@ test("comics keep bookmarks but exclude annotation shortcuts and help", () => {
   assert.equal(readerHints(true).some(hint => hint.keys.includes("N")), false);
   assert.equal(readerHints(false).some(hint => hint.keys.includes("N")), true);
 });
+
+test("page preview shortcut is comic-only and leaves text input alone", () => {
+  assert.equal(readerKeyAction(key("s"), context), "previews");
+  assert.equal(readerKeyAction(key("s"), { ...context, kind: "books" }), undefined);
+  assert.equal(readerKeyAction(key("s"), { ...context, editable: true }), undefined);
+  assert.equal(readerKeyAction(key("s"), { ...context, blocked: true }), undefined);
+});

@@ -50,7 +50,7 @@ export function ReaderShortcutHelp({ open, onOpenChange, comic }: Controlled) {
     <PopoverContent align="end" className="w-96 max-h-[calc(100dvh-5rem)] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto">
       <PopoverTitle>Keyboard shortcuts</PopoverTitle>
       <dl className="divide-y divide-soft-border">{readerHints(comic).map(({ label, keys }) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><dt className="text-xs">{label}</dt><dd className="shrink-0"><KbdGroup>{keys.map(key => <Kbd key={key}>{key}</Kbd>)}</KbdGroup></dd></div>)}</dl>
-      <p className="text-xs leading-5 text-muted-foreground">{comic ? "W: original size · D: spreads · J: reading direction. Horizontal arrows follow your reading direction." : "Page navigation scrolls within a chapter before moving to the next one."} Shortcuts pause while typing or using a menu. Escape closes the topmost menu or reader.</p>
+      <p className="text-xs leading-5 text-muted-foreground">{comic ? "W: original size · D: spreads · J: reading direction. S or Escape closes page previews. Horizontal arrows follow your reading direction." : "Page navigation scrolls within a chapter before moving to the next one."} Shortcuts pause while typing or using a menu. Escape closes the topmost menu or reader.</p>
     </PopoverContent>
   </Popover>;
 }
