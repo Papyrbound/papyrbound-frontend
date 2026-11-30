@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { BookOpen, BookmarkPlus, Copy, Highlighter, NotebookPen } from "lucide-react";
+import { BookOpen, BookmarkPlus, Copy, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check } from "lucide-react";
 import { toast } from "sonner";
 import type { Annotation } from "@/features/annotations/model/annotation";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
@@ -12,11 +12,16 @@ import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { readerAnnotation, type ReaderSelection } from "../model/reader-annotation";
 import { dictionaryWord } from "../model/dictionary";
+import type { ReaderAction } from "../model/reader-shortcuts";
+import type { ReaderPreferences } from "../model/reader-preferences";
+import { DropdownMenuShortcut } from "@/shared/ui/dropdown-menu";
 import { ReaderDictionary } from "./reader-dictionary";
 
-export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection }: {
+export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, reader, onMenuOpen }: {
   children: ReactNode; triggerRef: RefObject<HTMLDivElement | null>;
   bookId: string; chapter: string; location: NonNullable<Annotation["location"]>; selection?: ReaderSelection;
+  reader: { comic: boolean; previous: boolean; next: boolean; preferences: ReaderPreferences; action: (action: ReaderAction) => void };
+  onMenuOpen: () => void;
 }) {
   const [noteOpen, setNoteOpen] = useLocalUIState(false);
   const [note, setNote] = useLocalUIState("");
@@ -30,21 +35,36 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
   }
   return <>
     <ContextMenu>
-      <ContextMenuTrigger ref={triggerRef} tabIndex={-1} onContextMenuCapture={(event) => setPoint({ x: event.clientX, y: event.clientY })} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
+      <ContextMenuTrigger ref={triggerRef} tabIndex={-1} onContextMenuCapture={(event) => { setPoint({ x: event.clientX, y: event.clientY }); onMenuOpen(); }} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
         {children}
       </ContextMenuTrigger>
-      <ContextMenuContent aria-label="Reading actions" className="w-56">
-        <ContextMenuItem disabled={!word} onClick={() => setLookup(word)}><BookOpen />Look up</ContextMenuItem>
+      <ContextMenuContent aria-label="Reading actions" className="w-64">
+        <ContextMenuItem disabled={!reader.previous} onClick={() => reader.action("previous")}><ArrowLeft />Previous<DropdownMenuShortcut>{reader.comic && reader.preferences.direction === "rtl" ? "→" : "←"}</DropdownMenuShortcut></ContextMenuItem>
+        <ContextMenuItem disabled={!reader.next} onClick={() => reader.action("next")}><ArrowRight />Next<DropdownMenuShortcut>{reader.comic && reader.preferences.direction === "rtl" ? "←" : "→"}</DropdownMenuShortcut></ContextMenuItem>
+        <ContextMenuItem onClick={() => reader.action("contents")}><List />{reader.comic ? "Go to page" : "Contents"}<DropdownMenuShortcut>G</DropdownMenuShortcut></ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem disabled={!selection} onClick={() => save()}><Highlighter />Highlight</ContextMenuItem>
+        {reader.comic && <>
+          {([ ["width", "Fit width", MoveHorizontal], ["page", "Fit page", Scan], ["original", "Original size", Image] ] as const).map(([fit, label, Icon]) => <ContextMenuItem key={fit} onClick={() => reader.action(`fit-${fit}`)}><Icon />{label}{reader.preferences.fit === fit && <Check className="ml-auto size-3" />}{fit === "original" && <DropdownMenuShortcut>W</DropdownMenuShortcut>}</ContextMenuItem>)}
+          <ContextMenuItem onClick={() => reader.action("spread")}><Columns2 />Two-page spreads{reader.preferences.spread && <Check className="ml-auto size-3" />}<DropdownMenuShortcut>D</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuItem onClick={() => reader.action("direction")}><MoveHorizontal />Read right to left{reader.preferences.direction === "rtl" && <Check className="ml-auto size-3" />}<DropdownMenuShortcut>J</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem onClick={() => reader.action("increase")}><ZoomIn />Zoom in<DropdownMenuShortcut>+</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuItem onClick={() => reader.action("decrease")}><ZoomOut />Zoom out<DropdownMenuShortcut>−</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuItem onClick={() => reader.action("reset")}><RotateCcw />Reset zoom<DropdownMenuShortcut>0</DropdownMenuShortcut></ContextMenuItem>
+          <ContextMenuSeparator />
+        </>}
+        {!reader.comic && <><ContextMenuItem disabled={!word} onClick={() => setLookup(word)}><BookOpen />Look up</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem disabled={!selection} onClick={() => save()}><Highlighter />Highlight</ContextMenuItem></>}
         <ContextMenuItem onClick={() => { setPassage(selection); setNote(""); setNoteOpen(true); }}><NotebookPen />Add note</ContextMenuItem>
         <ContextMenuItem onClick={() => save(true)}><BookmarkPlus />Bookmark this position</ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem disabled={!selection} onClick={async () => {
+        {!reader.comic && <ContextMenuItem disabled={!selection} onClick={async () => {
           if (!selection) return;
           try { await navigator.clipboard.writeText(selection.quote); toast.success("Text copied"); }
           catch { toast.error("Text could not be copied. Select it and press Ctrl+C."); }
-        }}><Copy />Copy selected text</ContextMenuItem>
+        }}><Copy />Copy selected text</ContextMenuItem>}
+        <ContextMenuItem onClick={() => reader.action("help")}><Keyboard />Keyboard shortcuts<DropdownMenuShortcut>?</DropdownMenuShortcut></ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>
     {lookup && <ReaderDictionary word={lookup} point={point} returnFocus={triggerRef} onClose={() => setLookup("")} />}

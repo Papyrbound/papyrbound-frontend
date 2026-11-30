@@ -1,4 +1,4 @@
-export type ReaderPreferences = { fontSize: number; zoom: number; fit: "width" | "page"; spread: boolean; direction: "ltr" | "rtl"; measure?: "Narrow" | "Comfortable" | "Wide"; margins?: "Narrow" | "Comfortable" | "Wide" };
+export type ReaderPreferences = { fontSize: number; zoom: number; fit: "width" | "page" | "original"; spread: boolean; direction: "ltr" | "rtl"; measure?: "Narrow" | "Comfortable" | "Wide"; margins?: "Narrow" | "Comfortable" | "Wide" };
 export const defaultReaderPreferences: ReaderPreferences = { fontSize: 20, zoom: 1, fit: "width", spread: false, direction: "ltr", measure: "Comfortable", margins: "Comfortable" };
 
 /** Reading surfaces are independent of the surrounding application's theme. */
@@ -11,7 +11,7 @@ export function validReaderPreferences(value: unknown): value is ReaderPreferenc
   if (!value || typeof value !== "object") return false;
   const item = value as ReaderPreferences;
   return Number.isInteger(item.fontSize) && item.fontSize >= 14 && item.fontSize <= 32 &&
-    Number.isFinite(item.zoom) && item.zoom >= 0.5 && item.zoom <= 2 && (item.fit === "width" || item.fit === "page") &&
+    Number.isFinite(item.zoom) && item.zoom >= 0.5 && item.zoom <= 2 && (item.fit === "width" || item.fit === "page" || item.fit === "original") &&
     typeof item.spread === "boolean" && (item.direction === "ltr" || item.direction === "rtl") &&
     (item.measure === undefined || ["Narrow", "Comfortable", "Wide"].includes(item.measure)) &&
     (item.margins === undefined || ["Narrow", "Comfortable", "Wide"].includes(item.margins));

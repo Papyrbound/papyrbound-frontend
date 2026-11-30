@@ -1,17 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, Settings2, BookOpen, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
-import { BookCover } from "@/features/home/ui/book-cover";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { ArrowLeft, ArrowRight, Check, Minus, Plus, X, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import { getImportedFile } from "@/features/library/model/import-storage";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/shared/ui/dialog";
 import { TooltipHint } from "@/shared/ui/tooltip";
 import { Progress } from "@/shared/ui/progress";
 import { readerSurface } from "../model/reader-preferences";
@@ -23,6 +20,8 @@ import { ReaderContextMenu } from "./reader-context-menu";
 import { ReaderContents } from "./reader-contents";
 import { ReaderAnnotations } from "./reader-annotations";
 import { ReaderSearch } from "./reader-search";
+import { ReaderAppearance, ReaderShortcutHelp } from "./reader-appearance";
+import { readerKeyAction, readerPageScroll, type ReaderAction } from "../model/reader-shortcuts";
 import { ComicCanvas } from "./comic-canvas";
 import { comicPages } from "../model/comic-pages";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
@@ -50,16 +49,12 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
     return () => { active = false; owned?.destroy(); };
   }, [id, imported, kind, setArchive, setError]);
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <DialogContent className={`grid min-w-0 gap-0 overflow-hidden p-0 ${controlsHidden ? "grid-rows-1 h-dvh w-dvw max-w-none rounded-none border-0 sm:max-w-none" : "grid-rows-[auto_minmax(0,1fr)] h-[calc(100dvh-2rem)] w-[calc(100dvw-2rem)] sm:max-w-[1200px]"}`} data-reader-open="true">
-      {archive && <TooltipHint content={`${controlsHidden ? "Show" : "Hide"} controls (Ctrl+Shift+F)`}><Button className="absolute top-4 right-14 z-10 bg-secondary" size="icon-sm" variant="ghost" aria-label={controlsHidden ? "Show reading controls" : "Hide reading controls"} aria-pressed={controlsHidden} onClick={toggleControls}>{controlsHidden ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
-      <DialogHeader className={controlsHidden ? "sr-only" : "min-w-0 flex-row items-center gap-3 border-b border-soft-border px-6 py-3 pr-24"}>
-        {book.cover ? <div className="w-7 shrink-0 [&_.book-cover]:rounded-sm [&_.book-cover]:shadow-soft"><BookCover book={book} /></div>
-          : <div aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-control bg-secondary text-muted-foreground"><BookOpen className="size-5" /></div>}
-        <div className="min-w-0 space-y-1">
-          <DialogTitle className="truncate text-sm leading-5">{book.title}</DialogTitle>
-          <DialogDescription className="truncate text-xs">{book.author} &middot; {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription>
-        </div>
-      </DialogHeader>
+    <DialogContent showCloseButton={false} className="grid h-dvh w-dvw min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none" data-reader-open="true">
+      <div className="absolute right-2 top-2 z-10 flex gap-1 rounded-control bg-popover/95">
+        {archive && <TooltipHint content={`${controlsHidden ? "Show" : "Hide"} controls (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={controlsHidden ? "Show reading controls" : "Hide reading controls"} aria-pressed={controlsHidden} onClick={toggleControls}>{controlsHidden ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
+        <TooltipHint content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></TooltipHint>
+      </div>
+      <DialogHeader className="sr-only"><DialogTitle>{book.title}</DialogTitle><DialogDescription>{book.author} · {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription></DialogHeader>
       {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="outline" onClick={onClose}>Back to library</Button></div>
         : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={onClose}>Close reader</Button></div>
           : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleControls} />
@@ -78,8 +73,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
   const [index, setIndex] = useLocalUIState(Math.min(initialLocation?.index ?? saved?.index ?? 0, archive.entries.length - 1));
   const { fontSize, zoom } = ui.reader;
-  const setFontSize = (fontSize: number) => ui.patch({ reader: { ...ui.reader, fontSize } });
   const setZoom = (zoom: number) => ui.patch({ reader: { ...ui.reader, zoom } });
+  const [tool, setTool] = useLocalUIState<"contents" | "annotations" | "bookmarks" | "search" | "appearance" | "help" | null>(null);
   const [source, setSource] = useLocalUIState("");
   const [error, setError] = useLocalUIState("");
   const [ready, setReady] = useLocalUIState(false);
@@ -171,21 +166,85 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     };
   }, [ready, book.id]);
 
-  const keyboard = useCallback((event: KeyboardEvent) => {
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "f") { event.preventDefault(); toggleControls(); return; }
-    if (event.key === "Escape") {
-      if (event.currentTarget === window) return; // Let shadcn dismiss the topmost parent popover/dialog.
-      event.preventDefault(); persist(); onClose(); return;
+  const scrollPage = (direction: -1 | 1) => {
+    const win = frame.current?.contentWindow;
+    const doc = frame.current?.contentDocument;
+    const node = scroller.current;
+    const top = doc && win ? win.scrollY : node?.scrollTop ?? 0;
+    const height = doc ? doc.documentElement.scrollHeight : node?.scrollHeight ?? 0;
+    const viewport = doc && win ? win.innerHeight : node?.clientHeight ?? 0;
+    const target = readerPageScroll(top, height, viewport, direction);
+    if (target !== undefined) {
+      if (doc && win) win.scrollTo(0, target); else node?.scrollTo(0, target);
+    } else {
+      const next = direction > 0 ? nextIndex : previousIndex;
+      if (next >= 0) navigate(next, direction > 0 ? 0 : 1);
     }
-    if (event.ctrlKey || event.metaKey || event.altKey || (event.target as Element)?.closest?.('input,textarea,select,button,[role="listbox"],[role="combobox"]')) return;
-    const forward = archive.kind === "comics" && ui.reader.direction === "rtl" ? "ArrowLeft" : "ArrowRight";
-    const pages = comicPages(index, archive.entries.length, spread);
-    const next = archive.kind === "comics" ? pages.next : index + 1 < archive.entries.length ? index + 1 : -1;
-    const previous = archive.kind === "comics" ? pages.previous : index - 1;
-    if (event.key === forward && next >= 0) { event.preventDefault(); navigate(next); }
-    if (event.key === (forward === "ArrowRight" ? "ArrowLeft" : "ArrowRight") && previous >= 0) { event.preventDefault(); navigate(previous); }
-  }, [archive, index, spread, ui.reader.direction, navigate, onClose, persist, toggleControls]);
-  useEffect(() => { window.addEventListener("keydown", keyboard); return () => window.removeEventListener("keydown", keyboard); }, [keyboard]);
+  };
+  const scrollEdge = (end: boolean) => {
+    const win = frame.current?.contentWindow;
+    const doc = frame.current?.contentDocument;
+    if (win && doc) win.scrollTo(0, end ? doc.documentElement.scrollHeight : 0);
+    else scroller.current?.scrollTo(0, end ? scroller.current.scrollHeight : 0);
+  };
+  const action = (command: ReaderAction) => {
+    touch();
+    const state = useSettingsUI.getState();
+    const patch = (value: Partial<typeof state.reader>) => state.patch({ reader: { ...state.reader, ...value } });
+    const openTool = (value: typeof tool) => { if (controlsHidden) toggleControls(); setTool(value); };
+    switch (command) {
+      case "next": case "previous": {
+        const direction = command === "next" ? 1 : -1;
+        if (archive.kind === "books") scrollPage(direction);
+        else { const next = direction > 0 ? nextIndex : previousIndex; if (next >= 0) navigate(next); }
+        break;
+      }
+      case "page-down": scrollPage(1); break;
+      case "page-up": scrollPage(-1); break;
+      case "scroll-down": case "scroll-up": {
+        const amount = command === "scroll-down" ? 48 : -48;
+        if (frame.current?.contentWindow) frame.current.contentWindow.scrollBy(0, amount);
+        else scroller.current?.scrollBy(0, amount);
+        break;
+      }
+      case "start": scrollEdge(false); break;
+      case "end": scrollEdge(true); break;
+      case "first": case "last": {
+        const next = command === "first" ? 0 : archive.entries.length - 1;
+        if (next === index) scrollEdge(command === "last"); else navigate(next, command === "last" ? 1 : 0);
+        break;
+      }
+      case "focus": setTool(null); toggleControls(); break;
+      case "search": openTool(archive.kind === "books" ? "search" : "contents"); break;
+      case "contents": case "annotations": case "bookmarks": case "help": openTool(command); break;
+      case "increase": case "decrease": case "reset": {
+        const step = command === "increase" ? 1 : -1;
+        if (archive.kind === "comics") patch({ zoom: command === "reset" ? 1 : Math.max(0.5, Math.min(2, state.reader.zoom + step * 0.25)) });
+        else patch({ fontSize: command === "reset" ? 20 : Math.max(14, Math.min(32, state.reader.fontSize + step * 2)) });
+        break;
+      }
+      case "fit-width": case "fit-page": case "fit-original": patch({ fit: command === "fit-width" ? "width" : command === "fit-page" ? "page" : "original", zoom: 1 }); break;
+      case "spread": patch({ spread: !state.reader.spread }); break;
+      case "direction": patch({ direction: state.reader.direction === "rtl" ? "ltr" : "rtl" }); break;
+    }
+  };
+  const keyboard = (event: KeyboardEvent) => {
+    if (event.key === "Escape") return; // Shared overlays dismiss the topmost surface.
+    const target = event.target as Element | null;
+    const dialog = root.current?.closest('[role="dialog"]');
+    const blocked = Array.from(document.querySelectorAll('[role="menu"],[role="listbox"],[data-slot="popover-content"],[role="dialog"]')).some(node => node !== dialog && node.getClientRects().length > 0);
+    const command = readerKeyAction(event, { kind: archive.kind, rtl: ui.reader.direction === "rtl", blocked,
+      editable: !!target?.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"],[role="combobox"],[role="slider"],[role="tablist"]'),
+      button: !!target?.closest?.('button,[role="button"]') });
+    if (command) { event.preventDefault(); event.stopPropagation(); action(command); }
+  };
+  const keyboardRef = useRef(keyboard);
+  useLayoutEffect(() => { keyboardRef.current = keyboard; });
+  useEffect(() => {
+    const handle = (event: KeyboardEvent) => keyboardRef.current(event);
+    window.addEventListener("keydown", handle, true);
+    return () => window.removeEventListener("keydown", handle, true);
+  }, []);
 
   const applyAnnotations = useCallback((document: Document) => {
     for (const mark of document.querySelectorAll("mark[data-annotation-id]")) mark.replaceWith(...mark.childNodes);
@@ -245,13 +304,18 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     };
     const frameKeyboard = (event: KeyboardEvent) => {
       if (event.key === "ContextMenu" || event.shiftKey && event.key === "F10") { contextMenu(event); return; }
-      keyboard(event);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        frame.current?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        return;
+      }
+      keyboardRef.current(event);
     };
     const offset = restoreOffset.current;
     const scroll = () => {
       touch();
       const range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      observe(index, range ? window.scrollY / range : 0);
+      observe(index, range ? window.scrollY / range : 1);
     };
     const click = (event: MouseEvent) => {
       touch();
@@ -280,7 +344,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       document.getElementById(fragment)?.scrollIntoView();
     }
     const range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    observe(index, range ? window.scrollY / range : 0); touch(); setReady(true);
+    observe(index, range ? window.scrollY / range : 1); touch(); setReady(true);
     window.addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("click", click); document.addEventListener("keydown", frameKeyboard);
     document.addEventListener("contextmenu", contextMenu);
@@ -309,34 +373,22 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     } else { pendingPassage.current = location; navigate(target, location.offset ?? 0); }
   }
   return <div ref={root} className="flex min-h-0 min-w-0 flex-col" onPointerMove={touch} onPointerDown={touch} onKeyDown={touch}>
-    <div className={controlsHidden ? "hidden" : "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-soft-border bg-background/20 px-4 py-2 sm:px-6"}>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-      <ReaderContents entries={archive.entries} index={index} navigate={navigate} />
-      <Select items={archive.entries.map((item, i) => ({ label: item.label, value: String(i) }))} value={String(index)} onValueChange={(value) => { if (value !== null && Number(value) !== index) navigate(Number(value)); }}>
-        <SelectTrigger aria-label={archive.kind === "comics" ? "Go to page" : "Go to chapter"} className="min-w-0 flex-1 bg-secondary/60 sm:max-w-80"><BookOpen className="size-4 shrink-0 text-muted-foreground" /><SelectValue /></SelectTrigger>
-        <SelectContent alignItemWithTrigger={false}><SelectGroup>{archive.entries.map((item, i) => <SelectItem key={item.path} value={String(i)}>{item.label}</SelectItem>)}</SelectGroup></SelectContent>
-      </Select>
-      <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-label={`${archive.kind === "comics" ? "Page" : "Section"} ${index + 1} of ${archive.entries.length}`}>{index + 1} / {archive.entries.length}</span>
+    <div className={controlsHidden ? "hidden" : "flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-soft-border bg-shell py-2 pl-4 pr-24"}>
+      <div className="hidden min-w-0 max-w-56 flex-1 lg:block"><p className="truncate text-sm font-medium">{book.title}</p><p className="truncate text-xs text-muted-foreground">{book.author}</p></div>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <ReaderContents entries={archive.entries} index={index} navigate={navigate} comic={archive.kind === "comics"} open={tool === "contents"} onOpenChange={open => setTool(open ? "contents" : null)} />
+        <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-label={`${archive.kind === "comics" ? "Page" : "Section"} ${index + 1} of ${archive.entries.length}`}>{index + 1} / {archive.entries.length}</span>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-1 rounded-button bg-secondary/70 p-1 [&_button]:text-muted-foreground [&_button:hover]:text-foreground [&_button:focus-visible]:text-foreground [&_button[aria-expanded=true]]:text-foreground" role="group" aria-label="Reading tools">
-      <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} jump={jump} />
-      <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} jump={jump} mode="bookmarks" />
-      {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} />}
-      {archive.kind === "comics" && <Popover><TooltipHint content="Comic reading options"><PopoverTrigger aria-label="Comic reading options" render={<Button size="icon-sm" variant="ghost" />}><Settings2 /></PopoverTrigger></TooltipHint><PopoverContent align="end" className="w-64 space-y-3">
-        <PopoverTitle>Comic reading options</PopoverTitle>
-        <div className="flex gap-2"><Button size="sm" variant={ui.reader.fit === "width" ? "secondary" : "ghost"} aria-pressed={ui.reader.fit === "width"} onClick={() => ui.patch({ reader: { ...ui.reader, fit: "width" } })}>Fit width</Button><Button size="sm" variant={ui.reader.fit === "page" ? "secondary" : "ghost"} aria-pressed={ui.reader.fit === "page"} onClick={() => ui.patch({ reader: { ...ui.reader, fit: "page" } })}>Fit page</Button></div>
-        <Button className="w-full" size="sm" variant="outline" aria-pressed={ui.reader.spread} onClick={() => ui.patch({ reader: { ...ui.reader, spread: !ui.reader.spread } })}>Two-page spreads: {ui.reader.spread ? "On" : "Off"}</Button>
-        <Button className="w-full" size="sm" variant="outline" aria-pressed={ui.reader.direction === "rtl"} onClick={() => ui.patch({ reader: { ...ui.reader, direction: ui.reader.direction === "ltr" ? "rtl" : "ltr" } })}>Right to left: {ui.reader.direction === "rtl" ? "On" : "Off"}</Button>
-      </PopoverContent></Popover>}
-      {archive.kind === "comics" ? <div className="flex items-center gap-1"><TooltipHint content="Zoom out"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></TooltipHint><span className="w-10 text-center text-xs">{Math.round(zoom * 100)}%</span><TooltipHint content="Zoom in"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></TooltipHint></div>
-        : <Popover><TooltipHint content="Reading appearance"><PopoverTrigger aria-label="Reading appearance" render={<Button size="icon-sm" variant="ghost" />}><Settings2 /></PopoverTrigger></TooltipHint><PopoverContent align="end" className="w-64 space-y-3">
-          <PopoverTitle>Reading appearance</PopoverTitle>
-          {[{ label: "Page colour", value: ui.page, options: ["White", "Paper", "Dark"], change: (page: string) => ui.patch({ page }) }, { label: "Reading font", value: ui.font, options: ["Georgia", "Sans serif"], change: (font: string) => ui.patch({ font }) }, { label: "Line spacing", value: ui.spacing, options: ["Compact", "Comfortable", "Spacious"], change: (spacing: string) => ui.patch({ spacing }) }, { label: "Text width", value: ui.reader.measure ?? "Comfortable", options: ["Narrow", "Comfortable", "Wide"], change: (measure: string) => ui.patch({ reader: { ...ui.reader, measure: measure as NonNullable<typeof ui.reader.measure> } }) }, { label: "Margins", value: ui.reader.margins ?? "Comfortable", options: ["Narrow", "Comfortable", "Wide"], change: (margins: string) => ui.patch({ reader: { ...ui.reader, margins: margins as NonNullable<typeof ui.reader.margins> } }) }].map((choice) => <label key={choice.label} className="flex items-center justify-between gap-3 text-xs">{choice.label}<Select items={choice.options.map((option) => ({ label: option, value: option }))} value={choice.value} onValueChange={(value) => { if (value) choice.change(value); }}><SelectTrigger aria-label={choice.label} size="sm" className="w-32"><SelectValue /></SelectTrigger><SelectContent alignItemWithTrigger={false}><SelectGroup>{choice.options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}</SelectGroup></SelectContent></Select></label>)}
-          <div className="flex items-center justify-between text-xs"><span>Text size</span><div className="flex items-center gap-2"><Button size="icon-sm" variant="outline" aria-label="Smaller text" disabled={fontSize <= 14} onClick={() => setFontSize(fontSize - 2)}><Minus /></Button><span>{fontSize}px</span><Button size="icon-sm" variant="outline" aria-label="Larger text" disabled={fontSize >= 32} onClick={() => setFontSize(fontSize + 2)}><Plus /></Button></div></div>
-        </PopoverContent></Popover>}
+      <div className="ml-auto flex shrink-0 items-center gap-1" role="group" aria-label="Reading tools">
+        <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} jump={jump} comic={archive.kind === "comics"} open={tool === "annotations"} onOpenChange={open => setTool(open ? "annotations" : null)} />
+        <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} jump={jump} mode="bookmarks" comic={archive.kind === "comics"} open={tool === "bookmarks"} onOpenChange={open => setTool(open ? "bookmarks" : null)} />
+        {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} open={tool === "search"} onOpenChange={open => setTool(open ? "search" : null)} />}
+        <ReaderAppearance comic={archive.kind === "comics"} open={tool === "appearance"} onOpenChange={open => setTool(open ? "appearance" : null)} />
+        {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><TooltipHint content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></TooltipHint><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><TooltipHint content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></TooltipHint></div>}
+        <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>
-    <ReaderContextMenu triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection}>
+    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection}>
     {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: readerSurface(ui.page).background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
       : <ComicCanvas key={group.pages.join(":")} archive={archive} pages={group.pages} preferences={ui.reader} scroller={scroller} offset={offset} onScroll={() => {
         touch(); const node = scroller.current; if (node && ready) observe(index, node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight));
@@ -344,16 +396,15 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         observe(index, restoreOffset.current); touch(); setReady(true);
       }} onError={() => { setReady(false); setError("This comic page could not be decoded."); }} />}
     </ReaderContextMenu>
-    <div className={controlsHidden ? "hidden" : "relative shrink-0 border-t border-soft-border bg-background/20 px-4 py-3 sm:px-6"}>
+    <div className={controlsHidden ? "hidden" : "relative shrink-0 border-t border-soft-border bg-shell px-4 py-1.5 sm:px-6"}>
       <Progress value={progress} aria-label="Reading progress" className="absolute inset-x-0 top-0 gap-0 [&_[data-slot=progress-track]]:h-0.5 [&_[data-slot=progress-track]]:rounded-none" />
       <div className="grid grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3">
-        <Button variant="ghost" size="sm" className="justify-self-start" aria-label="Previous chapter or page" disabled={previousIndex < 0} onClick={() => navigate(previousIndex)}><ArrowLeft /><span className="hidden sm:inline">Previous</span></Button>
+        <Button variant="ghost" size="sm" className="justify-self-start" aria-label="Previous chapter or page" disabled={previousIndex < 0 && (archive.kind === "comics" || offset <= 0)} onClick={() => action("previous")}><ArrowLeft /><span className="hidden sm:inline">Previous</span></Button>
         <div className="min-w-0 text-center text-xs">
-          <p className="truncate font-medium">{entry.label}</p>
-          <p className="mt-1 text-muted-foreground"><span className="tabular-nums">{Math.round(progress)}% read</span><span className="hidden sm:inline"> &middot; {storageError ? "Position kept for this session" : "Auto-save on"}</span></p>
+          <p className="text-muted-foreground"><span className="tabular-nums">{Math.round(progress)}% read</span><span className="hidden sm:inline"> &middot; {storageError ? "Position kept for this session" : "Auto-save on"}</span></p>
           {storageError && <p className="mt-1 text-muted-foreground sm:hidden">Position kept for this session</p>}
         </div>
-        {nextIndex >= 0 ? <Button variant="ghost" size="sm" className="justify-self-end" aria-label="Next chapter or page" onClick={() => navigate(nextIndex)}><span className="hidden sm:inline">Next</span><ArrowRight /></Button>
+        {nextIndex >= 0 || archive.kind === "books" && offset < 0.999 ? <Button variant="ghost" size="sm" className="justify-self-end" aria-label="Next chapter or page" onClick={() => action("next")}><span className="hidden sm:inline">Next</span><ArrowRight /></Button>
           : <Button variant="secondary" size="sm" className="justify-self-end" disabled={!ready} onClick={() => {
             if (pendingSave.current) clearTimeout(pendingSave.current);
             current.current = { index, total: archive.entries.length, offset: restoreOffset.current, progress: 100 };

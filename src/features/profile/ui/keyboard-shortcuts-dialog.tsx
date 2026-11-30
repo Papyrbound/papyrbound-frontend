@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
+import { readerShortcutHints } from "@/features/reader/model/reader-shortcuts";
 import { Kbd, KbdGroup } from "@/shared/ui/kbd";
 
 const shortcuts = [
@@ -13,10 +14,7 @@ const navigation = [
   { label: "Move between controls", keys: ["Tab"] },
   { label: "Close a menu or dialog", keys: ["Esc"] },
 ];
-const reading = [
-  { label: "Hide or show reading controls", keys: ["Ctrl / ⌘", "Shift", "F"] },
-  { label: "Previous / next chapter or page", keys: ["←", "→"] },
-];
+
 
 export function KeyboardShortcutsDialog({ onClose }: { onClose: () => void }) {
   return (
@@ -26,7 +24,7 @@ export function KeyboardShortcutsDialog({ onClose }: { onClose: () => void }) {
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>A quicker way around your library.</DialogDescription>
         </DialogHeader>
-        {[{ title: "Anywhere", rows: shortcuts }, { title: "Navigation", rows: navigation }, { title: "While reading", rows: reading }].map(({ title, rows }) => (
+        {[{ title: "Anywhere", rows: shortcuts }, { title: "Navigation", rows: navigation }, { title: "While reading", rows: readerShortcutHints }].map(({ title, rows }) => (
           <section key={title} aria-label={title}>
             <h2 className="mb-2 text-xs font-medium text-muted-foreground">{title}</h2>
             <dl className="divide-y divide-border">
