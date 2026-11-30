@@ -216,7 +216,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       }
       case "focus": setTool(null); toggleControls(); break;
       case "search": openTool(archive.kind === "books" ? "search" : "contents"); break;
-      case "contents": case "annotations": case "bookmarks": case "help": openTool(command); break;
+      case "annotations": if (archive.kind === "books") openTool(command); break;
+      case "contents": case "bookmarks": case "help": openTool(command); break;
       case "increase": case "decrease": case "reset": {
         const step = command === "increase" ? 1 : -1;
         if (archive.kind === "comics") patch({ zoom: command === "reset" ? 1 : Math.max(0.5, Math.min(2, state.reader.zoom + step * 0.25)) });
@@ -380,7 +381,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-label={`${archive.kind === "comics" ? "Page" : "Section"} ${index + 1} of ${archive.entries.length}`}>{index + 1} / {archive.entries.length}</span>
       </div>
       <div className="ml-auto flex shrink-0 items-center gap-1" role="group" aria-label="Reading tools">
-        <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} jump={jump} comic={archive.kind === "comics"} open={tool === "annotations"} onOpenChange={open => setTool(open ? "annotations" : null)} />
+        {archive.kind === "books" && <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} jump={jump} comic={false} open={tool === "annotations"} onOpenChange={open => setTool(open ? "annotations" : null)} />}
         <ReaderAnnotations bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} jump={jump} mode="bookmarks" comic={archive.kind === "comics"} open={tool === "bookmarks"} onOpenChange={open => setTool(open ? "bookmarks" : null)} />
         {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} open={tool === "search"} onOpenChange={open => setTool(open ? "search" : null)} />}
         <ReaderAppearance comic={archive.kind === "comics"} open={tool === "appearance"} onOpenChange={open => setTool(open ? "appearance" : null)} />

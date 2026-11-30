@@ -35,7 +35,7 @@ export function readerKeyAction(event: Key, context: { kind: "books" | "comics";
   if (key === "0") return "reset";
   if (key === "g") return "contents";
   if (key === "b") return "bookmarks";
-  if (key === "n") return "annotations";
+  if (key === "n" && context.kind === "books") return "annotations";
   if (key === "?" || key === "f1") return "help";
   if (context.kind === "comics") {
     if (key === "w") return "fit-original";
@@ -62,3 +62,7 @@ export const readerShortcutHints = [
   { label: "Hide or show reading controls", keys: ["Ctrl / ⌘", "Shift", "F"] },
   { label: "Reader shortcut help", keys: ["?"] },
 ];
+
+export function readerHints(comic: boolean) {
+  return readerShortcutHints.map(hint => comic && hint.label === "Contents / bookmarks / annotations" ? { label: "Pages / bookmarks", keys: ["G", "B"] } : hint);
+}

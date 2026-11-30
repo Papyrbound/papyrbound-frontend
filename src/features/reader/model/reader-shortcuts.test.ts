@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readerKeyAction, readerPageScroll } from "./reader-shortcuts";
+import { readerKeyAction, readerPageScroll, readerHints } from "./reader-shortcuts";
 
 const key = (key: string, extra = {}) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, repeat: false, isComposing: false, defaultPrevented: false, ...extra });
 const context = { kind: "comics" as const, rtl: false, editable: false, button: false, blocked: false };
@@ -41,4 +41,12 @@ test("screen pagination scrolls within a chapter before crossing its boundary", 
   assert.equal(readerPageScroll(1600, 2400, 800, 1), undefined);
   assert.equal(readerPageScroll(0, 2400, 800, -1), undefined);
   assert.equal(readerPageScroll(0, 400, 800, 1), undefined);
+});
+
+test("comics keep bookmarks but exclude annotation shortcuts and help", () => {
+  assert.equal(readerKeyAction(key("n"), context), undefined);
+  assert.equal(readerKeyAction(key("n"), { ...context, kind: "books" }), "annotations");
+  assert.equal(readerKeyAction(key("b"), context), "bookmarks");
+  assert.equal(readerHints(true).some(hint => hint.keys.includes("N")), false);
+  assert.equal(readerHints(false).some(hint => hint.keys.includes("N")), true);
 });

@@ -8,7 +8,7 @@ import { Kbd, KbdGroup } from "@/shared/ui/kbd";
 import { TooltipHint } from "@/shared/ui/tooltip";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import { readerShortcutHints } from "../model/reader-shortcuts";
+import { readerHints } from "../model/reader-shortcuts";
 
 type Controlled = { open: boolean; onOpenChange: (open: boolean) => void; comic: boolean };
 
@@ -49,7 +49,7 @@ export function ReaderShortcutHelp({ open, onOpenChange, comic }: Controlled) {
     <TooltipHint content="Keyboard shortcuts (?)"><PopoverTrigger aria-label="Reader keyboard shortcuts" render={<Button size="icon-sm" variant="ghost" />}><Keyboard /></PopoverTrigger></TooltipHint>
     <PopoverContent align="end" className="w-96 max-h-[calc(100dvh-5rem)] max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto">
       <PopoverTitle>Keyboard shortcuts</PopoverTitle>
-      <dl className="divide-y divide-soft-border">{readerShortcutHints.map(({ label, keys }) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><dt className="text-xs">{label}</dt><dd className="shrink-0"><KbdGroup>{keys.map(key => <Kbd key={key}>{key}</Kbd>)}</KbdGroup></dd></div>)}</dl>
+      <dl className="divide-y divide-soft-border">{readerHints(comic).map(({ label, keys }) => <div key={label} className="flex items-center justify-between gap-4 py-2.5"><dt className="text-xs">{label}</dt><dd className="shrink-0"><KbdGroup>{keys.map(key => <Kbd key={key}>{key}</Kbd>)}</KbdGroup></dd></div>)}</dl>
       <p className="text-xs leading-5 text-muted-foreground">{comic ? "W: original size · D: spreads · J: reading direction. Horizontal arrows follow your reading direction." : "Page navigation scrolls within a chapter before moving to the next one."} Shortcuts pause while typing or using a menu. Escape closes the topmost menu or reader.</p>
     </PopoverContent>
   </Popover>;

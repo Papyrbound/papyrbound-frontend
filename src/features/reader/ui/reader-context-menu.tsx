@@ -56,7 +56,7 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
         {!reader.comic && <><ContextMenuItem disabled={!word} onClick={() => setLookup(word)}><BookOpen />Look up</ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem disabled={!selection} onClick={() => save()}><Highlighter />Highlight</ContextMenuItem></>}
-        <ContextMenuItem onClick={() => { setPassage(selection); setNote(""); setNoteOpen(true); }}><NotebookPen />Add note</ContextMenuItem>
+        {!reader.comic && <ContextMenuItem onClick={() => { setPassage(selection); setNote(""); setNoteOpen(true); }}><NotebookPen />Add note</ContextMenuItem>}
         <ContextMenuItem onClick={() => save(true)}><BookmarkPlus />Bookmark this position</ContextMenuItem>
         <ContextMenuSeparator />
         {!reader.comic && <ContextMenuItem disabled={!selection} onClick={async () => {
