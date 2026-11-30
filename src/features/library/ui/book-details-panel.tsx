@@ -1,5 +1,6 @@
 "use client";
 
+import { fileLocation } from "../model/file-location";
 import Link from "next/link";
 
 import {
@@ -20,7 +21,7 @@ import { useWorkspace } from "@/app-shell/workspace-store";
 
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
-import { useCollections } from "@/features/collections/stores/collections-store";
+import { useVisibleCollections as useCollections } from "@/features/collections/stores/use-visible-collections";
 
 import { removeBooks } from "../model/undo-actions";
 import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
@@ -29,6 +30,8 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { BookCover } from "@/features/home/ui/book-cover";
 
 import { Button } from "@/shared/ui/button";
+import { detailPanelActionClassName, detailPanelHeadingClassName } from "@/shared/ui/detail-panel-styles";
+import { TooltipHint } from "@/shared/ui/tooltip";
 
 import {
   Dialog,
@@ -109,20 +112,19 @@ export function BookDetailsPanel({
     .find((l) => l.id === "favourites")
     ?.bookIds?.includes(book.id);
 
-  const menuActionClass =
-    "min-h-8 h-auto -mx-2 w-[calc(100%+1rem)] justify-start gap-2 rounded-lg px-2 py-1.5 text-sm font-normal hover:bg-foreground/10 focus-visible:bg-foreground/10";
+  const menuActionClass = detailPanelActionClassName;
 
   const body = (
     <>
       <div className="mx-auto w-48 shrink-0">
         <BookCover book={book} />
       </div>
-      <div className={reading ? "mt-[26px]" : "mt-6"}>
+      <div className="mt-6">
         <p className="h-5 text-xs leading-5 text-muted-foreground">
-          {reading ? "Currently reading" : itemLabel}
+          {reading ? (book.progress >= 100 ? "Finished reading" : "Currently reading") : itemLabel}
         </p>
         <h2
-          className={`${reading ? "mt-2.5" : "mt-2"} text-2xl font-semibold leading-[34px]`}
+          className="mt-2 break-words text-xl font-semibold leading-7"
         >
           {book.title}
         </h2>
@@ -131,21 +133,19 @@ export function BookDetailsPanel({
         </p>
       </div>
 
-      <h3
-        className={`${reading ? "mb-[22px] mt-9" : "mb-[15px] mt-4"} text-[15px] font-semibold leading-[21px]`}
-      >
+      <h3 className={detailPanelHeadingClassName}>
         {reading ? "Your progress" : "Information"}
       </h3>
       <dl className="space-y-1 text-[13px] leading-[18px]">
         {(reading
           ? [
               [
-                "Current chapter",
+                kind === "comics" ? "Current page" : "Current chapter",
                 book.sourceId ? "Saved in reader" : "Sample title",
               ],
               [
                 "Pages read",
-                `${Math.round((book.pages * book.progress) / 100)} of ${book.pages}`,
+                book.pages > 0 ? `${Math.round((book.pages * book.progress) / 100)} of ${book.pages}` : "Not available",
               ],
               ["Last read", book.lastReadAt ? new Date(book.lastReadAt).toLocaleDateString() : "Not opened"],
             ]
@@ -154,15 +154,26 @@ export function BookDetailsPanel({
               ["Length", book.pages ? `${book.pages} pages` : "Not available"],
               ["Progress", `${book.progress}%`],
               ["Last opened", book.lastReadAt ? new Date(book.lastReadAt).toLocaleDateString() : "Not opened"],
-              ["Location", "On this device"],
             ]
         ).map(([k, v]) => (
-          <div key={k} className="flex h-8 items-center justify-between gap-4">
-            <dt className="text-muted-foreground">{k}</dt>
-            <dd className="text-right">{v}</dd>
+          <div key={k} className="flex min-h-8 items-start justify-between gap-4 py-1">
+            <dt className="shrink-0 text-muted-foreground">{k}</dt>
+            <dd className="min-w-0 break-all text-right">{v}</dd>
           </div>
         ))}
       </dl>
+      {!reading && (
+        <dl className="mt-3 space-y-1.5 text-[13px] leading-5">
+          <dt className="text-muted-foreground">File location</dt>
+          <dd className="min-w-0">
+            <TooltipHint content={fileLocation(book)}>
+              <span tabIndex={0} className="block rounded-sm font-mono text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {fileLocation(book)}
+              </span>
+            </TooltipHint>
+          </dd>
+        </dl>
+      )}
       {reading && (
         <div className="mt-[13px]">
           <div className="h-1 overflow-hidden rounded-full bg-border">
@@ -177,12 +188,10 @@ export function BookDetailsPanel({
         </div>
       )}
 
-      <h3
-        className={`${reading ? "mt-10" : "mt-5"} mb-2 text-base font-semibold leading-6`}
-      >
+      <h3 className={detailPanelHeadingClassName}>
         {reading ? "Reading actions" : "Actions"}
       </h3>
-      <div className="text-foreground">
+      <div className="-mx-2.5 space-y-1 text-foreground">
         <Button
           variant="ghost"
           className={menuActionClass}
@@ -274,7 +283,7 @@ export function BookDetailsPanel({
             </Button>
             <div
               role="separator"
-              className="my-1.5 h-px bg-foreground/5"
+              className="mx-2.5 my-2 h-px bg-border/60"
             />
             <Button
               variant="ghost"
@@ -295,7 +304,7 @@ export function BookDetailsPanel({
       {panelOpen && (
         <aside
           aria-label={reading ? "Reading panel" : `${itemLabel} details`}
-          className={`hidden w-[360px] shrink-0 self-stretch overflow-y-auto bg-card px-6 pb-10 lg:block ${reading ? "pt-16" : "pt-[42px]"}`}
+          className="hidden w-[360px] shrink-0 self-stretch overflow-y-auto bg-card px-6 py-8 lg:block"
         >
           <div>{body}</div>
         </aside>

@@ -16,12 +16,12 @@ const data: BackupData = {
     sessions: [{ id: "reading-session", bookId: "comic", kind: "comics", date: "2026-11-19", seconds: 120, pages: 3, updatedAt: "2026-11-19T12:00:00Z" }],
   } },
   collections: [{ id: "collection", name: "My collection", color: "#abcdef", pinned: true, bookIds: ["epub"] }],
-  annotations: [sampleAnnotations[0]],
-  settings: { page: "Dark", font: "Literata", spacing: "Spacious", interfaceSize: "Default", labels: true, resume: true },
+  annotations: [{ ...sampleAnnotations[0], bookmark: false, location: { index: 1, path: "OPS/chapter-2.xhtml", start: 4, end: 20, quote: "A saved passage", offset: 0.3 } }],
+  settings: { page: "Dark", font: "Georgia", spacing: "Spacious", interfaceSize: "Default", labels: true, resume: true, reader: { fontSize: 28, zoom: 1.5, fit: "page", spread: true, direction: "rtl" }, showDemo: false },
   workspace: { libraryKind: "comics", view: "list", panelOpen: false },
 };
 const records = [
-  { id: "epub", book: { ...sampleBooks[0], id: "epub", sourceId: "epub", kind: "books" as const, format: "EPUB" as const, sourceName: "book.epub", cover: "data:image/png;base64,Y292ZXI=" }, file: new File([new Uint8Array([0, 1, 255, 42])], "book.epub", { type: "application/epub+zip" }) },
+  { id: "epub", book: { ...sampleBooks[0], id: "epub", sourceId: "epub", kind: "books" as const, format: "EPUB" as const, sourceName: "book.epub", sourcePath: "C:\\Books\\book.epub", cover: "data:image/png;base64,Y292ZXI=" }, file: new File([new Uint8Array([0, 1, 255, 42])], "book.epub", { type: "application/epub+zip" }) },
   { id: "comic", book: { ...sampleBooks[1], id: "comic", sourceId: "comic", kind: "comics" as const, format: "CBZ" as const, sourceName: "comic.cbz" }, file: new File(["comic file bytes"], "comic.cbz", { type: "application/vnd.comicbook+zip" }) },
 ];
 const archive = async (value = data) => new Blob([await createBackup(value, records)]);
@@ -55,6 +55,8 @@ test("backup validation rejects invalid versions, metadata, missing files and da
     { ...manifest, version: 99 },
     { ...manifest, account: { ...manifest.account, createdAt: "invalid" } },
     { ...manifest, settings: { ...manifest.settings, font: "Unknown" } },
+    { ...manifest, settings: { ...manifest.settings, reader: { ...manifest.settings.reader, zoom: 999 } } },
+    { ...manifest, annotations: [{ ...manifest.annotations[0], location: { index: -1, path: "chapter.xhtml" } }] },
     { ...manifest, library: { ...manifest.library, books: [{ ...sampleBooks[0], title: [] }] } },
   ]) {
     const bytes = zipSync({ ...original, "manifest.json": strToU8(JSON.stringify(change)) });
@@ -65,6 +67,18 @@ test("backup validation rejects invalid versions, metadata, missing files and da
   const damaged = { ...original, "files/0": new Uint8Array([9, 9, 9, 9]) };
   await assert.rejects(readBackup(new Blob([zipSync(damaged)])), /missing or damaged/);
   await assert.rejects(readBackup(new Blob(["not a zip"])), /valid Papyrbound backup/);
+});
+
+test("backup manifests permit larger comics but still verify the stored bytes", async () => {
+  const original = unzipSync(new Uint8Array(await (await archive()).arrayBuffer()));
+  const manifest = JSON.parse(strFromU8(original["manifest.json"]));
+  const comic = manifest.imports.find((item: { book: { kind: string } }) => item.book.kind === "comics");
+  comic.size = 251 * 1024 * 1024;
+  const altered = () => new Blob([zipSync({ ...original, "manifest.json": strToU8(JSON.stringify(manifest)) })]);
+  // Size policy accepts this manifest; byte-integrity validation must still reject it.
+  await assert.rejects(readBackup(altered()), /missing or damaged/);
+  comic.size = 1024 * 1024 * 1024 + 1;
+  await assert.rejects(readBackup(altered()), /valid Papyrbound backup/);
 });
 
 test("restore replaces files and known app keys while preserving empty data and unrelated storage", async () => {

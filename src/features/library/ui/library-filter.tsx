@@ -37,10 +37,10 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
       <TooltipHint content={`Filter ${plural}`}><DropdownMenuTrigger
         render={
           <Button
-            variant="secondary"
+            variant={active ? "secondary" : "ghost"}
             size={iconOnly ? "icon-sm" : "default"}
             aria-label={`Filter ${plural}${active ? ", active filters" : ""}`}
-            className={`${iconOnly ? "rounded-lg" : ""} ${active ? "bg-selected text-foreground ring-1 ring-foreground/20" : ""}`}
+            className={active ? "bg-selected text-foreground ring-1 ring-foreground/20" : ""}
           />
         }
       >

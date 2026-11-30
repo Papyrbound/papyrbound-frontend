@@ -2,15 +2,17 @@
 
 import { useAccount, updatePreferences } from "../stores/account-store";
 
+import { readerSurface } from "@/features/reader/model/reader-preferences";
 import { useSettingsUI } from "../stores/settings-ui-store";
 
 import { EditProfileDialog } from "./edit-profile-dialog";
 
 import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 
 import { Switch } from "@/shared/ui/switch";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 
@@ -27,7 +29,7 @@ function Choice({
 }) {
   return (
     <Select items={options.map((option) => ({ label: option, value: option }))} value={value} onValueChange={(next) => { if (next) onChange(next); }}>
-      <SelectTrigger aria-label={label} className="w-40 rounded-lg text-[13px] sm:w-60"><SelectValue /></SelectTrigger>
+      <SelectTrigger aria-label={label} className="w-40 text-[13px] sm:w-60"><SelectValue /></SelectTrigger>
       <SelectContent alignItemWithTrigger={false}><SelectGroup>
         {options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
       </SelectGroup></SelectContent>
@@ -48,12 +50,12 @@ function SettingsRow({
 }) {
   return (
     <div
-      className={`flex min-h-[74px] flex-wrap items-center justify-between gap-3 py-3 sm:flex-nowrap sm:gap-5 sm:py-0 border-b border-border ${className}`}
+      className={`flex min-h-18 flex-wrap items-center justify-between gap-3 border-b border-border/60 py-4 last:border-0 sm:flex-nowrap sm:gap-5 ${className}`}
     >
-      <div>
+      <div className="min-w-0">
         <h3 className="text-sm font-medium leading-6">{label}</h3>
         {description && (
-          <p className="mt-1 text-xs leading-[18px] text-muted-foreground">
+          <p className="mt-1 text-[13px] leading-5 text-text-secondary">
             {description}
           </p>
         )}
@@ -63,15 +65,26 @@ function SettingsRow({
   );
 }
 
+function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
+  const titleId = useId();
+  return (
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId} className="mb-3 px-1 text-sm font-semibold leading-5">{title}</h2>
+      <Card className="gap-0 px-5 py-0">{children}</Card>
+    </section>
+  );
+}
+
 export function SettingsPage() {
   const { preferences, profile } = useAccount();
   const ui = useSettingsUI();
+  const surface = readerSurface(ui.page, ui.reader);
   return (
-    <main className="p-5 lg:px-12 lg:py-8">
-      <header className="mb-[30px] flex items-center justify-between gap-4">
+    <main className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
+      <header className="mb-8 flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold leading-[42px]">Settings</h1>
-          <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
+          <h1 className="text-ui-title">Settings</h1>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             Make Papyrbound feel like your own.
           </p>
         </div>
@@ -79,18 +92,15 @@ export function SettingsPage() {
           Edit profile
         </Button>
       </header>
-      <div className="grid min-w-0 items-start gap-12 xl:grid-cols-[minmax(0,1.554fr)_minmax(300px,1fr)]">
+      <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)]">
         <div className="space-y-7">
-          <section className="rounded-section bg-card px-6 pt-5">
-            <h2 className="mb-2 text-base font-semibold leading-[26px]">
-              Appearance
-            </h2>
+          <SettingsGroup title="Appearance">
             <SettingsRow
               label="Theme"
               description="Choose how Papyrbound looks."
             >
               <div
-                className="flex h-9 w-full shrink-0 sm:w-[280px] rounded-xl bg-muted p-1"
+                className="flex h-9 w-full shrink-0 rounded-control bg-field p-1 sm:w-60"
                 role="group"
                 aria-label="Theme"
               >
@@ -100,7 +110,7 @@ export function SettingsPage() {
                     variant="ghost"
                     size="sm"
                     aria-pressed={preferences.theme === theme}
-                    className={`h-7 flex-1 rounded-lg px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-selected shadow-soft hover:bg-selected dark:bg-foreground/10 dark:hover:bg-foreground/15" : "text-muted-foreground"}`}
+                    className={`h-7 flex-1 rounded-lg px-2 text-[13px] capitalize ${preferences.theme === theme ? "bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected-strong dark:hover:bg-selected-strong" : "text-text-secondary"}`}
                     onClick={() => updatePreferences({ theme })}
                   >
                     {theme}
@@ -111,7 +121,7 @@ export function SettingsPage() {
             <SettingsRow
               label="Interface text size"
               description="Adjust labels and navigation."
-              className="min-h-[78px]"
+              className="min-h-18"
             >
               <Choice
                 label="Interface text size"
@@ -122,7 +132,7 @@ export function SettingsPage() {
             </SettingsRow>
             <SettingsRow
               label="Show sidebar labels"
-              className="min-h-[72px] border-0 pt-2.5"
+              className="min-h-18 border-0"
             >
               <Switch
                 aria-label="Show sidebar labels"
@@ -130,24 +140,21 @@ export function SettingsPage() {
                 onCheckedChange={(labels) => ui.patch({ labels })}
               />
             </SettingsRow>
-          </section>
-          <section className="rounded-section bg-card px-6 pt-5">
-            <h2 className="mb-2 text-base font-semibold leading-[26px]">
-              Reading
-            </h2>
+          </SettingsGroup>
+          <SettingsGroup title="Reading">
             {[
               [
                 "Page colour",
                 "Set the default reading background.",
                 ui.page,
-                ["White", "Paper", "Dark"],
+                ["White", "Silver", "Paper", "Dark", "Solarized", "Custom"],
                 (page: string) => ui.patch({ page }),
               ],
               [
                 "Reading font",
                 "Choose a comfortable typeface.",
                 ui.font,
-                ["Literata", "Sans serif"],
+                ["Georgia", "Sans serif"],
                 (font: string) => ui.patch({ font }),
               ],
               [
@@ -162,7 +169,7 @@ export function SettingsPage() {
                 key={String(label)}
                 label={String(label)}
                 description={String(desc)}
-                className={index ? "min-h-[78px]" : ""}
+                className={index ? "min-h-18" : ""}
               >
                 <Choice
                   label={String(label)}
@@ -172,10 +179,19 @@ export function SettingsPage() {
                 />
               </SettingsRow>
             ))}
+            <SettingsRow label="Text size" description="Size of the text inside your books.">
+              <Choice label="Reading text size" value={String(ui.reader.fontSize)} options={["14", "16", "18", "20", "22", "24", "26", "28", "30", "32"]} onChange={(value) => ui.patch({ reader: { ...ui.reader, fontSize: Number(value) } })} />
+            </SettingsRow>
+            <SettingsRow label="Text width" description="Keep lines at a comfortable reading length.">
+              <Choice label="Text width" value={ui.reader.measure ?? "Comfortable"} options={["Narrow", "Comfortable", "Wide"]} onChange={(value) => ui.patch({ reader: { ...ui.reader, measure: value as NonNullable<typeof ui.reader.measure> } })} />
+            </SettingsRow>
+            <SettingsRow label="Margins" description="Space around the text on each page.">
+              <Choice label="Margins" value={ui.reader.margins ?? "Comfortable"} options={["Narrow", "Comfortable", "Wide"]} onChange={(value) => ui.patch({ reader: { ...ui.reader, margins: value as NonNullable<typeof ui.reader.margins> } })} />
+            </SettingsRow>
             <SettingsRow
               label="Resume where you left off"
               description="Open books at your last reading position."
-              className="min-h-[68px] border-0"
+              className="min-h-18 border-0"
             >
               <Switch
                 aria-label="Resume where you left off"
@@ -183,24 +199,28 @@ export function SettingsPage() {
                 onCheckedChange={(resume) => ui.patch({ resume })}
               />
             </SettingsRow>
-            <p className="h-[52px] pt-3.5 text-xs leading-[18px] text-muted-foreground">
+            <p className="pb-4 text-xs leading-5 text-text-secondary">
               These defaults apply to your EPUB reader.
             </p>
-          </section>
+          </SettingsGroup>
+          <SettingsGroup title="Library">
+            <SettingsRow label="Show demo content" description="Explore fictional books and sample collections. These do not unlock reading titles."><Switch aria-label="Show demo content" checked={ui.showDemo} onCheckedChange={(showDemo) => ui.patch({ showDemo })} /></SettingsRow>
+          </SettingsGroup>
+          <SettingsGroup title="Dictionary">
+            <div className="py-4">
+              <p className="text-sm leading-6 text-text-secondary">English definitions are included for offline reading. Select a word in an EPUB and choose Look up.</p>
+              <p className="mt-3 text-xs leading-5 text-text-secondary">Open English WordNet 2025, by the Open English WordNet Community, derived from Princeton WordNet. Adapted under CC BY 4.0. <a href="/dictionary/NOTICE.txt" target="_blank" rel="noreferrer" className="text-link underline underline-offset-2">Source and attribution</a></p>
+            </div>
+          </SettingsGroup>
+          <SettingsGroup title="Accessibility">
+            <SettingsRow label="Reduce animations" description="Use less motion throughout the interface.">
+              <Switch aria-label="Reduce animations" checked={preferences.reduceMotion} onCheckedChange={(reduceMotion) => updatePreferences({ reduceMotion })} />
+            </SettingsRow>
+          </SettingsGroup>
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
             <span>
               {profile.name} · Profile and appearance saved on this device.
             </span>
-            <label className="flex items-center gap-3">
-              Reduce animations
-              <Switch
-                aria-label="Reduce animations"
-                checked={preferences.reduceMotion}
-                onCheckedChange={(reduceMotion) =>
-                  updatePreferences({ reduceMotion })
-                }
-              />
-            </label>
           </div>
         </div>
         <section className="pt-1 xl:sticky xl:top-20">
@@ -209,18 +229,20 @@ export function SettingsPage() {
             Your default reading appearance.
           </p>
           <div
-            className={`relative min-h-[526px] rounded-section border border-soft-border px-8 pb-24 pt-12 sm:px-[52px] ${ui.page === "Dark" ? "bg-[#292929] text-[#e5e5e5]" : ui.page === "Paper" ? "bg-[#f3f0e7] text-[#44423d]" : "bg-white text-[#343434]"}`}
+            className="relative min-h-96 rounded-section border border-soft-border pb-24 pt-10"
+            style={{ background: surface.background, color: surface.foreground, paddingInline: ui.reader.margins === "Narrow" ? 16 : ui.reader.margins === "Wide" ? 56 : 32 }}
           >
-            <p className="text-center text-[11px] leading-[18px] text-muted-foreground">
+            <p style={{ color: surface.muted }} className="text-center text-xs leading-5">
               CHAPTER ONE
             </p>
             <h3
-              className={`mb-10 mt-9 text-[30px] font-normal leading-[41px] ${ui.font === "Literata" ? "font-[Georgia,serif]" : "font-sans"}`}
+              className={`mb-6 mt-8 text-2xl font-normal leading-8 ${ui.font === "Georgia" ? "font-[Georgia,serif]" : "font-sans"}`}
             >
               A place between pages
             </h3>
             <div
-              className={`space-y-8 text-[21px] ${ui.font === "Literata" ? "font-[Georgia,serif]" : "font-sans"} ${ui.spacing === "Compact" ? "leading-7" : ui.spacing === "Spacious" ? "leading-10" : "leading-[31.5px]"}`}
+              style={{ fontSize: ui.reader.fontSize, lineHeight: ui.spacing === "Compact" ? 1.5 : ui.spacing === "Spacious" ? 2 : 1.75 }}
+              className={`space-y-6 ${ui.font === "Georgia" ? "font-[Georgia,serif]" : "font-sans"}`}
             >
               <p>
                 The room grew quiet as the afternoon light moved across the
@@ -233,7 +255,7 @@ export function SettingsPage() {
                 might come next.
               </p>
             </div>
-            <p className="absolute inset-x-0 bottom-10 text-center text-xs text-muted-foreground">
+            <p style={{ color: surface.muted }} className="absolute inset-x-0 bottom-10 text-center text-xs">
               1
             </p>
           </div>

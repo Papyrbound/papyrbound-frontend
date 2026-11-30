@@ -60,7 +60,7 @@ const shelves = [
 ];
 function Navigation() {
   const labels = useSettingsUI((s) => s.labels);
-  const { lists } = useActiveLibrary();
+  const { lists, kind } = useActiveLibrary();
   const path = usePathname();
   const search = useSearchParams();
   const { setOpenMobile } = useSidebar();
@@ -70,7 +70,7 @@ function Navigation() {
         {items.map(({ label, href, icon: Icon }) => (
           <SidebarMenuItem key={href}>
             <SidebarMenuButton
-              className={`h-8 rounded-lg px-3 text-[13px] leading-4 ${labels ? "" : "[&>span]:sr-only"}`}
+              className={`h-8 rounded-selection px-3 text-[13px] leading-4 ${labels ? "" : "[&>span]:sr-only"}`}
               isActive={
                 href.includes("?")
                   ? path + "?" + search.toString() === href
@@ -91,7 +91,7 @@ function Navigation() {
   }
   return (
     <>
-      <div className="px-3">{links(navigation)}</div>
+      <div className="px-3">{links(navigation.filter(item => kind === "books" || item.href !== "/annotations"))}</div>
       <div className="mt-6 px-3">
         <div className="mb-3 flex h-5 items-center justify-between px-2">
           <Link

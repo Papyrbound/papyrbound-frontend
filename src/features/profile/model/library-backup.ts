@@ -1,16 +1,18 @@
 import { strFromU8, strToU8, unzip, zip, type AsyncZippable } from "fflate";
-import { annotationColors, type Annotation } from "@/features/annotations/model/annotation";
+import { annotationColors, validAnnotationLocation, type Annotation } from "@/features/annotations/model/annotation";
 import type { Collection } from "@/features/collections/stores/collections-store";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import { replaceImportedFiles, type StoredImport } from "@/features/library/model/import-storage";
 import { isLibrarySnapshot, type LibrarySnapshot } from "@/features/library/model/library-snapshot";
 import { isRecord } from "@/shared/lib/device-storage";
+import { libraryFileSizeLimits } from "@/features/library/model/file-size-limits";
 import type { useAccount } from "../stores/account-store";
 import type { useSettingsUI } from "../stores/settings-ui-store";
 import type { useWorkspace } from "@/app-shell/workspace-store";
 import { isStoredProfileBanner, isStoredProfilePhoto } from "./profile-banner";
+import { validReaderPreferences, type ReaderPreferences } from "@/features/reader/model/reader-preferences";
 
-type Settings = Pick<ReturnType<typeof useSettingsUI.getState>, "page" | "font" | "spacing" | "interfaceSize" | "labels" | "resume">;
+type Settings = Pick<ReturnType<typeof useSettingsUI.getState>, "page" | "font" | "spacing" | "interfaceSize" | "labels" | "resume"> & { reader?: ReaderPreferences; showDemo?: boolean };
 type Workspace = Pick<ReturnType<typeof useWorkspace.getState>, "libraryKind" | "view" | "panelOpen">;
 export type BackupData = {
   account: ReturnType<typeof useAccount.getState>;
@@ -25,7 +27,7 @@ export type BackupManifest = BackupData & { format: "papyrbound-backup"; version
 export type PreparedBackup = { manifest: BackupManifest; records: StoredImport[] };
 const MAX_BACKUP_BYTES = 1024 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
-const MAX_FILE_BYTES = 250 * 1024 * 1024;
+const MAX_FILE_BYTES = Math.max(...Object.values(libraryFileSizeLimits));
 const invalid = () => new Error("This is not a valid Papyrbound backup, or it uses an unsupported version.");
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -40,7 +42,7 @@ function validBook(value: unknown): value is SampleBook {
   return isLibrarySnapshot({ books: [book], lists: [], activity: [], order: [] }) &&
     Boolean(book.id) && Number.isInteger(book.pages) && Number(book.pages) >= 0 && libraryKind(book.kind) &&
     (book.format === undefined || book.format === "EPUB" || book.format === "CBZ") &&
-    optionalStrings(value, ["sourceId", "sourceName", "synopsis", "cover", "addedLabel", "addedAt", "lastOpenedLabel", "completedLabel", "lastReadAt"]);
+    optionalStrings(value, ["sourceId", "sourceName", "sourcePath", "synopsis", "cover", "addedLabel", "addedAt", "lastOpenedLabel", "completedLabel", "lastReadAt"]);
 }
 
 function validManifest(value: unknown): value is BackupManifest {
@@ -66,17 +68,17 @@ function validManifest(value: unknown): value is BackupManifest {
     typeof item.name === "string" && typeof item.color === "string" && typeof item.pinned === "boolean" && strings(item.bookIds) &&
     libraryKind(item.kind) && optionalStrings(item, ["createdAt", "lastBookAddedAt"])) || !unique(collections.map((item) => item.id))) return false;
   if (!Array.isArray(annotations) || !annotations.every((item) => isRecord(item) && typeof item.id === "string" &&
-    typeof item.bookId === "string" && typeof item.content === "string" && typeof item.note === "string" &&
+    typeof item.bookId === "string" && typeof item.content === "string" && typeof item.note === "string" && validAnnotationLocation(item.location) &&
     (item.kind === "note" || item.kind === "highlight") && typeof item.color === "string" && Object.hasOwn(annotationColors, item.color) &&
     typeof item.starred === "boolean" && date(item.createdAt) && optionalStrings(item, ["chapter", "createdLabel"]) &&
     (item.page === undefined || (Number.isInteger(item.page) && Number(item.page) >= 0))) || !unique(annotations.map((item) => item.id))) return false;
-  if (!isRecord(settings) || !["White", "Paper", "Dark"].includes(String(settings.page)) ||
-    !["Literata", "Sans serif"].includes(String(settings.font)) || !["Compact", "Comfortable", "Spacious"].includes(String(settings.spacing)) ||
+  if (!isRecord(settings) || (settings.showDemo !== undefined && typeof settings.showDemo !== "boolean") || !["White", "Silver", "Paper", "Dark", "Solarized", "Custom"].includes(String(settings.page)) ||
+    !["Literata", "Georgia", "Sans serif"].includes(String(settings.font)) || (settings.reader !== undefined && !validReaderPreferences(settings.reader)) || !["Compact", "Comfortable", "Spacious"].includes(String(settings.spacing)) ||
     !["Small", "Default", "Large"].includes(String(settings.interfaceSize)) || typeof settings.labels !== "boolean" || typeof settings.resume !== "boolean") return false;
   if (!isRecord(workspace) || !["books", "comics"].includes(String(workspace.libraryKind)) ||
     !["grid", "list"].includes(String(workspace.view)) || typeof workspace.panelOpen !== "boolean") return false;
   if (!Array.isArray(imports) || !imports.every((item, index) => isRecord(item) && validBook(item.book) && item.book.sourceId === item.book.id &&
-    item.path === `files/${index}` && Number.isInteger(item.size) && Number(item.size) > 0 && Number(item.size) <= MAX_FILE_BYTES &&
+    item.path === `files/${index}` && Number.isInteger(item.size) && Number(item.size) > 0 && Number(item.size) <= libraryFileSizeLimits[item.book.kind ?? "books"] &&
     typeof item.type === "string" && typeof item.sha256 === "string" && /^[a-f0-9]{64}$/.test(item.sha256) &&
     (item.book.kind === "comics" ? item.book.format === "CBZ" : item.book.format === "EPUB"))) return false;
   return unique([...library.books.map((book) => book.id), ...imports.map((item) => item.book.id)]);
@@ -140,14 +142,14 @@ type DeviceStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 function storageEntries(data: BackupData): [string, string][] {
   const envelope = (value: unknown) => JSON.stringify({ version: 1, data: value });
   // Only restore durable preferences; extra archive fields must never replace store actions.
-  const { page, font, spacing, interfaceSize, labels, resume } = data.settings;
+  const { page, font, spacing, interfaceSize, labels, resume, reader, showDemo } = data.settings;
   const { libraryKind, view, panelOpen } = data.workspace;
   return [
     ["papyrbound-account-v1", JSON.stringify(data.account)],
     ["papyrbound-library-v1", envelope(data.library)],
     ["papyrbound-collections-v1", envelope(data.collections)],
     ["papyrbound-annotations-v1", envelope(data.annotations)],
-    ["papyrbound-reading-settings-v1", envelope({ page, font, spacing, interfaceSize, labels, resume })],
+    ["papyrbound-reading-settings-v1", envelope({ page, font, spacing, interfaceSize, labels, resume, reader, showDemo })],
     ["papyrbound-workspace-v1", envelope({ libraryKind, view, panelOpen })],
   ];
 }

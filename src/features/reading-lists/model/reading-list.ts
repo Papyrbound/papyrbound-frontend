@@ -47,7 +47,7 @@ export const defaultReadingLists: ReadingList[] = [
   },
   {
     id: "want-to-read",
-    name: "Want To Read",
+    name: "Want to Read",
     url: getReadingListUrl("want-to-read"),
     icon: "book-open",
     isDefault: true,
@@ -56,7 +56,7 @@ export const defaultReadingLists: ReadingList[] = [
   },
   {
     id: "completed",
-    name: "Completed",
+    name: "Finished",
     url: getReadingListUrl("completed"),
     icon: "completed",
     isDefault: true,

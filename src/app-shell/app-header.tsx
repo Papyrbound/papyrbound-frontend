@@ -28,7 +28,8 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
-import { useCollections } from "@/features/collections/stores/collections-store";
+import { useVisibleCollections as useCollections } from "@/features/collections/stores/use-visible-collections";
+import { DemoIndicator } from "@/features/library/ui/demo-indicator";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
 const routeLabels: Record<string, string> = {
@@ -124,7 +125,7 @@ export function AppHeader() {
     pathname === "/collections";
   const hasPanel = gallery || pathname === "/";
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-border/55 bg-background px-4">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4">
       <SidebarTrigger className="mr-3 text-muted-foreground md:hidden" />
       <div className="mr-3 hidden items-center gap-1 md:flex">
         <TooltipHint content="Go back"><Button
@@ -148,6 +149,7 @@ export function AppHeader() {
         <RouteBreadcrumbs pathname={pathname} />
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-2">
+        <DemoIndicator />
         <Suspense><SelectionToggle /></Suspense>
         {pathname === "/annotations" && <AnnotationsToolbar />}
         {(pathname === "/library" || pathname === "/reading-lists") && (
@@ -161,7 +163,7 @@ export function AppHeader() {
         <AddBookDialog compact={compact} />
         {gallery && (
           <div
-            className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-lg border border-soft-border bg-secondary p-1 shadow-soft"
+            className="flex h-8 items-center gap-0.5 rounded-control bg-field p-0.5"
             role="group"
             aria-label="Library view"
           >
@@ -172,8 +174,8 @@ export function AppHeader() {
                 size="icon-sm"
                 className={
                   view === v
-                    ? "h-6 w-7 rounded-md border-foreground/10 bg-selected text-foreground shadow-soft hover:bg-selected dark:bg-foreground/15 dark:hover:bg-foreground/20"
-                    : "h-6 w-7 rounded-md text-muted-foreground"
+                    ? "size-7 rounded-lg bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected-strong dark:hover:bg-selected-strong"
+                    : "size-7 rounded-lg text-text-secondary hover:text-foreground"
                 }
                 aria-label={`${v} view`}
                 aria-pressed={view === v}
@@ -186,9 +188,8 @@ export function AppHeader() {
         )}
         {hasPanel && (
           <TooltipHint content={panelOpen ? "Hide details panel" : "Show details panel"}><Button
-            variant="outline"
+            variant={panelOpen ? "secondary" : "ghost"}
             size="icon-sm"
-            className="rounded-lg"
             aria-label={panelOpen ? "Hide details panel" : "Show details panel"}
             aria-pressed={panelOpen}
             onClick={() => setPanelOpen(!panelOpen)}

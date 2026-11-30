@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Bundled lexical data is not UI source. */
+@source not "../../public/dictionary";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -18,6 +21,8 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-surface-raised: var(--surface-raised);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -26,9 +31,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-control: var(--muted);
+  --color-control: var(--control);
+  /* Warm layered palette from the supplied reference. */
+  --color-shell: var(--shell);
+  --color-surface: var(--background);
+  --color-tray: var(--tray);
+  --color-field: var(--field);
+  --color-border-control: var(--border-control);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--muted-foreground);
+  --color-text-disabled: var(--text-disabled);
+  --color-link: var(--link);
+  --color-selected-strong: var(--selected-strong);
+  --color-shade-1: var(--shade-1);
+  --color-shade-2: var(--shade-2);
+  --color-shade-3: var(--shade-3);
+  --color-border-strong: var(--border-strong);
   --color-surface-soft: var(--muted);
-  --color-sidebar: var(--card);
+  --color-sidebar: var(--shell);
   --color-sidebar-foreground: var(--foreground);
   --color-sidebar-primary: var(--primary);
   --color-sidebar-primary-foreground: var(--primary-foreground);
@@ -44,74 +64,207 @@
   --radius-2xl: 16px;
   --radius-3xl: 24px;
   --radius-4xl: 32px;
-  --radius-menu: 12px;
-  --radius-selection: 18px;
-  --radius-section: 20px;
-  --shadow-soft: 0 2px 6px -2px rgb(32 32 32 / 9%);
-  --shadow-selection: 0 6px 20px -4px rgb(36 36 36 / 10%);
-  --shadow-menu: 0 8px 24px -6px rgb(32 32 32 / 13%);
+  --radius-menu: 16px;
+  --radius-selection: 12px;
+  --radius-section: 16px;
+  --radius-control: 12px;
+  --radius-button: 12px;
+  --radius-dialog: 24px;
+  --radius-cover: 6px;
+  --spacing-control: 2.25rem;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-selection: 0 0 0 1px var(--border);
+  --shadow-menu: 0 8px 28px -8px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 5%);
+  --text-ui-title: 1.5rem;
+  --text-ui-title--line-height: 2rem;
+  --text-ui-title--font-weight: 600;
+  --text-ui-title--letter-spacing: -0.025em;
+  --text-ui-section: 1.125rem;
+  --text-ui-section--line-height: 1.5rem;
+  --text-ui-section--font-weight: 600;
+  --text-ui-label: 0.8125rem;
+  --text-ui-label--line-height: 1.25rem;
+  --text-ui-meta: 0.75rem;
+  --text-ui-meta--line-height: 1.125rem;
   --color-selected: var(--selected);
   --color-soft-border: var(--soft-border);
   --color-hover: var(--hover);
+  --color-success: var(--success-text);
+  --color-success-subtle: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-solid: var(--success-solid);
+  --color-info: var(--info-text);
+  --color-info-subtle: var(--info-bg);
+  --color-info-border: var(--info-border);
+  --color-info-solid: var(--info-solid);
+  --color-warning: var(--warning-text);
+  --color-warning-subtle: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-solid: var(--warning-solid);
+  --color-danger: var(--danger-text);
+  --color-danger-subtle: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-solid: var(--danger-solid);
+  --color-attention: var(--attention-text);
+  --color-attention-subtle: var(--attention-bg);
+  --color-attention-border: var(--attention-border);
+  --color-attention-solid: var(--attention-solid);
+  --color-identity: var(--identity-text);
+  --color-identity-subtle: var(--identity-bg);
+  --color-identity-border: var(--identity-border);
+  --color-identity-solid: var(--identity-solid);
+  --color-reader-canvas: #131211;
+  --color-activity-1: var(--activity-1);
+  --color-activity-2: var(--activity-2);
+  --color-activity-3: var(--activity-3);
+  --color-activity-4: var(--activity-4);
   --font-size-body: 14px;
 }
 
 :root {
   color-scheme: light;
-  --canvas-base: #fcfcfc;
-  --background: #fcfcfc;
-  --card: #f6f6f6;
-  --popover: #fcfcfc;
-  --foreground: #2b2b2b;
-  --primary: #303030;
-  --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --muted: #eeeeee;
-  --muted-foreground: #737373;
-  --accent: #eaeaea;
-  --border: #e5e5e5;
-  --input: #e5e5e5;
-  --ring: #737373;
-  --destructive: #b34b4b;
-  --sidebar-accent: #eaeaea;
-  --selected: #ffffff;
-  --soft-border: rgb(255 255 255 / 95%);
-  --hover: #f5f5f5;
-  --row-hover: #f5f5f5;
-  --row-active: #eaeaea;
+  --canvas-base: #F2F1EE;
+  --background: #F2F1EE;
+  --card: #E9E8E3;
+  --popover: #FAF9F6;
+  --surface-raised: #FAF9F6;
+  --foreground: #1A1918;
+  --primary: #1A1918;
+  --primary-hover: #403F3B;
+  --primary-foreground: #F2F1EE;
+  --secondary: #E2E1DB;
+  --muted: #E2E1DB;
+  --muted-foreground: #5E5D58;
+  --accent: #DDDCD6;
+  --border: #D6D5CF;
+  --input: #D6D5CF;
+  --ring: #52514C;
+  --destructive: #9B3447;
+  --sidebar-accent: #D6D5CF;
+  --selected: #DDDCD6;
+  --soft-border: #D6D5CF;
+  --hover: #E5E4DE;
+  --scrollbar-thumb: #9C9B96;
+  --row-hover: #E5E4DE;
+  --row-active: #DDDCD6;
   --radius: 12px;
   --content-lilac: #ded4ed;
   --content-sage: #dbe5cd;
   --content-peach: #f2dacb;
   --content-ink: #30312f;
+  --shell: #E9E8E3;
+  --tray: #E9E8E3;
+  --control: #E2E1DB;
+  --field: #F2F1EE;
+  --text-secondary: #52514C;
+  --text-disabled: #9C9B96;
+  --link: #245FA8;
+  --selected-strong: #D6D5CF;
+  --activity-1: #D6D5CF;
+  --activity-2: #B5B4AF;
+  --activity-3: #85847E;
+  --activity-4: #52514C;
+  --shade-1: #DDDCD6;
+  --shade-2: #B5B4AF;
+  --shade-3: #9C9B96;
+  --border-control: #CECDC6;
+  --border-strong: #9C9B96;
+  --success-bg: #E3F0E5;
+  --success-border: #B7D6BF;
+  --success-text: #216A3B;
+  --success-solid: #5CC47E;
+  --info-bg: #E3ECF8;
+  --info-border: #BBCFEA;
+  --info-text: #245FA8;
+  --info-solid: #6FA8F5;
+  --warning-bg: #F2EED3;
+  --warning-border: #D9D19A;
+  --warning-text: #746900;
+  --warning-solid: #C9C04A;
+  --danger-bg: #F5E2E5;
+  --danger-border: #E4B9C1;
+  --danger-text: #9B3447;
+  --danger-solid: #F2857B;
+  --attention-bg: #F5E8D7;
+  --attention-border: #E0C39A;
+  --attention-text: #8B570F;
+  --attention-solid: #E89A4A;
+  --identity-bg: #EEE4F7;
+  --identity-border: #D2B9E6;
+  --identity-text: #70449B;
+  --identity-solid: #B98AE8;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas-base: #202020;
-  --background: #272727;
-  --card: #232323;
-  --popover: #2b2b2b;
-  --foreground: #f2f2f2;
-  --primary: #ffffff;
-  --primary-foreground: #1a1a1a;
-  --secondary: #333333;
-  --muted: #333333;
-  --muted-foreground: #999999;
-  --accent: #333333;
-  --border: #333333;
-  --input: #333333;
-  --ring: #cccccc;
-  --destructive: #f87171;
-  --sidebar-accent: #383838;
-  --selected: #343434;
-  --soft-border: rgb(255 255 255 / 8%);
-  --hover: #303030;
+  --canvas-base: #131211;
+  --background: #1A1918;
+  --card: #141312;
+  --popover: #1F1E1C;
+  --surface-raised: #1F1E1C;
+  --foreground: #F2F1EE;
+  --primary: #F2F1EE;
+  --primary-hover: #DEDDD8;
+  --primary-foreground: #1A1918;
+  --secondary: #252422;
+  --muted: #252422;
+  --muted-foreground: #9C9B96;
+  --accent: #262523;
+  --border: #2A2927;
+  --input: #33322F;
+  --ring: #B5B4AF;
+  --destructive: #F29AA6;
+  --sidebar-accent: #2A2927;
+  --selected: #262523;
+  --soft-border: #2A2927;
+  --hover: #252422;
+  --scrollbar-thumb: #52514C;
   --dot-color: rgb(255 255 255 / 12%);
   --panel-glass: color-mix(in srgb, var(--card) 82%, transparent);
   --panel-filter: blur(18px) saturate(160%) brightness(1.08);
-  --row-hover: color-mix(in srgb, var(--foreground) 5%, transparent);
-  --row-active: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --row-hover: #252422;
+  --row-active: #2A2927;
+  --shell: #131211;
+  --tray: #141312;
+  --control: #252422;
+  --field: #232220;
+  --text-secondary: #B5B4AF;
+  --text-disabled: #6E6D69;
+  --link: #7FB2F5;
+  --selected-strong: #2A2927;
+  --activity-1: #302F2C;
+  --activity-2: #403F3B;
+  --activity-3: #52514C;
+  --activity-4: #B5B4AF;
+  --shade-1: #302F2C;
+  --shade-2: #403F3B;
+  --shade-3: #52514C;
+  --border-control: #33322F;
+  --border-strong: #45443F;
+  --success-bg: #16261B;
+  --success-border: #213A29;
+  --success-text: #7FD69A;
+  --success-solid: #5CC47E;
+  --info-bg: #162233;
+  --info-border: #20344F;
+  --info-text: #7FB2F5;
+  --info-solid: #6FA8F5;
+  --warning-bg: #26240F;
+  --warning-border: #3A3716;
+  --warning-text: #D9D36A;
+  --warning-solid: #C9C04A;
+  --danger-bg: #2C1619;
+  --danger-border: #47222A;
+  --danger-text: #F29AA6;
+  --danger-solid: #F2857B;
+  --attention-bg: #2A1E10;
+  --attention-border: #44301A;
+  --attention-text: #F0B878;
+  --attention-solid: #E89A4A;
+  --identity-bg: #24172E;
+  --identity-border: #3A2549;
+  --identity-text: #C99BF0;
+  --identity-solid: #B98AE8;
 }
 
 @layer base {
@@ -145,6 +298,9 @@
 :root {
   --motion-reading-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-control-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-duration-fast: 120ms;
+  --motion-duration-normal: 180ms;
+  --motion-duration-panel: 220ms;
 }
 @layer components {
   .reader-page {
@@ -372,7 +528,7 @@
     width: 100%;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    border-radius: 6px 12px 12px 6px;
+    border-radius: var(--radius-cover);
     color: var(--cover-ink);
     background: var(--cover-paper);
     box-shadow:
@@ -752,7 +908,7 @@
   }
   [data-slot="sheet-content"] {
     transition-timing-function: var(--motion-reading-ease);
-    transition-duration: 260ms;
+    transition-duration: var(--motion-duration-panel);
   }
   @media (prefers-reduced-motion: reduce) {
     .reading-word-mask > span,
@@ -779,12 +935,23 @@ html[data-reduce-motion="true"] *::after {
   }
 }
 
-/* Keep wheel, touch, and keyboard scrolling without visible scrollbar tracks. */
+/* Quiet, discoverable scrolling for desktop panels and overflow content. */
 @layer utilities {
   * {
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
   }
   *::-webkit-scrollbar {
-    display: none;
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--scrollbar-thumb);
+    background-clip: padding-box;
   }
 }

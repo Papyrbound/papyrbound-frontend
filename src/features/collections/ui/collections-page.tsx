@@ -26,11 +26,13 @@ import {
   BookOpen,
 } from "lucide-react";
 
-import { useCollections, type Collection } from "../stores/collections-store";
+import { type Collection } from "../stores/collections-store";
+import { useVisibleCollections as useCollections } from "../stores/use-visible-collections";
 
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
 import { useWorkspace } from "@/app-shell/workspace-store";
+import { detailPanelActionClassName, detailPanelHeadingClassName } from "@/shared/ui/detail-panel-styles";
 
 import { BookCover } from "@/features/home/ui/book-cover";
 
@@ -115,7 +117,7 @@ export function CollectionToolbar() {
   if (opened) return (
     <>
       <LibraryFilter iconOnly />
-      <Button variant="secondary" onClick={() => ui.patch({ editor: opened })}>
+      <Button size="sm" variant="secondary" onClick={() => ui.patch({ editor: opened })}>
         <BookPlus />
         Add {plural}
       </Button>
@@ -126,7 +128,7 @@ export function CollectionToolbar() {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="Filter collections"
-          render={<Button variant="secondary" size="icon-sm" className="rounded-lg" />}
+          render={<Button variant={ui.pinned ? "secondary" : "ghost"} size="icon-sm" />}
         >
           <ListFilter />
         </DropdownMenuTrigger>
@@ -204,7 +206,7 @@ export function CollectionToolbar() {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button onClick={() => ui.patch({ editor: "new" })}>
+      <Button size="sm" variant="secondary" onClick={() => ui.patch({ editor: "new" })}>
         <Plus />
         <span className="hidden sm:inline">New collection</span>
         <span className="sr-only sm:hidden">New collection</span>
@@ -298,10 +300,9 @@ export function CollectionsPage() {
       cs.map((v) => (v.id === c.id ? { ...v, pinned: !v.pinned } : v)),
     );
   }
-  const menuActionClass =
-    "min-h-8 h-auto -mx-2 w-[calc(100%+1rem)] justify-start gap-2 rounded-lg px-2 py-1.5 text-sm font-normal hover:bg-foreground/10 focus-visible:bg-foreground/10";
+  const menuActionClass = detailPanelActionClassName;
   const actions = selected && (
-    <div className="space-y-1">
+    <div className="-mx-2.5 space-y-1">
       <Button
         variant="ghost"
         className={menuActionClass}
@@ -337,7 +338,7 @@ export function CollectionsPage() {
           </Button>
         );
       })}
-      <div role="separator" className="my-1.5 h-px bg-foreground/5" />
+      <div role="separator" className="mx-2.5 my-2 h-px bg-border/60" />
       <Button
         variant="ghost"
         className={`${menuActionClass} text-destructive hover:text-destructive`}
@@ -450,13 +451,13 @@ export function CollectionsPage() {
               <p className="mt-3 text-xs leading-5 text-muted-foreground">
                 Collection
               </p>
-              <h2 className="mt-3 text-2xl font-semibold leading-10">
+              <h2 className="mt-2 break-words text-xl font-semibold leading-7">
                 {selected.name}
               </h2>
-              <h3 className="mb-2 mt-8 text-base font-semibold leading-8">
+              <h3 className={detailPanelHeadingClassName}>
                 Information
               </h3>
-              <dl className="space-y-1 text-xs">
+              <dl className="space-y-1 text-[13px] leading-[18px]">
                 {[
                   ["Created", date(selected.createdAt)],
                   [`Last ${noun} added`, date(selected.lastBookAddedAt)],
@@ -465,14 +466,14 @@ export function CollectionsPage() {
                 ].map(([k, v]) => (
                   <div
                     key={k}
-                    className="flex h-8 items-center justify-between gap-3"
+                    className="flex min-h-8 items-start justify-between gap-4 py-1"
                   >
-                    <dt className="text-muted-foreground">{k}</dt>
-                    <dd>{v}</dd>
+                    <dt className="shrink-0 text-muted-foreground">{k}</dt>
+                    <dd className="min-w-0 break-words text-right">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <h3 className="mb-2 mt-4 text-base font-semibold leading-6">
+              <h3 className={detailPanelHeadingClassName}>
                 Actions
               </h3>
               {actions}
