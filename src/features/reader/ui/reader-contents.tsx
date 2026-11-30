@@ -1,6 +1,6 @@
 "use client";
 
-import { List, Check, ChevronDown } from "lucide-react";
+import { List, Check } from "lucide-react";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -12,7 +12,7 @@ export function ReaderContents({ entries, index, navigate, open, onOpenChange, c
   const [query, setQuery] = useLocalUIState("");
   const items = entries.map((entry, i) => ({ ...entry, index: i })).filter((entry) => entry.label.toLowerCase().includes(query.trim().toLowerCase()));
   return <Popover open={open} onOpenChange={onOpenChange}>
-    <TooltipHint content={`${comic ? "Go to page" : "Contents"} (G)`}><PopoverTrigger render={<Button variant="secondary" size="sm" className="min-w-0 max-w-64 flex-1 justify-start" aria-label={comic ? "Go to page" : "Table of contents"} />}><List /><span className="min-w-0 flex-1 truncate text-left">{entries[index].label}</span><ChevronDown className="size-3 text-muted-foreground" /></PopoverTrigger></TooltipHint>
+    <TooltipHint content={`${comic ? "Go to page" : "Contents"} (G)`}><PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={comic ? "Go to page" : "Table of contents"} />}><List /></PopoverTrigger></TooltipHint>
     <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] gap-3 p-3">
       <PopoverTitle>{comic ? "Pages" : "Contents"}</PopoverTitle>
       <Input aria-label={comic ? "Find a page" : "Find a chapter"} placeholder={comic ? "Find a page…" : "Find a chapter…"} value={query} onChange={(event) => setQuery(event.target.value)} />

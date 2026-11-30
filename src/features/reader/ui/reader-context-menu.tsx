@@ -20,7 +20,7 @@ import { ReaderDictionary } from "./reader-dictionary";
 export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, reader, onMenuOpen }: {
   children: ReactNode; triggerRef: RefObject<HTMLDivElement | null>;
   bookId: string; chapter: string; location: NonNullable<Annotation["location"]>; selection?: ReaderSelection;
-  reader: { comic: boolean; previous: boolean; next: boolean; preferences: ReaderPreferences; action: (action: ReaderAction) => void };
+  reader: { comic: boolean; previous: boolean; next: boolean; preferences: ReaderPreferences; ready: boolean; action: (action: ReaderAction) => void };
   onMenuOpen: () => void;
 }) {
   const [noteOpen, setNoteOpen] = useLocalUIState(false);
@@ -66,6 +66,7 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
           try { await navigator.clipboard.writeText(selection.quote); toast.success("Text copied"); }
           catch { toast.error("Text could not be copied. Select it and press Ctrl+C."); }
         }}><Copy />Copy selected text</ContextMenuItem>}
+        <ContextMenuItem disabled={!reader.ready} onClick={() => reader.action("finish")}><Check />Finish reading</ContextMenuItem>
         <ContextMenuItem onClick={() => reader.action("help")}><Keyboard />Keyboard shortcuts<DropdownMenuShortcut>?</DropdownMenuShortcut></ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

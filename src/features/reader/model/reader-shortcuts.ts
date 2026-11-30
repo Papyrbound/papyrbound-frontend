@@ -1,4 +1,4 @@
-export type ReaderAction = "next" | "previous" | "page-down" | "page-up" | "scroll-down" | "scroll-up" | "start" | "end" | "first" | "last" | "focus" | "search" | "contents" | "bookmarks" | "annotations" | "help" | "increase" | "decrease" | "reset" | "fit-width" | "fit-page" | "fit-original" | "spread" | "direction" | "previews";
+export type ReaderAction = "next" | "previous" | "page-down" | "page-up" | "scroll-down" | "scroll-up" | "start" | "end" | "first" | "last" | "focus" | "search" | "contents" | "bookmarks" | "annotations" | "help" | "increase" | "decrease" | "reset" | "fit-width" | "fit-page" | "fit-original" | "spread" | "direction" | "previews" | "finish";
 
 type Key = Pick<KeyboardEvent, "key" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "repeat" | "isComposing" | "defaultPrevented">;
 

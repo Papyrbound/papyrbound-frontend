@@ -1,5 +1,20 @@
 # Reader controls review
 
+## Follow-up: minimal reader chrome
+
+Removed the contrasting header/footer surfaces, title/author block, chapter
+dropdown styling, progress track and large Previous/Next buttons. Contents,
+annotations (books only) and bookmarks are compact icons on the left; reading
+tools remain on the right. Small section/chapter/percentage labels sit directly
+on the reading surface. Finish reading moved into the context menu.
+
+Browser verification covered both readers, white/dark EPUB surfaces, contents,
+arrow-key scrolling/page navigation, focus mode and the completion menu entry.
+TypeScript, targeted ESLint and all 74 tests passed.
+
+Screenshots: [white reader](design-preview/reader-controls/minimal-reader-white.jpg),
+[dark reader](design-preview/reader-controls/minimal-reader-dark.jpg).
+
 ## Follow-up: comic page previews
 
 Added a compact bottom drawer inspired by the supplied YACReader page-flow
