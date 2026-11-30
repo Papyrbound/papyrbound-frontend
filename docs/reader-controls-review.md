@@ -15,6 +15,12 @@ tests cover that bound and reject invalid or out-of-range page numbers.
 
 [Page preview drawer screenshot](design-preview/reader-controls/comic-page-drawer.jpg).
 
+The drawer now uses a 200 ms height/opacity transition, with thumbnail position
+transitions and a shared selection outline. It reuses the reading motion easing
+and reduced-motion context. Browser verification confirmed selection, closing,
+reopening with S, and an immediate (0 s) transition with Reduce animations enabled.
+The application's motion preference was restored after checking.
+
 Comic annotations were subsequently removed from the reader, its context menu,
 shortcut help and sidebar. Bookmarks remain available; book annotations retain
 their existing behavior. The initial review below records the earlier layout pass.
