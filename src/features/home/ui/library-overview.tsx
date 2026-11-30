@@ -99,7 +99,7 @@ export function LibraryOverview() {
                 <span className="mt-3 block truncate text-sm font-medium">{book.title}</span>
                 <span className="mt-1 block truncate text-ui-meta text-muted-foreground">{book.author}</span>
                 <span className="mt-3 flex items-center gap-2">
-                  <Progress value={book.progress} aria-label={`${book.title} reading progress`} className="h-1 flex-1" />
+                  <Progress value={book.progress} aria-label={`${book.title} reading progress`} className="flex-1 [&_[data-slot=progress-track]]:h-1" />
                   <span className="text-ui-meta tabular-nums text-muted-foreground">{book.progress}%</span>
                 </span>
               </button>
