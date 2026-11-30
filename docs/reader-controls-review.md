@@ -1,5 +1,24 @@
 # Reader controls review
 
+## Follow-up: comic page previews
+
+Added a compact bottom drawer inspired by the supplied YACReader page-flow
+reference. The penultimate comic toolbar button, the context menu's Page previews
+action, and S toggle it. It resizes the canvas instead of covering the page.
+Click a thumbnail, use the drawer's previous/next buttons, or enter a page number
+and press Enter to navigate. Escape closes previews before closing the reader.
+
+Browser checks confirmed thumbnail selection, page-number validation, direct
+jumps, S toggling, Escape dismissal, context-menu access and right-to-left order.
+Only five nearby resources are requested, including at archive boundaries; unit
+tests cover that bound and reject invalid or out-of-range page numbers.
+
+[Page preview drawer screenshot](design-preview/reader-controls/comic-page-drawer.jpg).
+
+Comic annotations were subsequently removed from the reader, its context menu,
+shortcut help and sidebar. Bookmarks remain available; book annotations retain
+their existing behavior. The initial review below records the earlier layout pass.
+
 ## Scope
 
 Reviewed the EPUB and CBZ readers against the supplied YACReader references.
