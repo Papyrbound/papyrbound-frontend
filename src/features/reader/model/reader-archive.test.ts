@@ -9,6 +9,16 @@ import { searchBook } from "./book-search";
 import { textNodes } from "./text-location";
 
 const browser = new JSDOM("<!doctype html><html><body></body></html>");
+test("the comic reader accepts the same larger-file range as import", async () => {
+  const file = readerComicFixture();
+  Object.defineProperty(file, "size", { value: 251 * 1024 * 1024, configurable: true });
+  const archive = await openReaderArchive(file, "comics");
+  assert.ok(archive.entries.length > 0);
+  archive.destroy();
+  Object.defineProperty(file, "size", { value: 1024 * 1024 * 1024 + 1 });
+  Object.defineProperty(file, "arrayBuffer", { value: () => assert.fail("Oversized files must not be read") });
+  await assert.rejects(openReaderArchive(file, "comics"), /1 GiB/);
+});
 const oldWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
 const oldParser = Object.getOwnPropertyDescriptor(globalThis, "DOMParser");
 Object.defineProperty(globalThis, "window", { configurable: true, value: browser.window });

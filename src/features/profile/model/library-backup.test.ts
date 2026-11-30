@@ -69,6 +69,18 @@ test("backup validation rejects invalid versions, metadata, missing files and da
   await assert.rejects(readBackup(new Blob(["not a zip"])), /valid Papyrbound backup/);
 });
 
+test("backup manifests permit larger comics but still verify the stored bytes", async () => {
+  const original = unzipSync(new Uint8Array(await (await archive()).arrayBuffer()));
+  const manifest = JSON.parse(strFromU8(original["manifest.json"]));
+  const comic = manifest.imports.find((item: { book: { kind: string } }) => item.book.kind === "comics");
+  comic.size = 251 * 1024 * 1024;
+  const altered = () => new Blob([zipSync({ ...original, "manifest.json": strToU8(JSON.stringify(manifest)) })]);
+  // Size policy accepts this manifest; byte-integrity validation must still reject it.
+  await assert.rejects(readBackup(altered()), /missing or damaged/);
+  comic.size = 1024 * 1024 * 1024 + 1;
+  await assert.rejects(readBackup(altered()), /valid Papyrbound backup/);
+});
+
 test("restore replaces files and known app keys while preserving empty data and unrelated storage", async () => {
   const previous = { ...records[0], id: "previous", book: { ...records[0].book, id: "previous", sourceId: "previous" } };
   await replaceImportedFiles([previous], () => {});

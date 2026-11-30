@@ -1,4 +1,5 @@
 import { strFromU8, unzip, unzipSync } from "fflate";
+import { validateLibraryFileSize } from "@/features/library/model/file-size-limits";
 
 export type ReaderEntry = { path: string; label: string; pages: number };
 export type ReaderArchive = {
@@ -37,7 +38,7 @@ export function readerXml(bytes: Uint8Array | undefined) {
 export const xmlElements = (node: Document | Element, name: string) => Array.from(node.getElementsByTagNameNS("*", name));
 
 export async function openReaderArchive(file: Blob, kind: "books" | "comics"): Promise<ReaderArchive> {
-  if (file.size > 250 * 1024 * 1024) throw new Error("Choose a file smaller than 250 MB.");
+  validateLibraryFileSize(file.size, kind);
   const compressed = new Uint8Array(await file.arrayBuffer());
   const assets = new Set<string>();
   let expanded = 0;

@@ -1,8 +1,8 @@
 import { strFromU8, unzipSync } from "fflate";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import type { LibraryKind } from "./library-kind";
+import { validateLibraryFileSize } from "./file-size-limits";
 
-const MAX_FILE_SIZE = 250 * 1024 * 1024;
 const MAX_METADATA_SIZE = 2 * 1024 * 1024;
 const MAX_COVER_SIZE = 20 * 1024 * 1024;
 const imagePattern = /\.(?:jpe?g|png|webp|gif)$/i;
@@ -63,8 +63,7 @@ export async function parseLibraryFile(file: File, kind: LibraryKind, sourcePath
   if (extension !== (kind === "books" ? "epub" : "cbz")) {
     throw new Error(kind === "books" ? "Choose an EPUB file in Books mode." : "Choose a CBZ comic in Comics mode. CBR and CB7 are not supported yet.");
   }
-  if (!file.size) throw new Error("This file is empty.");
-  if (file.size > MAX_FILE_SIZE) throw new Error("Choose a file smaller than 250 MB.");
+  validateLibraryFileSize(file.size, kind);
   const buffer = await file.arrayBuffer();
   const data = new Uint8Array(buffer);
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));

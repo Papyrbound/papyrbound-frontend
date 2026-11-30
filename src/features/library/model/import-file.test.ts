@@ -14,6 +14,15 @@ Object.defineProperty(globalThis, "DOMParser", { value: class {
 } });
 
 const image = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]);
+test("comic import accepts sizes above the former 250 MiB cap and rejects over-limit files before reading", async () => {
+  const file = new File([zipSync({ "cover.png": image }).buffer as ArrayBuffer], "large.cbz");
+  // Exercise the size gate without allocating hundreds of MiB in each test run.
+  Object.defineProperty(file, "size", { value: 251 * 1024 * 1024, configurable: true });
+  assert.equal((await parseLibraryFile(file, "comics")).pages, 1);
+  Object.defineProperty(file, "size", { value: 1024 * 1024 * 1024 + 1 });
+  Object.defineProperty(file, "arrayBuffer", { value: () => assert.fail("Oversized files must not be read") });
+  await assert.rejects(parseLibraryFile(file, "comics"), /1 GiB/);
+});
 function archive(name: string, entries: Record<string, Uint8Array>) {
   return new File([zipSync(entries).buffer as ArrayBuffer], name);
 }

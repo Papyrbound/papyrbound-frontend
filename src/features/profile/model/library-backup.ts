@@ -5,6 +5,7 @@ import type { SampleBook } from "@/features/home/model/sample-books";
 import { replaceImportedFiles, type StoredImport } from "@/features/library/model/import-storage";
 import { isLibrarySnapshot, type LibrarySnapshot } from "@/features/library/model/library-snapshot";
 import { isRecord } from "@/shared/lib/device-storage";
+import { libraryFileSizeLimits } from "@/features/library/model/file-size-limits";
 import type { useAccount } from "../stores/account-store";
 import type { useSettingsUI } from "../stores/settings-ui-store";
 import type { useWorkspace } from "@/app-shell/workspace-store";
@@ -26,7 +27,7 @@ export type BackupManifest = BackupData & { format: "papyrbound-backup"; version
 export type PreparedBackup = { manifest: BackupManifest; records: StoredImport[] };
 const MAX_BACKUP_BYTES = 1024 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 64 * 1024 * 1024;
-const MAX_FILE_BYTES = 250 * 1024 * 1024;
+const MAX_FILE_BYTES = Math.max(...Object.values(libraryFileSizeLimits));
 const invalid = () => new Error("This is not a valid Papyrbound backup, or it uses an unsupported version.");
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -77,7 +78,7 @@ function validManifest(value: unknown): value is BackupManifest {
   if (!isRecord(workspace) || !["books", "comics"].includes(String(workspace.libraryKind)) ||
     !["grid", "list"].includes(String(workspace.view)) || typeof workspace.panelOpen !== "boolean") return false;
   if (!Array.isArray(imports) || !imports.every((item, index) => isRecord(item) && validBook(item.book) && item.book.sourceId === item.book.id &&
-    item.path === `files/${index}` && Number.isInteger(item.size) && Number(item.size) > 0 && Number(item.size) <= MAX_FILE_BYTES &&
+    item.path === `files/${index}` && Number.isInteger(item.size) && Number(item.size) > 0 && Number(item.size) <= libraryFileSizeLimits[item.book.kind ?? "books"] &&
     typeof item.type === "string" && typeof item.sha256 === "string" && /^[a-f0-9]{64}$/.test(item.sha256) &&
     (item.book.kind === "comics" ? item.book.format === "CBZ" : item.book.format === "EPUB"))) return false;
   return unique([...library.books.map((book) => book.id), ...imports.map((item) => item.book.id)]);

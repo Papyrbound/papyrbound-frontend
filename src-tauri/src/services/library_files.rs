@@ -1,8 +1,45 @@
 use std::{
     collections::HashSet,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{LazyLock, Mutex},
 };
+
+#[derive(serde::Deserialize)]
+struct FileSizeLimits {
+    books: u64,
+    comics: u64,
+}
+
+static FILE_SIZE_LIMITS: LazyLock<FileSizeLimits> = LazyLock::new(|| {
+    serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../src/features/library/model/file-size-limits.json"
+    )))
+    .expect("The checked-in library file limits must be valid")
+});
+
+fn validate_size(path: &Path, size: u64) -> Result<(), String> {
+    if size == 0 {
+        return Err("This file is empty.".into());
+    }
+    let comic = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("cbz"));
+    let (limit, format, label) = if comic {
+        (FILE_SIZE_LIMITS.comics, "CBZ comic", "1 GiB")
+    } else {
+        (FILE_SIZE_LIMITS.books, "EPUB book", "250 MiB")
+    };
+    if size > limit {
+        return Err(format!(
+            "This {} is {:.1} MiB. The limit is {}.",
+            format,
+            size as f64 / (1024.0 * 1024.0),
+            label
+        ));
+    }
+    Ok(())
+}
 
 #[derive(Default)]
 pub struct OpenedLibraryFiles {
@@ -55,9 +92,10 @@ impl OpenedLibraryFiles {
             return Err("Choose or drop this EPUB/CBZ file before opening it.".into());
         }
         let meta = std::fs::metadata(&path).map_err(|_| "Could not read this file.")?;
-        if !meta.is_file() || meta.len() == 0 || meta.len() > 250 * 1024 * 1024 {
-            return Err("Choose a non-empty EPUB/CBZ file smaller than 250 MB.".into());
+        if !meta.is_file() {
+            return Err("Choose a file, not a folder.".into());
         }
+        validate_size(&path, meta.len())?;
         std::fs::read(path).map_err(|_| "Could not read this file. Check its permissions.".into())
     }
 }
@@ -65,6 +103,36 @@ impl OpenedLibraryFiles {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn comics_and_books_use_the_shared_size_limits() {
+        let comic = Path::new("large.CBZ");
+        let book = Path::new("large.epub");
+        assert!(validate_size(comic, 251 * 1024 * 1024).is_ok());
+        assert!(validate_size(comic, 1024 * 1024 * 1024).is_ok());
+        assert!(
+            validate_size(comic, 1024 * 1024 * 1024 + 1)
+                .unwrap_err()
+                .contains("1 GiB")
+        );
+        assert!(validate_size(book, 250 * 1024 * 1024).is_ok());
+        assert!(
+            validate_size(book, 250 * 1024 * 1024 + 1)
+                .unwrap_err()
+                .contains("250 MiB")
+        );
+        assert!(validate_size(comic, 0).unwrap_err().contains("empty"));
+    }
+    #[test]
+    #[ignore = "Set PAPYRBOUND_LARGE_CBZ_FIXTURE to a real CBZ larger than 250 MiB"]
+    fn large_cbz_native_read() {
+        let path = PathBuf::from(std::env::var_os("PAPYRBOUND_LARGE_CBZ_FIXTURE").unwrap());
+        let files = OpenedLibraryFiles::default();
+        assert_eq!(files.authorize([path.clone()]).len(), 1);
+        let bytes = files.read(&path).unwrap();
+        assert!(bytes.len() > 250 * 1024 * 1024);
+        assert_eq!(bytes.len() as u64, std::fs::metadata(path).unwrap().len());
+        assert_eq!(&bytes[..2], b"PK");
+    }
     #[test]
     fn native_reads_require_an_explicit_supported_file() {
         let root =
