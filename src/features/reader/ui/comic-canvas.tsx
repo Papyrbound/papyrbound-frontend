@@ -13,9 +13,12 @@ export function ComicCanvas({ archive, pages, preferences, scroller, offset, onR
   const fitPage = preferences.fit === "page";
   const original = preferences.fit === "original";
   return <div ref={scroller} tabIndex={0} aria-label="Comic pages" className="min-h-0 flex-1 overflow-auto bg-reader-canvas outline-none focus-visible:ring-2 focus-visible:ring-ring" onScroll={onScroll}>
-    <div className={`mx-auto flex justify-center gap-1 ${preferences.direction === "rtl" ? "flex-row-reverse" : "flex-row"} ${fitPage ? "items-center p-3" : "min-h-full items-start"}`} style={{ width: original ? "max-content" : `${preferences.zoom * 100}%`, minWidth: original ? "100%" : undefined, height: fitPage ? `${preferences.zoom * 100}%` : undefined }}>
-      {pages.map((page) => <div key={page} className={`flex min-w-0 justify-center ${original ? "shrink-0" : "flex-1"} ${fitPage ? "h-full items-center" : ""}`}>
-        <img src={archive.resource(archive.entries[page].path)} alt={`Comic page ${page + 1}`} draggable={false} className={`block ${original ? "max-w-none" : "max-w-full"} ${fitPage ? "max-h-full object-contain" : "h-auto"}`} style={{ width: dimensions[page] ? dimensions[page].width * preferences.zoom : undefined, height: fitPage && dimensions[page] ? dimensions[page].height * preferences.zoom : undefined }} onLoad={(event) => {
+    <div className={`mx-auto flex justify-center gap-0 ${preferences.direction === "rtl" ? "flex-row-reverse" : "flex-row"} ${fitPage ? "items-center p-3" : "min-h-full items-start"}`} style={{ width: original ? "max-content" : `${preferences.zoom * 100}%`, minWidth: original ? "100%" : undefined, height: fitPage ? `${preferences.zoom * 100}%` : undefined }}>
+      {pages.map((page, position) => {
+        const leftPage = preferences.direction === "rtl" ? position === pages.length - 1 : position === 0;
+        const binding = pages.length === 1 ? "center" : leftPage ? "right" : "left";
+        return <div key={page} className={`flex min-w-0 ${binding === "right" ? "justify-end" : binding === "left" ? "justify-start" : "justify-center"} ${original ? "shrink-0" : "flex-1"} ${fitPage ? "h-full items-center" : ""}`}>
+        <img src={archive.resource(archive.entries[page].path)} alt={`Comic page ${page + 1}`} draggable={false} className={`block ${original ? "max-w-none" : "max-w-full"} ${fitPage ? "max-h-full object-contain" : "h-auto"}`} style={{ objectPosition: `${binding} center`, width: dimensions[page] ? dimensions[page].width * preferences.zoom : undefined, height: fitPage && dimensions[page] ? dimensions[page].height * preferences.zoom : undefined }} onLoad={(event) => {
           const image = event.currentTarget;
           setDimensions(current => ({ ...current, [page]: { width: image.naturalWidth, height: image.naturalHeight } }));
           loaded.current.add(page);
@@ -24,7 +27,8 @@ export function ComicCanvas({ archive, pages, preferences, scroller, offset, onR
           if (node) node.scrollTop = Math.max(0, node.scrollHeight - node.clientHeight) * offset;
           onReady();
         }} onError={onError} />
-      </div>)}
+      </div>;
+      })}
     </div>
   </div>;
 }
