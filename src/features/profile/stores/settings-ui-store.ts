@@ -43,7 +43,7 @@ export function startSettingsPersistence() {
   const select = ({ page, font, spacing, interfaceSize, labels, resume, reader, showDemo }: ReturnType<typeof useSettingsUI.getState>) => ({ page, font, spacing, interfaceSize, labels, resume, reader, showDemo });
   const report = (storageError: string) => useReadingLists.setState({ storageError });
   const saved = readDeviceValue("papyrbound-reading-settings-v1", (value): value is ReturnType<typeof select> =>
-    isRecord(value) && (value.showDemo === undefined || typeof value.showDemo === "boolean") && ["White", "Paper", "Dark"].includes(String(value.page)) &&
+    isRecord(value) && (value.showDemo === undefined || typeof value.showDemo === "boolean") && ["White", "Silver", "Paper", "Dark", "Solarized", "Custom"].includes(String(value.page)) &&
     ["Literata", "Georgia", "Sans serif"].includes(String(value.font)) && (value.reader === undefined || validReaderPreferences(value.reader)) && ["Compact", "Comfortable", "Spacious"].includes(String(value.spacing)) &&
     ["Small", "Default", "Large"].includes(String(value.interfaceSize)) && typeof value.labels === "boolean" && typeof value.resume === "boolean", report);
   if (saved) useSettingsUI.setState({ ...saved, showDemo: saved.showDemo ?? false, font: saved.font === "Literata" ? "Georgia" : saved.font, reader: { ...defaultReaderPreferences, ...saved.reader } });

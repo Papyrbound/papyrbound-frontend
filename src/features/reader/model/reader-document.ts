@@ -3,7 +3,7 @@ import createDOMPurify from "dompurify";
 import { strFromU8 } from "fflate";
 import { resolveReaderPath, type ReaderArchive } from "./reader-archive";
 
-export type ReaderAppearance = { page: string; font: string; spacing: string; fontSize: number; measure?: ReaderPreferences["measure"]; margins?: ReaderPreferences["margins"] };
+export type ReaderAppearance = { page: string; font: string; spacing: string; fontSize: number; measure?: ReaderPreferences["measure"]; margins?: ReaderPreferences["margins"]; layout?: ReaderPreferences["layout"]; readingWidth?: number; customBackground?: string; customForeground?: string };
 
 /** Chapters are isolated in a scriptless frame; only local archive assets are allowed. */
 export function readerChapterHtml(archive: ReaderArchive, index: number, appearance: ReaderAppearance) {
@@ -56,8 +56,8 @@ export function readerChapterHtml(archive: ReaderArchive, index: number, appeara
   viewport.name = "viewport"; viewport.content = "width=device-width, initial-scale=1";
   doc.head.append(viewport);
   const style = doc.createElement("style");
-  const dark = appearance.page === "Dark";
-  const surface = readerSurface(appearance.page);
+  const dark = appearance.page === "Dark" || appearance.page === "Solarized";
+  const surface = readerSurface(appearance.page, appearance);
   const serif = appearance.font === "Literata" || appearance.font === "Georgia";
   const width = appearance.measure === "Narrow" ? 560 : appearance.measure === "Wide" ? 840 : 680;
   const margin = appearance.margins === "Narrow" ? 16 : appearance.margins === "Wide" ? 56 : 32;
@@ -66,7 +66,7 @@ export function readerChapterHtml(archive: ReaderArchive, index: number, appeara
   const layout: Record<string, string> = {
     "box-sizing": "border-box", display: "block", position: "static", float: "none",
     transform: "none", translate: "none", rotate: "none", scale: "none", inset: "auto",
-    width: "100%", "min-width": "0", "max-width": `${width + margin * 2}px`,
+    width: "100%", "min-width": "0", "max-width": appearance.readingWidth === undefined ? `${width + margin * 2}px` : `${appearance.readingWidth}vw`,
     height: "auto", "min-height": "100vh", "max-height": "none",
     margin: "0 auto", padding: `clamp(32px, 5vh, 56px) min(${margin}px, 6vw) 80px`,
     "column-count": "auto", "column-width": "auto", overflow: "visible",
@@ -91,6 +91,29 @@ export function readerChapterHtml(archive: ReaderArchive, index: number, appeara
     table{max-width:100%}
     *{scrollbar-width:thin;scrollbar-color:${dark ? "#666" : "#aaa"} transparent}
   `;
+  if (appearance.layout && appearance.layout !== "scroll") {
+    const viewport = doc.createElement("main");
+    viewport.id = "reader-viewport";
+    viewport.setAttribute("aria-label", "Reading pages");
+    const chapter = doc.createElement("article");
+    chapter.id = "reader-chapter";
+    chapter.append(...Array.from(doc.body.childNodes));
+    const pad = doc.createElement("div");
+    pad.id = "reader-page-pad";
+    pad.setAttribute("aria-hidden", "true");
+    chapter.append(pad); viewport.append(chapter); doc.body.append(viewport);
+    for (const [property, value] of Object.entries({ "max-width": "none", height: "100vh", "min-height": "0", margin: "0", padding: "0", overflow: "hidden" })) doc.body.style.setProperty(property, value, "important");
+    const gutter = Math.max(0, (100 - (appearance.readingWidth ?? 80)) / 2);
+    style.textContent += `
+      html:root{overflow:hidden!important;scrollbar-gutter:auto}
+      #reader-viewport{position:fixed!important;inset:${margin}px max(16px,${gutter}vw)!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}
+      #reader-chapter{box-sizing:border-box!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;column-count:${appearance.layout === "spread" ? 2 : 1}!important;column-gap:48px!important;column-fill:auto!important;overflow:visible!important}
+      #reader-page-pad{display:none;break-before:column;height:1px}
+      #reader-chapter img,#reader-chapter svg{max-height:100%;object-fit:contain;break-inside:avoid}
+      #reader-chapter h1,#reader-chapter h2,#reader-chapter h3{break-after:avoid}
+      @media(max-width:720px){#reader-viewport{left:16px!important;right:16px!important}#reader-chapter{column-count:1!important}}
+    `;
+  }
   doc.head.append(style);
   return `<!doctype html>${doc.documentElement.outerHTML}`;
 }

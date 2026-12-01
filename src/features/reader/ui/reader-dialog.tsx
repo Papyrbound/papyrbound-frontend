@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/shared/ui/dialog";
 import { TooltipHint } from "@/shared/ui/tooltip";
 import { readerSurface } from "../model/reader-preferences";
+import { readerViewport, scrollReaderOffset, measureReaderSpread, revealReaderNode } from "../model/reader-viewport";
 import { readerChapterHtml } from "../model/reader-document";
 import { openReaderArchive, resolveReaderPath, type ReaderArchive } from "../model/reader-archive";
 import { activeReadingInterval, readingProgress, type ReadingPosition } from "../model/reading-state";
@@ -35,7 +36,8 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
   const toggleControls = useCallback(() => setControlsHidden((hidden) => !hidden), [setControlsHidden]);
   const kind = book.kind ?? "books";
   const page = useSettingsUI(state => state.page);
-  const surface = readerSurface(kind === "books" ? page : "Dark");
+  const preferences = useSettingsUI(state => state.reader);
+  const surface = readerSurface(kind === "books" ? page : "Dark", preferences);
   const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const id = book.id;
   const imported = !!book.sourceId;
@@ -68,7 +70,7 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
 
 function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: { book: SampleBook; archive: ReaderArchive; onClose: () => void; controlsHidden: boolean; toggleControls: () => void }) {
   const ui = useSettingsUI();
-  const surface = readerSurface(archive.kind === "books" ? ui.page : "Dark");
+  const surface = readerSurface(archive.kind === "books" ? ui.page : "Dark", ui.reader);
   const chromeStyle = { backgroundColor: archive.kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const annotations = useAnnotations((state) => state.annotations);
   const [initialLocation] = useLocalUIState(() => useWorkspace.getState().readerLocation);
@@ -86,6 +88,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const [source, setSource] = useLocalUIState("");
   const [error, setError] = useLocalUIState("");
   const [ready, setReady] = useLocalUIState(false);
+  const [chapterPages, setChapterPages] = useLocalUIState({ page: 1, end: 1, total: 1 });
   const [progress, setProgress] = useLocalUIState(saved?.progress ?? 0);
   const [offset, setOffset] = useLocalUIState(initialLocation?.offset ?? saved?.offset ?? 0);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -137,9 +140,9 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   useEffect(() => {
     if (archive.kind === "comics") return;
     setReady(false); setError("");
-    try { setSource(readerChapterHtml(archive, index, { page: ui.page, font: ui.font, spacing: ui.spacing, fontSize, measure: ui.reader.measure, margins: ui.reader.margins })); }
+    try { setSource(readerChapterHtml(archive, index, { page: ui.page, font: ui.font, spacing: ui.spacing, fontSize, measure: ui.reader.measure, margins: ui.reader.margins, layout: ui.reader.layout, readingWidth: ui.reader.readingWidth, customBackground: ui.reader.customBackground, customForeground: ui.reader.customForeground })); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "This chapter could not be displayed."); }
-  }, [archive, index, ui.page, ui.font, ui.spacing, fontSize, ui.reader.measure, ui.reader.margins, setReady, setSource, setError]);
+  }, [archive, index, ui.page, ui.font, ui.spacing, fontSize, ui.reader.measure, ui.reader.margins, ui.reader.layout, ui.reader.readingWidth, ui.reader.customBackground, ui.reader.customForeground, setReady, setSource, setError]);
 
   // Flush on close, blur, backgrounding, and before the next local day begins.
   useEffect(() => {
@@ -178,12 +181,14 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     const win = frame.current?.contentWindow;
     const doc = frame.current?.contentDocument;
     const node = scroller.current;
-    const top = doc && win ? win.scrollY : node?.scrollTop ?? 0;
-    const height = doc ? doc.documentElement.scrollHeight : node?.scrollHeight ?? 0;
-    const viewport = doc && win ? win.innerHeight : node?.clientHeight ?? 0;
-    const target = readerPageScroll(top, height, viewport, direction);
+    const view = doc && win ? readerViewport(doc, win) : undefined;
+    const top = view?.position ?? node?.scrollTop ?? 0;
+    const height = view?.extent ?? node?.scrollHeight ?? 0;
+    const viewport = view?.size ?? node?.clientHeight ?? 0;
+    const target = view?.node ? (direction > 0 ? top >= view.max - 2 : top <= 2) ? undefined : Math.max(0, Math.min(view.max, (Math.round(top / view.step) + direction) * view.step)) : readerPageScroll(top, height, viewport, direction);
     if (target !== undefined) {
-      if (doc && win) win.scrollTo(0, target); else node?.scrollTo(0, target);
+      if (view?.node) view.node.scrollLeft = target;
+      else if (doc && win) win.scrollTo(0, target); else node?.scrollTo(0, target);
     } else {
       const next = direction > 0 ? nextIndex : previousIndex;
       if (next >= 0) navigate(next, direction > 0 ? 0 : 1);
@@ -192,7 +197,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const scrollEdge = (end: boolean) => {
     const win = frame.current?.contentWindow;
     const doc = frame.current?.contentDocument;
-    if (win && doc) win.scrollTo(0, end ? doc.documentElement.scrollHeight : 0);
+    if (win && doc) scrollReaderOffset(doc, win, end ? 1 : 0);
     else scroller.current?.scrollTo(0, end ? scroller.current.scrollHeight : 0);
   };
   const action = (command: ReaderAction) => {
@@ -211,7 +216,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       case "page-up": scrollPage(-1); break;
       case "scroll-down": case "scroll-up": {
         const amount = command === "scroll-down" ? 48 : -48;
-        if (frame.current?.contentWindow) frame.current.contentWindow.scrollBy(0, amount);
+        if (ui.reader.layout && ui.reader.layout !== "scroll" && archive.kind === "books") scrollPage(amount > 0 ? 1 : -1);
+        else if (frame.current?.contentWindow) frame.current.contentWindow.scrollBy(0, amount);
         else scroller.current?.scrollBy(0, amount);
         break;
       }
@@ -335,8 +341,9 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     const offset = restoreOffset.current;
     const scroll = () => {
       touch();
-      const range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      observe(index, range ? window.scrollY / range : 1);
+      const view = readerViewport(document, window);
+      setChapterPages({ page: (view.page - 1) * view.columns + 1, end: Math.min(view.physicalTotal, view.page * view.columns), total: view.physicalTotal });
+      observe(index, view.offset);
     };
     const click = (event: MouseEvent) => {
       touch();
@@ -350,28 +357,39 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       if (next !== index) { if (next >= 0) navigate(next, 0, target.fragment); return; }
       let fragment = target.fragment;
       try { fragment = decodeURIComponent(fragment); } catch { /* Keep the original ID. */ }
-      document.getElementById(fragment)?.scrollIntoView();
+      revealReaderNode(document.getElementById(fragment), document, window);
     };
-    window.scrollTo(0, Math.max(0, document.documentElement.scrollHeight - window.innerHeight) * offset);
+    measureReaderSpread(document, window);
+    scrollReaderOffset(document, window, offset);
     const passage = pendingPassage.current;
     if (passage?.path === entry.path) {
       pendingPassage.current = undefined;
-      if (passage.start !== undefined && passage.end !== undefined) markPassage(document.body, passage.start, passage.end, "#eee0a6")?.scrollIntoView({ block: "center" });
+      if (passage.start !== undefined && passage.end !== undefined) revealReaderNode(markPassage(document.body, passage.start, passage.end, "#eee0a6"), document, window);
     }
     if (pendingFragment.current) {
       let fragment = pendingFragment.current;
       pendingFragment.current = "";
       try { fragment = decodeURIComponent(fragment); } catch { /* Keep the original ID. */ }
-      document.getElementById(fragment)?.scrollIntoView();
+      revealReaderNode(document.getElementById(fragment), document, window);
     }
-    const range = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    observe(index, range ? window.scrollY / range : 1); touch(); setReady(true);
+    scroll(); touch(); setReady(true);
+    let alive = true;
+    const refresh = () => { if (!alive) return; measureReaderSpread(document, window); scrollReaderOffset(document, window, restoreOffset.current); scroll(); };
+    const viewportNode = document.getElementById("reader-viewport");
+    const resize = new ResizeObserver(refresh);
+    resize.observe(viewportNode ?? document.documentElement);
+    void document.fonts?.ready.then(refresh);
+    viewportNode?.addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("load", refresh, true);
     window.addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("click", click); document.addEventListener("keydown", frameKeyboard);
     document.addEventListener("contextmenu", contextMenu);
     document.addEventListener("mouseup", captureSelection); document.addEventListener("keyup", captureSelection);
     for (const event of ["pointerdown", "pointermove", "wheel", "touchstart"] as const) document.addEventListener(event, touch, { passive: true });
     cleanFrame.current = () => {
+      alive = false; resize.disconnect();
+      viewportNode?.removeEventListener("scroll", scroll);
+      document.removeEventListener("load", refresh, true);
       for (const type of pressEvents) document.removeEventListener(type, bridgePress);
       window.removeEventListener("scroll", scroll); document.removeEventListener("click", click); document.removeEventListener("keydown", frameKeyboard);
       document.removeEventListener("contextmenu", contextMenu);
@@ -385,9 +403,9 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     if (target < 0) return;
     if (target === index) {
       const doc = frame.current?.contentDocument;
-      if (doc && location.start !== undefined && location.end !== undefined) markPassage(doc.body, location.start, location.end, "#eee0a6")?.scrollIntoView({ block: "center" });
+      if (doc && frame.current?.contentWindow && location.start !== undefined && location.end !== undefined) revealReaderNode(markPassage(doc.body, location.start, location.end, "#eee0a6"), doc, frame.current.contentWindow);
       else {
-        if (doc) frame.current?.contentWindow?.scrollTo(0, (doc.documentElement.scrollHeight - (frame.current?.clientHeight ?? 0)) * (location.offset ?? 0));
+        if (doc && frame.current?.contentWindow) scrollReaderOffset(doc, frame.current.contentWindow, location.offset ?? 0);
         const node = scroller.current;
         if (node) node.scrollTop = (node.scrollHeight - node.clientHeight) * (location.offset ?? 0);
       }
@@ -409,7 +427,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       </div>
     </div>
     <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection}>
-    {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: readerSurface(ui.page).background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
+    {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: surface.background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
       : <ComicCanvas key={group.pages.join(":")} archive={archive} pages={group.pages} preferences={ui.reader} scroller={scroller} offset={offset} onScroll={() => {
         touch(); const node = scroller.current; if (node && ready) observe(index, node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight));
       }} onReady={() => {
@@ -417,11 +435,11 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       }} onError={() => { setReady(false); setError("This comic page could not be decoded."); }} />}
     </ReaderContextMenu>
     {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} navigate={navigate} onClose={closePreviews} />}
-    <div className={controlsHidden ? "hidden" : "grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums"} style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
-      <span aria-label={`${archive.kind === "comics" ? "Page" : "Section"} ${index + 1} of ${archive.entries.length}`}>{index + 1} / {archive.entries.length}</span>
+    {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className={controlsHidden ? "hidden" : "grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums"} style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
+      <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page}${chapterPages.end > chapterPages.page ? `–${chapterPages.end}` : ""} / ${chapterPages.total}`}</span>
       <span className="truncate text-center">{entry.label}</span>
-      <span className="text-right" aria-label={`${Math.round(progress)}% read`}>{Math.round(progress)}%</span>
-    </div>
+      <span className="text-right">{archive.kind === "books" && ["chapter-title-book", "title-book"].includes(ui.reader.footer ?? "") ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : `${Math.round(progress)}%`}</span>
+    </div>}
     {storageError && <p role="status" className="sr-only">Position kept for this session. {storageError}</p>}
   </div>;
 }

@@ -72,7 +72,7 @@ function validManifest(value: unknown): value is BackupManifest {
     (item.kind === "note" || item.kind === "highlight") && typeof item.color === "string" && Object.hasOwn(annotationColors, item.color) &&
     typeof item.starred === "boolean" && date(item.createdAt) && optionalStrings(item, ["chapter", "createdLabel"]) &&
     (item.page === undefined || (Number.isInteger(item.page) && Number(item.page) >= 0))) || !unique(annotations.map((item) => item.id))) return false;
-  if (!isRecord(settings) || (settings.showDemo !== undefined && typeof settings.showDemo !== "boolean") || !["White", "Paper", "Dark"].includes(String(settings.page)) ||
+  if (!isRecord(settings) || (settings.showDemo !== undefined && typeof settings.showDemo !== "boolean") || !["White", "Silver", "Paper", "Dark", "Solarized", "Custom"].includes(String(settings.page)) ||
     !["Literata", "Georgia", "Sans serif"].includes(String(settings.font)) || (settings.reader !== undefined && !validReaderPreferences(settings.reader)) || !["Compact", "Comfortable", "Spacious"].includes(String(settings.spacing)) ||
     !["Small", "Default", "Large"].includes(String(settings.interfaceSize)) || typeof settings.labels !== "boolean" || typeof settings.resume !== "boolean") return false;
   if (!isRecord(workspace) || !["books", "comics"].includes(String(workspace.libraryKind)) ||

@@ -78,7 +78,7 @@ function SettingsGroup({ title, children }: { title: string; children: ReactNode
 export function SettingsPage() {
   const { preferences, profile } = useAccount();
   const ui = useSettingsUI();
-  const surface = readerSurface(ui.page);
+  const surface = readerSurface(ui.page, ui.reader);
   return (
     <main className="mx-auto max-w-7xl px-6 py-8 lg:px-10">
       <header className="mb-8 flex items-center justify-between gap-4">
@@ -147,7 +147,7 @@ export function SettingsPage() {
                 "Page colour",
                 "Set the default reading background.",
                 ui.page,
-                ["White", "Paper", "Dark"],
+                ["White", "Silver", "Paper", "Dark", "Solarized", "Custom"],
                 (page: string) => ui.patch({ page }),
               ],
               [

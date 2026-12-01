@@ -135,3 +135,17 @@ test("reader rejects invalid archives, missing chapters and paths outside the ar
   await assert.rejects(openReaderArchive(new Blob([zipSync({ "file.txt": strToU8("no pages") })]), "comics"), /no supported page images/);
   await assert.rejects(openReaderArchive(new Blob([zipSync({ "META-INF/container.xml": strToU8('<container><rootfile full-path="missing.opf"/></container>') })]), "books"), /missing its package document/);
 });
+
+test("paginated layouts preserve chapter text and isolate columns inside the reading viewport", async () => {
+  const archive = await openReaderArchive(readerEpubFixture(), "books");
+  const base = { page: "Silver", font: "Georgia", spacing: "Comfortable", fontSize: 20 };
+  const scroll = new DOMParser().parseFromString(readerChapterHtml(archive, 0, base), "text/html");
+  const spread = new DOMParser().parseFromString(readerChapterHtml(archive, 0, { ...base, layout: "spread", readingWidth: 90 }), "text/html");
+  assert.equal(scroll.getElementById("reader-viewport"), null);
+  assert.equal(spread.getElementById("reader-chapter")?.textContent, scroll.body.textContent);
+  assert.ok(spread.getElementById("reader-page-pad"));
+  assert.equal(spread.body.style.overflow, "hidden");
+  assert.match(spread.head.textContent!, /column-count:2!important/);
+  assert.match(spread.head.textContent!, /@media\(max-width:720px\)/);
+  archive.destroy();
+});

@@ -11,11 +11,12 @@ test("legacy settings migrate and reader preferences survive reload", () => {
   const stop = startSettingsPersistence();
   assert.equal(useSettingsUI.getState().font, "Georgia");
   assert.deepEqual(useSettingsUI.getState().reader, defaultReaderPreferences);
-  const reader = { ...defaultReaderPreferences, fontSize: 28, zoom: 1.5, fit: "original" as const, measure: "Wide" as const, margins: "Narrow" as const };
-  useSettingsUI.getState().patch({ reader }); stop();
+  const reader = { ...defaultReaderPreferences, fontSize: 28, zoom: 1.5, fit: "original" as const, measure: "Wide" as const, margins: "Narrow" as const, layout: "spread" as const, readingWidth: 90, footer: "none" as const, customBackground: "#001122", customForeground: "#ffffff" };
+  useSettingsUI.getState().patch({ reader, page: "Solarized" }); stop();
   useSettingsUI.setState({ reader: defaultReaderPreferences });
   const stopAgain = startSettingsPersistence();
   assert.deepEqual(useSettingsUI.getState().reader, reader);
+  assert.equal(useSettingsUI.getState().page, "Solarized");
   assert.equal(validReaderPreferences({ ...reader, zoom: 100 }), false);
   assert.equal(validReaderPreferences({ ...reader, fontSize: -1 }), false);
   assert.equal(validReaderPreferences({ ...reader, measure: "Huge" }), false);
