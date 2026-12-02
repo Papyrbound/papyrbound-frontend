@@ -107,6 +107,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const pendingPages = useRef(0);
   const touch = useCallback(() => { lastInteraction.current = Date.now(); }, []);
   const entry = archive.entries[index];
+  const chapterLabel = `Chapter ${index + 1}`;
   const spread = archive.kind === "comics" && ui.reader.spread;
   const group = comicPages(index, archive.entries.length, spread);
   const previousIndex = archive.kind === "comics" ? group.previous : index - 1;
@@ -437,8 +438,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     </ReaderContextMenu>
     {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} navigate={navigate} onClose={closePreviews} />}
     {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className={controlsHidden ? "hidden" : "grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums"} style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
-      <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page}${chapterPages.end > chapterPages.page ? `–${chapterPages.end}` : ""} / ${chapterPages.total}`}</span>
-      <span className="truncate text-center">{entry.label}</span>
+      <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page} / ${chapterPages.total}`}</span>
+      <span className="truncate text-center">{archive.kind === "books" ? chapterLabel : entry.label}</span>
       <span className="text-right">{archive.kind === "books" && ["chapter-title-book", "title-book"].includes(ui.reader.footer ?? "") ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : `${Math.round(progress)}%`}</span>
     </div>}
     {storageError && <p role="status" className="sr-only">Position kept for this session. {storageError}</p>}
