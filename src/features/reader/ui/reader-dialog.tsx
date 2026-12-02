@@ -32,8 +32,9 @@ import { useWorkspace } from "@/app-shell/workspace-store";
 export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () => void }) {
   const [archive, setArchive] = useLocalUIState<ReaderArchive | null>(null);
   const [error, setError] = useLocalUIState("");
-  const [controlsHidden, setControlsHidden] = useLocalUIState(false);
-  const toggleControls = useCallback(() => setControlsHidden((hidden) => !hidden), [setControlsHidden]);
+  const [fullView, setFullView] = useLocalUIState(false);
+  const toggleFullView = useCallback(() => setFullView((expanded) => !expanded), [setFullView]);
+  const controlsHidden = fullView;
   const kind = book.kind ?? "books";
   const page = useSettingsUI(state => state.page);
   const preferences = useSettingsUI(state => state.reader);
@@ -54,15 +55,15 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
     return () => { active = false; owned?.destroy(); };
   }, [id, imported, kind, setArchive, setError]);
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <DialogContent showCloseButton={false} className="grid h-dvh w-dvw min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none" data-reader-open="true" style={{ backgroundColor: chromeStyle.backgroundColor }}>
+    <DialogContent showCloseButton={false} className={`grid min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden border-0 p-0 transition-[width,height,border-radius] duration-200 sm:max-w-none ${fullView ? "h-dvh w-dvw rounded-none" : "h-[min(90dvh,960px)] w-[min(94dvw,1500px)] rounded-dialog ring-1 ring-soft-border"}`} data-reader-open="true" data-reader-full-view={fullView ? "true" : "false"} style={{ backgroundColor: chromeStyle.backgroundColor }}>
       <div className="absolute right-2 top-1 z-10 flex gap-1 rounded-control" style={chromeStyle}>
-        {archive && <TooltipHint content={`${controlsHidden ? "Show" : "Hide"} controls (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={controlsHidden ? "Show reading controls" : "Hide reading controls"} aria-pressed={controlsHidden} onClick={toggleControls}>{controlsHidden ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
+        {archive && <TooltipHint content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
         <TooltipHint content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></TooltipHint>
       </div>
       <DialogHeader className="sr-only"><DialogTitle>{book.title}</DialogTitle><DialogDescription>{book.author} · {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription></DialogHeader>
       {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="outline" onClick={onClose}>Back to library</Button></div>
         : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={onClose}>Close reader</Button></div>
-          : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleControls} />
+          : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleFullView} />
             : <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Opening your file…</p>}
     </DialogContent>
   </Dialog>;
