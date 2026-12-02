@@ -24,6 +24,7 @@ import {
   ArrowUp,
   ArrowDown,
   BookOpen,
+  Search,
 } from "lucide-react";
 
 import { type Collection } from "../stores/collections-store";
@@ -76,6 +77,8 @@ const useCollectionUI = create<{
   selected: string | null;
   editor: Collection | "new" | null;
   deleting: Collection | null;
+  editorQuery: string;
+  editorBookIds: string[];
   sort: string;
   order: string;
   pinned: boolean;
@@ -84,6 +87,8 @@ const useCollectionUI = create<{
       selected: string | null;
       editor: Collection | "new" | null;
       deleting: Collection | null;
+      editorQuery: string;
+      editorBookIds: string[];
       sort: string;
       order: string;
       pinned: boolean;
@@ -93,10 +98,14 @@ const useCollectionUI = create<{
   selected: null,
   editor: null,
   deleting: null,
+  editorQuery: "",
+  editorBookIds: [],
   sort: "added",
   order: "desc",
   pinned: false,
-  patch: (v) => set(v),
+  patch: (v) => set((state) => "editor" in v && v.editor !== state.editor
+    ? { ...v, editorQuery: "", editorBookIds: v.editor && v.editor !== "new" ? v.editor.bookIds : [] }
+    : v),
 }));
 
 function date(value?: string) {
@@ -264,6 +273,10 @@ export function CollectionsPage() {
   const router = useRouter();
   const search = useSearchParams();
   const opened = collections.find((c) => c.id === search.get("collection"));
+  const editorBooks = books.filter((book) => {
+    const query = ui.editorQuery.trim().toLocaleLowerCase();
+    return !query || `${book.title} ${book.author}`.toLocaleLowerCase().includes(query);
+  });
   const visible = collections
     .filter((c) => !ui.pinned || c.pinned)
     .toSorted((a, b) => {
@@ -488,8 +501,8 @@ export function CollectionsPage() {
           if (!o) ui.patch({ editor: null });
         }}
       >
-        <DialogContent className="max-h-[85dvh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="grid h-[min(88dvh,760px)] w-[min(94vw,1040px)] max-w-none grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-none">
+          <DialogHeader className="px-6 pb-4 pt-6">
             <DialogTitle>
               {ui.editor === "new" ? "New collection" : "Edit collection"}
             </DialogTitle>
@@ -499,12 +512,12 @@ export function CollectionsPage() {
             <form
               key={ui.editor === "new" ? "new" : ui.editor.id}
               id="collection-form"
-              className="space-y-5"
+              className="grid min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-4 px-6 pb-6"
               onSubmit={(e) => {
                 e.preventDefault();
                 const data = new FormData(e.currentTarget),
                   name = String(data.get("name") ?? "").trim(),
-                  bookIds = data.getAll("books").map(String);
+                  bookIds = ui.editorBookIds;
                 if (!name) return;
                 const current = ui.editor !== "new" ? ui.editor : null;
                 const at = new Date().toISOString();
@@ -542,7 +555,7 @@ export function CollectionsPage() {
               }}
             >
               <label className="block space-y-2">
-                Name
+                <span className="text-sm font-medium">Name</span>
                 <Input
                   name="name"
                   defaultValue={ui.editor === "new" ? "" : ui.editor.name}
@@ -550,30 +563,47 @@ export function CollectionsPage() {
                   maxLength={80}
                 />
               </label>
-              <fieldset>
-                <legend className="mb-3 text-sm">{label}</legend>
-                <div className="max-h-60 space-y-2 overflow-y-auto">
-                  {books.map((b) => (
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="text-sm font-medium">{label}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{ui.editorBookIds.length} selected</p>
+                </div>
+                <label className="relative block w-full sm:max-w-xs">
+                  <span className="sr-only">Search {plural}</span>
+                  <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input type="search" value={ui.editorQuery} onChange={(event) => ui.patch({ editorQuery: event.target.value })} placeholder={`Search ${plural}`} className="pl-9" />
+                </label>
+              </div>
+              <fieldset className="min-h-0 overflow-y-auto rounded-section bg-surface p-3 ring-1 ring-soft-border">
+                <legend className="sr-only">Choose {plural}</legend>
+                {editorBooks.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {editorBooks.map((b) => (
                     <label
                       key={b.id}
-                      className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted"
+                      className={`group relative min-w-0 cursor-pointer rounded-selection p-2 outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection" : ""}`}
                     >
                       <Checkbox
                         name="books"
                         value={b.id}
-                        defaultChecked={
-                          ui.editor !== "new" &&
-                          !!ui.editor?.bookIds.includes(b.id)
-                        }
+                        checked={ui.editorBookIds.includes(b.id)}
+                        onCheckedChange={(checked) => ui.patch({ editorBookIds: checked ? [...new Set([...ui.editorBookIds, b.id])] : ui.editorBookIds.filter((id) => id !== b.id) })}
+                        aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
+                        className="absolute right-3 top-3 z-10 bg-card shadow-sm"
                       />
-                      <span className="text-sm">{b.title}</span>
+                      <span className="mx-auto block w-full max-w-28"><BookCover book={b} /></span>
+                      <span className="mt-2 block truncate text-sm font-medium">{b.title}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{b.author}</span>
                     </label>
                   ))}
-                </div>
+                </div> : <div className="flex h-full min-h-48 flex-col items-center justify-center px-6 text-center">
+                  <BookOpen className="mb-3 size-6 text-muted-foreground" />
+                  <p className="text-sm font-medium">{books.length ? `No ${plural} match your search` : `No ${plural} in your library`}</p>
+                  <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">{books.length ? "Try another title or author." : `Import ${plural} before adding them to a collection.`}</p>
+                </div>}
               </fieldset>
             </form>
           )}
-          <DialogFooter>
+          <DialogFooter className="border-t border-soft-border bg-popover px-6 py-4">
             <DialogClose render={<Button variant="outline" />}>
               Cancel
             </DialogClose>
