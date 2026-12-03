@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, LoaderCircle } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { BookDetailsPanel } from "@/features/library/ui/book-details-panel";
@@ -21,23 +22,38 @@ export function LibraryOverview() {
   const next = queued ? [queued] : [];
   const added = orderBooks(books).slice(0, 3);
 
+  if (!books.length && !importsReady) {
+    // Placeholders in the shape of Recent reads, so the page does not jump when titles arrive.
+    return (
+      <main aria-label="Reading Now" aria-busy="true" className="@container min-w-0 flex-1 overflow-y-auto px-6 py-8 lg:px-10">
+        <p role="status" className="sr-only">Loading your library…</p>
+        <Skeleton className="mb-5 h-7 w-40 motion-reduce:animate-none" />
+        <div aria-hidden="true" className="grid max-w-4xl grid-cols-[repeat(2,minmax(0,192px))] gap-x-6 gap-y-8 @min-[560px]:grid-cols-[repeat(3,minmax(0,192px))] @min-[750px]:grid-cols-[repeat(4,minmax(0,192px))]">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="p-2">
+              <Skeleton className="aspect-[2/3] w-full rounded-[var(--radius-cover)] motion-reduce:animate-none" />
+              <Skeleton className="mt-3 h-4 w-3/4 rounded-md motion-reduce:animate-none" />
+              <Skeleton className="mt-2 h-3 w-1/2 rounded-md motion-reduce:animate-none" />
+            </div>
+          ))}
+        </div>
+      </main>
+    );
+  }
+
   if (!books.length) {
     return (
       <main aria-label="Reading Now" className="grid h-[calc(100dvh-3.5rem)] min-h-0 place-items-center overflow-y-auto px-6 py-12">
-        {importsReady ? (
-          <Empty className="min-h-80 max-w-lg">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" className="mb-3 size-12 rounded-2xl text-muted-foreground"><BookOpen aria-hidden="true" className="size-6" /></EmptyMedia>
-              <EmptyTitle role="heading" aria-level={1}>No {plural} yet</EmptyTitle>
-              <EmptyDescription>
-                Import {kind === "comics" ? "a CBZ comic" : "an EPUB book"} to get started. Your recent reads and reading progress will appear here.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent><AddBookDialog /></EmptyContent>
-          </Empty>
-        ) : (
-          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Loading your library…</p>
-        )}
+        <Empty className="min-h-80 max-w-lg">
+          <EmptyHeader>
+            <EmptyMedia variant="icon" className="mb-3 size-12 rounded-2xl text-muted-foreground"><BookOpen aria-hidden="true" className="size-6" /></EmptyMedia>
+            <EmptyTitle role="heading" aria-level={1}>No {plural} yet</EmptyTitle>
+            <EmptyDescription>
+              Import {kind === "comics" ? "a CBZ comic" : "an EPUB book"} to get started. Your recent reads and reading progress will appear here.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent><AddBookDialog /></EmptyContent>
+        </Empty>
       </main>
     );
   }
