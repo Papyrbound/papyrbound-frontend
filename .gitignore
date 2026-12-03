@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Past visual-QA screenshots kept locally, not in git
+docs/design-preview/archive/
