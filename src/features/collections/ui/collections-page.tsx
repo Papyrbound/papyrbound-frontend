@@ -267,13 +267,13 @@ export function CollectionStack({
     .slice(0, 3);
   return (
     <span
-      className={`relative block ${small ? "h-12 w-8 [&_.cover-type]:hidden [&_.cover-credit]:hidden" : panel ? "h-[304px] w-[200px]" : "h-[280px] w-[180px]"}`}
+      className={`relative block ${small ? "h-12 w-8 [&_.cover-type]:hidden [&_.cover-credit]:hidden" : panel ? "h-[208px] w-[140px]" : "h-[280px] w-[180px]"}`}
     >
       {(small ? covers.slice(0, 1) : covers.slice().reverse()).map(
         (book, i) => (
           <span
             key={book.id}
-            className={`absolute left-0 top-0 block [&_.book-cover]:rounded-[7px] ${small ? "w-8" : panel ? "w-48" : "w-[172.8px]"}`}
+            className={`absolute left-0 top-0 block [&_.book-cover]:rounded-[7px] ${small ? "w-8" : panel ? "w-32" : "w-[172.8px]"}`}
             style={{
               transform: small
                 ? "none"
@@ -438,7 +438,7 @@ export function CollectionsPage() {
                   className={
                     view === "grid"
                       ? panelOpen
-                        ? "grid grid-cols-1 gap-x-6 gap-y-8 @min-[448px]:grid-cols-2 @min-[700px]:grid-cols-3 @min-[896px]:grid-cols-4"
+                        ? "grid grid-cols-1 gap-x-6 gap-y-8 @min-[420px]:grid-cols-2 @min-[580px]:grid-cols-3 @min-[800px]:grid-cols-4"
                         : "grid grid-cols-[repeat(auto-fill,minmax(min(100%,212px),212px))] gap-x-24 gap-y-8"
                       : "space-y-1"
                   }
@@ -547,7 +547,7 @@ export function CollectionsPage() {
         ) : (
           panelOpen &&
           selected && (
-            <aside className="hidden w-[360px] shrink-0 overflow-y-auto bg-card px-6 pb-10 pt-20 lg:block">
+            <aside className="hidden w-80 shrink-0 overflow-y-auto bg-card px-6 pb-10 pt-8 lg:block">
               <div className="mx-auto w-fit">
                 <CollectionStack collection={selected} panel />
               </div>

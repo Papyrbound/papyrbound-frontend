@@ -87,7 +87,7 @@ export function BookGallery({
       className={
         view === "grid"
           ? panelOpen
-            ? "grid grid-cols-2 items-start gap-x-6 gap-y-[36.8px] @min-[700px]:grid-cols-3 @min-[896px]:grid-cols-4"
+            ? "grid grid-cols-2 items-start gap-x-6 gap-y-[36.8px] @min-[580px]:grid-cols-3 @min-[800px]:grid-cols-4"
             : "grid grid-cols-2 items-start gap-x-4 gap-y-[36.8px] @min-[500px]:grid-cols-[repeat(auto-fill,196.8px)] @min-[500px]:gap-x-[111.2px]"
           : "space-y-1"
       }

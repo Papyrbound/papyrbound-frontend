@@ -82,7 +82,7 @@ export function LibraryOverview() {
           <h1 className="mb-5 text-ui-title">
             Recent reads
           </h1>
-          <div className="grid max-w-4xl grid-cols-[repeat(2,minmax(0,192px))] gap-x-6 gap-y-8 @min-[750px]:grid-cols-[repeat(4,minmax(0,192px))]">
+          <div className="grid max-w-4xl grid-cols-[repeat(2,minmax(0,192px))] gap-x-6 gap-y-8 @min-[560px]:grid-cols-[repeat(3,minmax(0,192px))] @min-[750px]:grid-cols-[repeat(4,minmax(0,192px))]">
             {recent.map((book) => (
               <button
                 key={book.id}

@@ -116,7 +116,7 @@ export function BookDetailsPanel({
 
   const body = (
     <>
-      <div className="mx-auto w-48 shrink-0">
+      <div className="mx-auto w-32 shrink-0">
         <BookCover book={book} />
       </div>
       <div className="mt-6">
@@ -304,7 +304,7 @@ export function BookDetailsPanel({
       {panelOpen && (
         <aside
           aria-label={reading ? "Reading panel" : `${itemLabel} details`}
-          className="hidden w-[360px] shrink-0 self-stretch overflow-y-auto bg-card px-6 py-8 lg:block"
+          className="hidden w-80 shrink-0 self-stretch overflow-y-auto bg-card px-6 py-8 lg:block"
         >
           <div>{body}</div>
         </aside>
