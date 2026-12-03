@@ -25,6 +25,8 @@ import {
   ArrowDown,
   BookOpen,
   Search,
+  Grid2X2,
+  List,
 } from "lucide-react";
 
 import { type Collection } from "../stores/collections-store";
@@ -33,7 +35,10 @@ import { useVisibleCollections as useCollections } from "../stores/use-visible-c
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
 import { useWorkspace } from "@/app-shell/workspace-store";
-import { detailPanelActionClassName, detailPanelHeadingClassName } from "@/shared/ui/detail-panel-styles";
+import {
+  detailPanelActionClassName,
+  detailPanelHeadingClassName,
+} from "@/shared/ui/detail-panel-styles";
 
 import { BookCover } from "@/features/home/ui/book-cover";
 
@@ -51,6 +56,7 @@ import { Input } from "@/shared/ui/input";
 import { Card, CardContent } from "@/shared/ui/card";
 
 import { Checkbox } from "@/shared/ui/checkbox";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/toggle-group";
 
 import {
   Dialog,
@@ -79,6 +85,7 @@ const useCollectionUI = create<{
   deleting: Collection | null;
   editorQuery: string;
   editorBookIds: string[];
+  editorView: "grid" | "list";
   sort: string;
   order: string;
   pinned: boolean;
@@ -89,6 +96,7 @@ const useCollectionUI = create<{
       deleting: Collection | null;
       editorQuery: string;
       editorBookIds: string[];
+      editorView: "grid" | "list";
       sort: string;
       order: string;
       pinned: boolean;
@@ -100,12 +108,21 @@ const useCollectionUI = create<{
   deleting: null,
   editorQuery: "",
   editorBookIds: [],
+  editorView: "grid",
   sort: "added",
   order: "desc",
   pinned: false,
-  patch: (v) => set((state) => "editor" in v && v.editor !== state.editor
-    ? { ...v, editorQuery: "", editorBookIds: v.editor && v.editor !== "new" ? v.editor.bookIds : [] }
-    : v),
+  patch: (v) =>
+    set((state) =>
+      "editor" in v && v.editor !== state.editor
+        ? {
+            ...v,
+            editorQuery: "",
+            editorBookIds:
+              v.editor && v.editor !== "new" ? v.editor.bookIds : [],
+          }
+        : v,
+    ),
 }));
 
 function date(value?: string) {
@@ -122,22 +139,34 @@ export function CollectionToolbar() {
   const search = useSearchParams();
   const { collections } = useCollections();
   const { kind, plural } = useActiveLibrary();
-  const opened = collections.find((c) => c.id === search.get("collection") && (c.kind ?? "books") === kind);
-  if (opened) return (
-    <>
-      <LibraryFilter iconOnly />
-      <Button size="sm" variant="secondary" onClick={() => ui.patch({ editor: opened })}>
-        <BookPlus />
-        Add {plural}
-      </Button>
-    </>
+  const opened = collections.find(
+    (c) => c.id === search.get("collection") && (c.kind ?? "books") === kind,
   );
+  if (opened)
+    return (
+      <>
+        <LibraryFilter iconOnly />
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => ui.patch({ editor: opened })}
+        >
+          <BookPlus />
+          Add {plural}
+        </Button>
+      </>
+    );
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label="Filter collections"
-          render={<Button variant={ui.pinned ? "secondary" : "ghost"} size="icon-sm" />}
+          render={
+            <Button
+              variant={ui.pinned ? "secondary" : "ghost"}
+              size="icon-sm"
+            />
+          }
         >
           <ListFilter />
         </DropdownMenuTrigger>
@@ -151,17 +180,11 @@ export function CollectionToolbar() {
               }
             >
               <DropdownMenuRadioItem value="all">
-                <Folder
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
+                <Folder aria-hidden="true" className="text-muted-foreground" />
                 All collections
               </DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="pinned">
-                <Pin
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
+                <Pin aria-hidden="true" className="text-muted-foreground" />
                 Pinned only
               </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
@@ -181,10 +204,7 @@ export function CollectionToolbar() {
                 ] as const
               ).map(([v, l, Icon]) => (
                 <DropdownMenuRadioItem key={v} value={v}>
-                  <Icon
-                    aria-hidden="true"
-                    className="text-muted-foreground"
-                  />
+                  <Icon aria-hidden="true" className="text-muted-foreground" />
                   {l}
                 </DropdownMenuRadioItem>
               ))}
@@ -198,10 +218,7 @@ export function CollectionToolbar() {
               onValueChange={(order) => ui.patch({ order })}
             >
               <DropdownMenuRadioItem value="asc">
-                <ArrowUp
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
+                <ArrowUp aria-hidden="true" className="text-muted-foreground" />
                 Ascending
               </DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="desc">
@@ -215,7 +232,11 @@ export function CollectionToolbar() {
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button size="sm" variant="secondary" onClick={() => ui.patch({ editor: "new" })}>
+      <Button
+        size="sm"
+        variant="secondary"
+        onClick={() => ui.patch({ editor: "new" })}
+      >
         <Plus />
         <span className="hidden sm:inline">New collection</span>
         <span className="sr-only sm:hidden">New collection</span>
@@ -242,18 +263,21 @@ export function CollectionStack({
     <span
       className={`relative block ${small ? "h-12 w-8 [&_.cover-type]:hidden [&_.cover-credit]:hidden" : panel ? "h-[304px] w-[200px]" : "h-[280px] w-[180px]"}`}
     >
-      {(small ? covers.slice(0, 1) : covers.slice().reverse())
-        .map((book, i) => (
+      {(small ? covers.slice(0, 1) : covers.slice().reverse()).map(
+        (book, i) => (
           <span
             key={book.id}
             className={`absolute left-0 top-0 block [&_.book-cover]:rounded-[7px] ${small ? "w-8" : panel ? "w-48" : "w-[172.8px]"}`}
             style={{
-              transform: small ? "none" : `translate(${i === 0 ? 6 : i === 1 ? 0 : 0}px,${i === 1 ? -7 : 0}px) rotate(${i === 0 ? 3 : -3}deg)`,
+              transform: small
+                ? "none"
+                : `translate(${i === 0 ? 6 : i === 1 ? 0 : 0}px,${i === 1 ? -7 : 0}px) rotate(${i === 0 ? 3 : -3}deg)`,
             }}
           >
             <BookCover book={book} />
           </span>
-        ))}
+        ),
+      )}
       {!covers.length && (
         <span className="flex h-full items-center justify-center rounded-xl bg-muted">
           <BookOpen className="size-8 text-muted-foreground" />
@@ -267,7 +291,9 @@ export function CollectionsPage() {
   const compact = useIsCompactWindow();
   const { collections: allCollections, setCollections } = useCollections();
   const { books, markAsRead, kind, plural, noun, label } = useActiveLibrary();
-  const collections = allCollections.filter((collection) => (collection.kind ?? "books") === kind);
+  const collections = allCollections.filter(
+    (collection) => (collection.kind ?? "books") === kind,
+  );
   const { view, panelOpen, filter, sort, setFilter } = useWorkspace();
   const ui = useCollectionUI();
   const router = useRouter();
@@ -275,7 +301,10 @@ export function CollectionsPage() {
   const opened = collections.find((c) => c.id === search.get("collection"));
   const editorBooks = books.filter((book) => {
     const query = ui.editorQuery.trim().toLocaleLowerCase();
-    return !query || `${book.title} ${book.author}`.toLocaleLowerCase().includes(query);
+    return (
+      !query ||
+      `${book.title} ${book.author}`.toLocaleLowerCase().includes(query)
+    );
   });
   const visible = collections
     .filter((c) => !ui.pinned || c.pinned)
@@ -292,17 +321,20 @@ export function CollectionsPage() {
       return result * (ui.order === "desc" ? -1 : 1);
     });
   const collectionBooks = opened
-    ? orderBooks(books
-        .filter((book) => opened.bookIds.includes(book.id))
-        .filter((book) =>
-          filter === "reading"
-            ? book.progress > 0 && book.progress < 100
-            : filter === "new"
-              ? book.progress === 0
-              : filter === "finished"
-                ? book.progress >= 100
-                : true,
-        ), sort)
+    ? orderBooks(
+        books
+          .filter((book) => opened.bookIds.includes(book.id))
+          .filter((book) =>
+            filter === "reading"
+              ? book.progress > 0 && book.progress < 100
+              : filter === "new"
+                ? book.progress === 0
+                : filter === "finished"
+                  ? book.progress >= 100
+                  : true,
+          ),
+        sort,
+      )
     : [];
   const selected = visible.find((c) => c.id === ui.selected) ?? visible[0];
   function edit(c: Collection) {
@@ -372,9 +404,26 @@ export function CollectionsPage() {
               <>
                 <BookGallery
                   books={collectionBooks}
-                  onAddBooks={filter !== "all" && books.some((book) => opened.bookIds.includes(book.id)) ? undefined : () => edit(opened)}
-                  emptyTitle={filter !== "all" ? `No matching ${plural}` : undefined}
-                  emptyAction={filter !== "all" && books.some((book) => opened.bookIds.includes(book.id)) ? <Button variant="secondary" onClick={() => setFilter("all")}>Clear filters</Button> : undefined}
+                  onAddBooks={
+                    filter !== "all" &&
+                    books.some((book) => opened.bookIds.includes(book.id))
+                      ? undefined
+                      : () => edit(opened)
+                  }
+                  emptyTitle={
+                    filter !== "all" ? `No matching ${plural}` : undefined
+                  }
+                  emptyAction={
+                    filter !== "all" &&
+                    books.some((book) => opened.bookIds.includes(book.id)) ? (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setFilter("all")}
+                      >
+                        Clear filters
+                      </Button>
+                    ) : undefined
+                  }
                 />
               </>
             ) : (
@@ -401,7 +450,10 @@ export function CollectionsPage() {
                         router.push(`/collections?collection=${c.id}`)
                       }
                       onKeyDown={(event) => {
-                        if (event.key === "Enter") { event.preventDefault(); router.push(`/collections?collection=${c.id}`); }
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          router.push(`/collections?collection=${c.id}`);
+                        }
                       }}
                       aria-label={`Select ${c.name}. Press Enter or double click to open.`}
                       aria-pressed={selected?.id === c.id}
@@ -414,14 +466,19 @@ export function CollectionsPage() {
                             : "min-w-0 flex-1"
                         }
                       >
-                        <span className={`flex items-center gap-2 ${view === "grid" ? "text-lg font-medium leading-7" : "h-6 text-sm font-semibold leading-6"}`}>
+                        <span
+                          className={`flex items-center gap-2 ${view === "grid" ? "text-lg font-medium leading-7" : "h-6 text-sm font-semibold leading-6"}`}
+                        >
                           <span className="truncate">{c.name}</span>
                           {c.pinned && (
                             <Pin className="size-3 text-muted-foreground" />
                           )}
                         </span>
-                        <span className={`mt-1 block text-xs text-muted-foreground ${view === "grid" ? "leading-5" : "h-[18px] leading-[18px]"}`}>
-                          {c.bookIds.length} {c.bookIds.length === 1 ? noun : plural}
+                        <span
+                          className={`mt-1 block text-xs text-muted-foreground ${view === "grid" ? "leading-5" : "h-[18px] leading-[18px]"}`}
+                        >
+                          {c.bookIds.length}{" "}
+                          {c.bookIds.length === 1 ? noun : plural}
                         </span>
                       </span>
                       {view === "list" && (
@@ -433,23 +490,50 @@ export function CollectionsPage() {
                   ))}
                 </div>
                 {!visible.length && (
-                  <Card className="mx-auto my-8 max-w-md border border-dashed border-border bg-transparent shadow-none ring-0"><CardContent className="py-7 text-center">
-                    <Folder className="mx-auto mb-4 size-7 text-muted-foreground" />
-                    <h2 className="text-base font-medium">{ui.pinned ? "No pinned collections" : "Make room for a collection"}</h2>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{ui.pinned ? "Pin a collection to keep it close, or show all collections." : `Bring your ${plural} together by theme, mood, or whatever you like.`}</p>
-                    <Button className="mt-5" variant="secondary" onClick={() => ui.pinned ? ui.patch({ pinned: false }) : ui.patch({ editor: "new" })}>
-                      {ui.pinned ? "Show all collections" : "New collection"}
-                    </Button>
-                  </CardContent></Card>
+                  <Card className="mx-auto my-8 max-w-md border border-dashed border-border bg-transparent shadow-none ring-0">
+                    <CardContent className="py-7 text-center">
+                      <Folder className="mx-auto mb-4 size-7 text-muted-foreground" />
+                      <h2 className="text-base font-medium">
+                        {ui.pinned
+                          ? "No pinned collections"
+                          : "Make room for a collection"}
+                      </h2>
+                      <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                        {ui.pinned
+                          ? "Pin a collection to keep it close, or show all collections."
+                          : `Bring your ${plural} together by theme, mood, or whatever you like.`}
+                      </p>
+                      <Button
+                        className="mt-5"
+                        variant="secondary"
+                        onClick={() =>
+                          ui.pinned
+                            ? ui.patch({ pinned: false })
+                            : ui.patch({ editor: "new" })
+                        }
+                      >
+                        {ui.pinned ? "Show all collections" : "New collection"}
+                      </Button>
+                    </CardContent>
+                  </Card>
                 )}
               </>
             )}
           </div>
           <ShelfStatusBar
-            label={opened ? `Collections / ${opened.name}` : "Collections / All collections"}
+            label={
+              opened
+                ? `Collections / ${opened.name}`
+                : "Collections / All collections"
+            }
             count={opened ? collectionBooks.length : visible.length}
             unit={opened ? noun : "collection"}
-            total={opened ? books.filter((book) => opened.bookIds.includes(book.id)).length : collections.length}
+            total={
+              opened
+                ? books.filter((book) => opened.bookIds.includes(book.id))
+                    .length
+                : collections.length
+            }
           />
         </main>
         {opened ? (
@@ -467,15 +551,16 @@ export function CollectionsPage() {
               <h2 className="mt-2 break-words text-xl font-semibold leading-7">
                 {selected.name}
               </h2>
-              <h3 className={detailPanelHeadingClassName}>
-                Information
-              </h3>
+              <h3 className={detailPanelHeadingClassName}>Information</h3>
               <dl className="space-y-1 text-[13px] leading-[18px]">
                 {[
                   ["Created", date(selected.createdAt)],
                   [`Last ${noun} added`, date(selected.lastBookAddedAt)],
                   ["Location", "My library"],
-                  ["Contents", `${selected.bookIds.length} ${selected.bookIds.length === 1 ? noun : plural}`],
+                  [
+                    "Contents",
+                    `${selected.bookIds.length} ${selected.bookIds.length === 1 ? noun : plural}`,
+                  ],
                 ].map(([k, v]) => (
                   <div
                     key={k}
@@ -486,9 +571,7 @@ export function CollectionsPage() {
                   </div>
                 ))}
               </dl>
-              <h3 className={detailPanelHeadingClassName}>
-                Actions
-              </h3>
+              <h3 className={detailPanelHeadingClassName}>Actions</h3>
               {actions}
             </aside>
           )
@@ -566,40 +649,139 @@ export function CollectionsPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="text-sm font-medium">{label}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{ui.editorBookIds.length} selected</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {ui.editorBookIds.length} selected
+                  </p>
                 </div>
-                <label className="relative block w-full sm:max-w-xs">
-                  <span className="sr-only">Search {plural}</span>
-                  <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input type="search" value={ui.editorQuery} onChange={(event) => ui.patch({ editorQuery: event.target.value })} placeholder={`Search ${plural}`} className="pl-9" />
-                </label>
-              </div>
-              <fieldset className="min-h-0 overflow-y-auto rounded-section bg-surface p-3 ring-1 ring-soft-border">
-                <legend className="sr-only">Choose {plural}</legend>
-                {editorBooks.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                  {editorBooks.map((b) => (
-                    <label
-                      key={b.id}
-                      className={`group relative min-w-0 cursor-pointer rounded-selection p-2 outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection" : ""}`}
+                <div className="flex w-full items-center gap-2 sm:max-w-md">
+                  <label className="relative min-w-0 flex-1">
+                    <span className="sr-only">Search {plural}</span>
+                    <Search
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                      type="search"
+                      value={ui.editorQuery}
+                      onChange={(event) =>
+                        ui.patch({ editorQuery: event.target.value })
+                      }
+                      placeholder={`Search ${plural}`}
+                      className="pl-9"
+                    />
+                  </label>
+                  <ToggleGroup
+                    value={[ui.editorView]}
+                    onValueChange={(value) => {
+                      if (value[0] === "grid" || value[0] === "list")
+                        ui.patch({ editorView: value[0] });
+                    }}
+                    variant="outline"
+                    spacing={0}
+                    aria-label="Collection editor view"
+                    className="rounded-control bg-control p-0.5 shadow-xs"
+                  >
+                    <ToggleGroupItem
+                      value="grid"
+                      size="sm"
+                      aria-label="Grid view"
+                      title="Grid view"
+                      className="size-8 px-0"
                     >
-                      <Checkbox
-                        name="books"
-                        value={b.id}
-                        checked={ui.editorBookIds.includes(b.id)}
-                        onCheckedChange={(checked) => ui.patch({ editorBookIds: checked ? [...new Set([...ui.editorBookIds, b.id])] : ui.editorBookIds.filter((id) => id !== b.id) })}
-                        aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
-                        className="absolute right-3 top-3 z-10 bg-card shadow-sm"
-                      />
-                      <span className="mx-auto block w-full max-w-28"><BookCover book={b} /></span>
-                      <span className="mt-2 block truncate text-sm font-medium">{b.title}</span>
-                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">{b.author}</span>
-                    </label>
-                  ))}
-                </div> : <div className="flex h-full min-h-48 flex-col items-center justify-center px-6 text-center">
-                  <BookOpen className="mb-3 size-6 text-muted-foreground" />
-                  <p className="text-sm font-medium">{books.length ? `No ${plural} match your search` : `No ${plural} in your library`}</p>
-                  <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">{books.length ? "Try another title or author." : `Import ${plural} before adding them to a collection.`}</p>
-                </div>}
+                      <Grid2X2 aria-hidden="true" />
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
+                      value="list"
+                      size="sm"
+                      aria-label="List view"
+                      title="List view"
+                      className="size-8 px-0"
+                    >
+                      <List aria-hidden="true" />
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
+              </div>
+              <fieldset className="min-h-0 overflow-y-auto rounded-section bg-tray p-3 ring-1 ring-soft-border">
+                <legend className="sr-only">Choose {plural}</legend>
+                {editorBooks.length ? (
+                  <div
+                    className={
+                      ui.editorView === "grid"
+                        ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+                        : "grid gap-1"
+                    }
+                  >
+                    {editorBooks.map((b) => (
+                      <label
+                        key={b.id}
+                        className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection" : ""}`}
+                      >
+                        <Checkbox
+                          name="books"
+                          value={b.id}
+                          checked={ui.editorBookIds.includes(b.id)}
+                          onCheckedChange={(checked) =>
+                            ui.patch({
+                              editorBookIds: checked
+                                ? [...new Set([...ui.editorBookIds, b.id])]
+                                : ui.editorBookIds.filter((id) => id !== b.id),
+                            })
+                          }
+                          aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
+                          className={
+                            ui.editorView === "grid"
+                              ? "absolute right-3 top-3 z-10 bg-card shadow-sm"
+                              : "order-3 ml-auto shrink-0 bg-card"
+                          }
+                        />
+                        <span
+                          className={
+                            ui.editorView === "grid"
+                              ? "mx-auto block w-full max-w-32"
+                              : "block w-12 shrink-0"
+                          }
+                        >
+                          <BookCover book={b} />
+                        </span>
+                        <span
+                          className={
+                            ui.editorView === "grid"
+                              ? "mt-2 block min-w-0"
+                              : "block min-w-0 flex-1"
+                          }
+                        >
+                          <span
+                            className="block truncate text-sm font-medium"
+                            title={b.title}
+                          >
+                            {b.title}
+                          </span>
+                          <span
+                            className="mt-0.5 block truncate text-xs text-muted-foreground"
+                            title={b.author}
+                          >
+                            {b.author}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex h-full min-h-48 flex-col items-center justify-center px-6 text-center">
+                    <BookOpen className="mb-3 size-6 text-muted-foreground" />
+                    <p className="text-sm font-medium">
+                      {books.length
+                        ? `No ${plural} match your search`
+                        : `No ${plural} in your library`}
+                    </p>
+                    <p className="mt-1 max-w-sm text-xs leading-5 text-muted-foreground">
+                      {books.length
+                        ? "Try another title or author."
+                        : `Import ${plural} before adding them to a collection.`}
+                    </p>
+                  </div>
+                )}
               </fieldset>
             </form>
           )}
@@ -624,7 +806,8 @@ export function CollectionsPage() {
           <DialogHeader>
             <DialogTitle>Delete collection?</DialogTitle>
             <DialogDescription>
-              Delete {ui.deleting?.name}? Its {plural} will stay in your library.
+              Delete {ui.deleting?.name}? Its {plural} will stay in your
+              library.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -635,8 +818,12 @@ export function CollectionsPage() {
               variant="destructive"
               onClick={() => {
                 if (!ui.deleting) return;
-                try { offerUndo(removeCollection(ui.deleting.id)); }
-                catch (error) { reportActionError(error); return; }
+                try {
+                  offerUndo(removeCollection(ui.deleting.id));
+                } catch (error) {
+                  reportActionError(error);
+                  return;
+                }
                 ui.patch({ deleting: null, selected: null });
               }}
             >
