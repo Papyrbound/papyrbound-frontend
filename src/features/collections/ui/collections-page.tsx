@@ -84,6 +84,7 @@ const useCollectionUI = create<{
   editor: Collection | "new" | null;
   deleting: Collection | null;
   editorQuery: string;
+  editorName: string;
   editorBookIds: string[];
   editorView: "grid" | "list";
   sort: string;
@@ -95,6 +96,7 @@ const useCollectionUI = create<{
       editor: Collection | "new" | null;
       deleting: Collection | null;
       editorQuery: string;
+      editorName: string;
       editorBookIds: string[];
       editorView: "grid" | "list";
       sort: string;
@@ -107,6 +109,7 @@ const useCollectionUI = create<{
   editor: null,
   deleting: null,
   editorQuery: "",
+  editorName: "",
   editorBookIds: [],
   editorView: "grid",
   sort: "added",
@@ -118,6 +121,7 @@ const useCollectionUI = create<{
         ? {
             ...v,
             editorQuery: "",
+            editorName: v.editor && v.editor !== "new" ? v.editor.name : "",
             editorBookIds:
               v.editor && v.editor !== "new" ? v.editor.bookIds : [],
           }
@@ -598,8 +602,7 @@ export function CollectionsPage() {
               className="grid min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-4 px-6 pb-6"
               onSubmit={(e) => {
                 e.preventDefault();
-                const data = new FormData(e.currentTarget),
-                  name = String(data.get("name") ?? "").trim(),
+                const name = ui.editorName.trim(),
                   bookIds = ui.editorBookIds;
                 if (!name) return;
                 const current = ui.editor !== "new" ? ui.editor : null;
@@ -641,7 +644,10 @@ export function CollectionsPage() {
                 <span className="text-sm font-medium">Name</span>
                 <Input
                   name="name"
-                  defaultValue={ui.editor === "new" ? "" : ui.editor.name}
+                  value={ui.editorName}
+                  onChange={(event) =>
+                    ui.patch({ editorName: event.target.value })
+                  }
                   required
                   maxLength={80}
                 />
@@ -702,7 +708,7 @@ export function CollectionsPage() {
                   </ToggleGroup>
                 </div>
               </div>
-              <fieldset className="min-h-0 overflow-y-auto rounded-section bg-tray p-3 ring-1 ring-soft-border">
+              <fieldset className="-mx-3 min-h-0 overflow-y-auto px-3 py-1">
                 <legend className="sr-only">Choose {plural}</legend>
                 {editorBooks.length ? (
                   <div
@@ -715,7 +721,7 @@ export function CollectionsPage() {
                     {editorBooks.map((b) => (
                       <label
                         key={b.id}
-                        className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection" : ""}`}
+                        className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection ring-2 ring-primary/60" : ""}`}
                       >
                         <Checkbox
                           name="books"
@@ -789,7 +795,11 @@ export function CollectionsPage() {
             <DialogClose render={<Button variant="outline" />}>
               Cancel
             </DialogClose>
-            <Button form="collection-form" type="submit">
+            <Button
+              form="collection-form"
+              type="submit"
+              disabled={!ui.editorName.trim()}
+            >
               {ui.editor === "new" ? "Create" : "Save changes"}
             </Button>
           </DialogFooter>
