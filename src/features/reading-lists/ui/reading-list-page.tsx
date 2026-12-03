@@ -1,7 +1,5 @@
 "use client";
 
-import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
-
 import { useSearchParams } from "next/navigation";
 
 import Link from "next/link";
@@ -11,14 +9,12 @@ import { BookDetailsPanel } from "@/features/library/ui/book-details-panel";
 import { BookGallery } from "@/features/library/ui/book-gallery";
 import { ShelfStatusBar } from "@/features/library/ui/shelf-status-bar";
 import { useWorkspace } from "@/app-shell/workspace-store";
-import { ReadingListEditor } from "./reading-list-editor";
 import { orderBooks } from "@/features/library/model/book-order";
 import { Button } from "@/shared/ui/button";
 
 export function ReadingListsPage() {
-  const { books, lists, updateList, plural, noun, label } = useActiveLibrary();
+  const { books, lists, plural, noun, label } = useActiveLibrary();
   const { filter, sort, setFilter } = useWorkspace();
-  const [isEditing, setIsEditing] = useLocalUIState(false);
   const searchParams = useSearchParams();
   const selectedListId = searchParams.get("list");
   const selectedList = lists.find((list) => list.id === selectedListId);
@@ -48,16 +44,11 @@ export function ReadingListsPage() {
               emptyMessage={
                 total > 0 ? "Try another filter to see the rest of this shelf." : selectedList.id === "completed"
                   ? `${label} you mark as read will appear here.`
-                  : selectedList.isDefault
-                    ? `Add ${plural} to this list from the ${noun} menus in your library.`
-                    : `No ${plural} here yet. Choose Add ${plural} to build your list.`
+                  : `Add ${plural} to this list from the ${noun} menus in your library.`
               }
               emptyTitle={total > 0 ? `No matching ${plural}` : undefined}
               emptyAction={total > 0 ? <Button variant="secondary" onClick={() => setFilter("all")}>Clear filters</Button> : undefined}
               listId={selectedList.id}
-              onAddBooks={
-                selectedList.isDefault || total > 0 ? undefined : () => setIsEditing(true)
-              }
             />
           ) : (
             <div className="reading-list-directory">
@@ -88,16 +79,6 @@ export function ReadingListsPage() {
           unit={selectedList ? noun : "shelf"}
           total={selectedList ? total : undefined}
         />
-        {isEditing && selectedList && (
-          <ReadingListEditor
-            list={selectedList}
-            onClose={() => setIsEditing(false)}
-            onSave={(details) => {
-              updateList(selectedList.id, details);
-              setIsEditing(false);
-            }}
-          />
-        )}
       </section>
       <BookDetailsPanel scope={selectedList ? listBooks : []} />
     </div>

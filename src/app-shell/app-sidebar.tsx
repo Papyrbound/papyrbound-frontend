@@ -13,7 +13,6 @@ import {
   Folder,
   Bookmark,
   CircleCheck,
-  Tag,
 } from "lucide-react";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { NavProfile } from "@/features/profile/ui/nav-profile";
@@ -60,7 +59,7 @@ const shelves = [
 ];
 function Navigation() {
   const labels = useSettingsUI((s) => s.labels);
-  const { lists, kind } = useActiveLibrary();
+  const { kind } = useActiveLibrary();
   const path = usePathname();
   const search = useSearchParams();
   const { setOpenMobile } = useSidebar();
@@ -101,12 +100,7 @@ function Navigation() {
             Shelves
           </Link>
         </div>
-        {links([
-          ...shelves,
-          ...lists
-            .filter((list) => !list.isDefault)
-            .map((list) => ({ label: list.name, href: list.url, icon: Tag })),
-        ])}
+        {links(shelves)}
       </div>
     </>
   );
