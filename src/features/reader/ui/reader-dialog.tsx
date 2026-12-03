@@ -13,7 +13,7 @@ import { TooltipHint } from "@/shared/ui/tooltip";
 import { readerSurface } from "../model/reader-preferences";
 import { readerViewport, scrollReaderOffset, measureReaderSpread, revealReaderNode } from "../model/reader-viewport";
 import { readerChapterHtml } from "../model/reader-document";
-import { openReaderArchive, resolveReaderPath, type ReaderArchive } from "../model/reader-archive";
+import { openReaderArchive, openStoredComic, resolveReaderPath, type ReaderArchive } from "../model/reader-archive";
 import { activeReadingInterval, readingProgress, type ReadingPosition } from "../model/reading-state";
 import { markPassage, selectionLocation } from "../model/text-location";
 import { ReaderContextMenu } from "./reader-context-menu";
@@ -47,9 +47,12 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
     let active = true;
     let owned: ReaderArchive | undefined;
     void (async () => {
-      const file = await getImportedFile(id);
-      if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
-      owned = await openReaderArchive(file, kind);
+      owned = kind === "comics" ? await openStoredComic(id) : undefined;
+      if (!owned) {
+        const file = await getImportedFile(id);
+        if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
+        owned = await openReaderArchive(file, kind);
+      }
       if (active) setArchive(owned); else owned.destroy();
     })().catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "This file could not be opened."); });
     return () => { active = false; owned?.destroy(); };
