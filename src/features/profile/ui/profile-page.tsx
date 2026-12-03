@@ -31,16 +31,17 @@ export function ProfilePage() {
   const selectBook = useWorkspace((state) => state.revealBook);
   const [editing, setEditing] = useLocalUIState(false);
   const router = useRouter();
-  const reading = books.filter((book) => book.progress > 0 && book.progress < 100);
-  const bookIds = new Set(books.map((book) => book.id));
+  // The profile describes the person's own reading, so demo titles stay out of its counts and lists alike.
+  const personal = books.filter((book) => !isDemoBook(book));
+  const reading = personal.filter((book) => book.progress > 0 && book.progress < 100);
+  const bookIds = new Set(personal.map((book) => book.id));
   const highlights = annotations.filter(
     (note) => note.kind === "highlight" && bookIds.has(note.bookId),
   );
-  const personalBookCount = books.filter((book) => !isDemoBook(book)).length;
   const stats = [
-    { label: personalBookCount === 1 ? (kind === "comics" ? "Comic" : "Book") : label, count: personalBookCount, href: "/library" },
-    { label: "Finished", count: books.filter((book) => !isDemoBook(book) && book.progress >= 100).length, href: "/reading-lists?list=completed" },
-    { label: "Highlights", count: highlights.filter((note) => books.some((book) => book.id === note.bookId && !isDemoBook(book))).length, href: "/annotations" },
+    { label: personal.length === 1 ? (kind === "comics" ? "Comic" : "Book") : label, count: personal.length, href: "/library" },
+    { label: "Finished", count: personal.filter((book) => book.progress >= 100).length, href: "/reading-lists?list=completed" },
+    { label: "Highlights", count: highlights.length, href: "/annotations" },
     { label: "Collections", count: collections.filter((collection) => !isDemoCollection(collection) && (collection.kind ?? "books") === kind).length, href: "/collections" },
   ];
 
