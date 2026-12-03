@@ -20,7 +20,10 @@ Last updated: December 2, 2026. Fast-changing state only; stable reference is in
 - [ ] Run the Tauri app on Windows and check: an import lands in `<app data>/library`, an older library migrates on first launch, comic pages load, and nothing hits the CSP.
 - [ ] Decide what happens to custom reading lists made before creation was removed. Converting them to collections would let the remaining reading-list editing code go.
 - [ ] Push `devel-ui` and `review-fixes`, open the PR into `devel-ui`, then merge `devel-ui` into `main`.
-- [ ] Fix the React hydration warning (#418) seen on the static export.
+
+## Notes
+
+- React hydration error #418 only appears when an exported page is loaded with a trailing slash (`/library/`). The header picks its controls with `usePathname()`, so `/library/` renders differently from the pre-rendered `/library`. The app never loads those URLs, so there is nothing to fix. When testing the export with a static server, load paths without a trailing slash.
 
 ## Later
 
