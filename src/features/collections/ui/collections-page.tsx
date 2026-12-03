@@ -4,6 +4,7 @@ import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 
 import { create } from "zustand";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
+import { useWindowedItems } from "@/shared/hooks/use-windowed-items";
 
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -41,6 +42,7 @@ import {
 } from "@/shared/ui/detail-panel-styles";
 
 import { BookCover } from "@/features/home/ui/book-cover";
+import type { SampleBook } from "@/features/home/model/sample-books";
 
 import { LibraryFilter } from "@/features/library/ui/library-filter";
 
@@ -711,68 +713,7 @@ export function CollectionsPage() {
               <fieldset className="-mx-3 min-h-0 overflow-y-auto px-3 py-1">
                 <legend className="sr-only">Choose {plural}</legend>
                 {editorBooks.length ? (
-                  <div
-                    className={
-                      ui.editorView === "grid"
-                        ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
-                        : "grid gap-1"
-                    }
-                  >
-                    {editorBooks.map((b) => (
-                      <label
-                        key={b.id}
-                        className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection ring-2 ring-primary/60" : ""}`}
-                      >
-                        <Checkbox
-                          name="books"
-                          value={b.id}
-                          checked={ui.editorBookIds.includes(b.id)}
-                          onCheckedChange={(checked) =>
-                            ui.patch({
-                              editorBookIds: checked
-                                ? [...new Set([...ui.editorBookIds, b.id])]
-                                : ui.editorBookIds.filter((id) => id !== b.id),
-                            })
-                          }
-                          aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
-                          className={
-                            ui.editorView === "grid"
-                              ? "absolute right-3 top-3 z-10 bg-card shadow-sm"
-                              : "order-3 ml-auto shrink-0 bg-card"
-                          }
-                        />
-                        <span
-                          className={
-                            ui.editorView === "grid"
-                              ? "mx-auto block w-full max-w-32"
-                              : "block w-12 shrink-0"
-                          }
-                        >
-                          <BookCover book={b} />
-                        </span>
-                        <span
-                          className={
-                            ui.editorView === "grid"
-                              ? "mt-2 block min-w-0"
-                              : "block min-w-0 flex-1"
-                          }
-                        >
-                          <span
-                            className="block truncate text-sm font-medium"
-                            title={b.title}
-                          >
-                            {b.title}
-                          </span>
-                          <span
-                            className="mt-0.5 block truncate text-xs text-muted-foreground"
-                            title={b.author}
-                          >
-                            {b.author}
-                          </span>
-                        </span>
-                      </label>
-                    ))}
-                  </div>
+                  <EditorBookGrid books={editorBooks} />
                 ) : (
                   <div className="flex h-full min-h-48 flex-col items-center justify-center px-6 text-center">
                     <BookOpen className="mb-3 size-6 text-muted-foreground" />
@@ -843,5 +784,78 @@ export function CollectionsPage() {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+// Mounted with the editor dialog so long libraries render only the covers near the viewport.
+function EditorBookGrid({ books }: { books: SampleBook[] }) {
+  const ui = useCollectionUI();
+  const { ref: gridRef, start, end, style } = useWindowedItems<HTMLDivElement>(books.length);
+  return (
+    <div
+      ref={gridRef}
+      style={style}
+      className={
+        ui.editorView === "grid"
+          ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+          : "grid gap-1"
+      }
+    >
+      {books.slice(start, end).map((b) => (
+        <label
+          key={b.id}
+          data-window-item=""
+          className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection ring-2 ring-primary/60" : ""}`}
+        >
+          <Checkbox
+            name="books"
+            value={b.id}
+            checked={ui.editorBookIds.includes(b.id)}
+            onCheckedChange={(checked) =>
+              ui.patch({
+                editorBookIds: checked
+                  ? [...new Set([...ui.editorBookIds, b.id])]
+                  : ui.editorBookIds.filter((id) => id !== b.id),
+              })
+            }
+            aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
+            className={
+              ui.editorView === "grid"
+                ? "absolute right-3 top-3 z-10 bg-card shadow-sm"
+                : "order-3 ml-auto shrink-0 bg-card"
+            }
+          />
+          <span
+            className={
+              ui.editorView === "grid"
+                ? "mx-auto block w-full max-w-32"
+                : "block w-12 shrink-0"
+            }
+          >
+            <BookCover book={b} />
+          </span>
+          <span
+            className={
+              ui.editorView === "grid"
+                ? "mt-2 block min-w-0"
+                : "block min-w-0 flex-1"
+            }
+          >
+            <span
+              className="block truncate text-sm font-medium"
+              title={b.title}
+            >
+              {b.title}
+            </span>
+            <span
+              className="mt-0.5 block truncate text-xs text-muted-foreground"
+              title={b.author}
+            >
+              {b.author}
+            </span>
+          </span>
+        </label>
+      ))}
+    </div>
   );
 }
