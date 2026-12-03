@@ -1,17 +1,16 @@
 "use client";
 import { create } from "zustand";
 import { useEffect, type PropsWithChildren } from "react";
-import { deleteImportedFile, loadImportedBooks, saveImportedFile, updateImportedMetadata } from "@/features/library/model/import-storage";
+import { deleteImportedFile, loadImportedBooks, migrateImportedFiles, saveImportedFile, updateImportedMetadata } from "@/features/library/model/import-storage";
 import { isLibrarySnapshot, librarySnapshot, restoreBookOrder } from "@/features/library/model/library-snapshot";
-import { readDeviceValue, subscribeDeviceState } from "@/shared/lib/device-storage";
+import { readDeviceValue, subscribeDeviceState, writeDeviceValue } from "@/shared/lib/device-storage";
 import type { ReadingData, ReadingPosition } from "@/features/reader/model/reading-state";
 import {
   defaultReadingLists,
   getReadingListUrl,
-  MAX_PINNED_CUSTOM_LISTS,
   type ReadingList,
-  type ReadingListDetails,
 } from "@/features/reading-lists/model/reading-list";
+import { savedCollectionIds } from "@/features/collections/model/convert-reading-lists";
 import {
   sampleBooks,
   type SampleBook,
@@ -38,9 +37,6 @@ type ReadingListsState = {
   markAsUnread: (bookId: string) => void;
   deleteBook: (bookId: string) => void;
   lists: ReadingList[];
-  updateList: (id: string, details: ReadingListDetails) => void;
-  deleteList: (id: string) => void;
-  togglePinned: (id: string) => void;
   toggleBook: (listId: string, bookId: string) => void;
 };
 
@@ -155,43 +151,6 @@ export const useReadingLists = create<ReadingListsState>((set, get) => {
     } }));
   };
 
-  const updateList = (id: string, details: ReadingListDetails) => {
-    if (!details.name.trim()) return;
-    setLists((current) =>
-      current.map((list) =>
-        list.id === id && !list.isDefault
-          ? { ...list, ...details, name: details.name.trim() }
-          : list,
-      ),
-    );
-  };
-
-  const deleteList = (id: string) => {
-    setLists((current) => {
-      if (current.find((list) => list.id === id)?.isDefault) return current;
-      return current.filter((list) => list.id !== id);
-    });
-  };
-
-  const togglePinned = (id: string) => {
-    setLists((current) => {
-      const target = current.find((list) => list.id === id);
-      if (!target || target.isDefault) return current;
-
-      const pinnedCustomCount = current.filter(
-        (list) => !list.isDefault && list.isPinned,
-      ).length;
-
-      if (!target.isPinned && pinnedCustomCount >= MAX_PINNED_CUSTOM_LISTS) {
-        return current;
-      }
-
-      return current.map((list) =>
-        list.id === id ? { ...list, isPinned: !list.isPinned } : list,
-      );
-    });
-  };
-
   const toggleBook = (listId: string, bookId: string) => {
     const book = get().books.find((item) => item.id === bookId);
     if (!book) return;
@@ -284,9 +243,6 @@ export const useReadingLists = create<ReadingListsState>((set, get) => {
     markAsRead,
     markAsUnread,
     deleteBook,
-    updateList,
-    deleteList,
-    togglePinned,
     toggleBook,
   };
 });
@@ -298,11 +254,20 @@ export function ReadingListsProvider({ children }: PropsWithChildren) {
       storageError: error instanceof Error ? error.message : typeof error === "string" ? error : "Could not update local library storage.",
     });
     const saved = readDeviceValue("papyrbound-library-v1", isLibrarySnapshot, storageFailure);
+    const converted = savedCollectionIds();
+    const dropped = saved?.lists.some((list) => converted.has(`reading-list-${list.id}`)) ?? false;
     if (saved) useReadingLists.setState({
-      books: [...saved.books.map((book) => ({ ...book, addedAt: book.addedAt ?? sampleBooks.find((sample) => sample.id === book.id)?.addedAt })), ...useReadingLists.getState().books.filter((book) => book.sourceId)],
+      books: [
+        ...saved.books.map((book) => ({ ...book, addedAt: book.addedAt ?? sampleBooks.find((sample) => sample.id === book.id)?.addedAt })),
+        // Demo titles added in later versions appear too, unless a demo title with that name was deleted.
+        ...sampleBooks.filter((sample) => !saved.books.some((book) => book.id === sample.id) &&
+          !saved.activity.some((event) => event.kind === "deleted" && event.bookTitle === sample.title)),
+        ...useReadingLists.getState().books.filter((book) => book.sourceId),
+      ],
       lists: [
         ...defaultReadingLists.map((list) => ({ ...list, bookIds: saved.lists.find((item) => item.id === list.id)?.bookIds ?? [] })),
-        ...saved.lists.filter((list) => !defaultReadingLists.some((item) => item.id === list.id)).map((list) => ({ ...list, isDefault: false, url: getReadingListUrl(list.id) })),
+        // Custom lists stay saved until their converted collection is on disk, then they are dropped.
+        ...saved.lists.filter((list) => !defaultReadingLists.some((item) => item.id === list.id) && !converted.has(`reading-list-${list.id}`)).map((list) => ({ ...list, isDefault: false, url: getReadingListUrl(list.id) })),
       ],
       activity: saved.activity,
       reading: saved.reading ?? { positions: {}, sessions: [] },
@@ -317,6 +282,8 @@ export function ReadingListsProvider({ children }: PropsWithChildren) {
         } : list),
       }));
       const saveSnapshot = subscribeDeviceState(useReadingLists, "papyrbound-library-v1", librarySnapshot, storageFailure);
+      // Forget converted lists now, so deleting their collection later cannot bring them back.
+      if (dropped) writeDeviceValue("papyrbound-library-v1", librarySnapshot(useReadingLists.getState()), storageFailure);
       const saveFiles = useReadingLists.subscribe((state, previous) => {
         if (state.books === previous.books) return;
         for (const book of state.books) {
@@ -331,6 +298,10 @@ export function ReadingListsProvider({ children }: PropsWithChildren) {
         }
       });
       unsubscribe = () => { saveSnapshot(); saveFiles(); };
+      // Older versions kept file bytes in web view storage. Originals stay until each copy is verified.
+      void migrateImportedFiles().then(({ failed }) => {
+        if (failed && active) storageFailure(`${failed === 1 ? "One title" : `${failed} titles`} could not be moved to the library folder yet. Papyrbound will try again next launch.`);
+      }, () => undefined);
     }).catch((error) => {
       if (active) {
         storageFailure(error);

@@ -1,163 +1,194 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, LoaderCircle } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
-import { BookDetailsPanel } from "@/features/library/ui/book-details-panel";
 import { BookCover } from "./book-cover";
 import type { SampleBook } from "../model/sample-books";
 import { orderBooks, nextUnreadBook } from "@/features/library/model/book-order";
 import { AddBookDialog } from "@/features/library/ui/add-book-dialog";
 import { Progress } from "@/shared/ui/progress";
+import { GroupedList } from "@/shared/ui/grouped-list";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/shared/ui/item";
+import { formatDistanceToNowStrict } from "date-fns";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/shared/ui/empty";
 
 export function LibraryOverview() {
-  const { books, lists, noun, plural, label, kind, importsReady } = useActiveLibrary();
-  const { selectBook, selectedId, openReader } = useWorkspace();
-  const recent = books.filter((book) => book.progress > 0).slice(0, 4);
-  const finished = books.filter((book) => book.progress >= 100);
-  const queued = nextUnreadBook(books, lists.find((list) => list.id === "want-to-read")?.bookIds);
-  const next = queued ? [queued] : [];
-  const added = orderBooks(books).slice(0, 3);
+  const { books, lists, noun, plural, label, kind, importsReady, reading } = useActiveLibrary();
+  const { selectBook, openReader } = useWorkspace();
+  const lastRead = (book: SampleBook) => book.lastReadAt ?? reading.positions[book.id]?.updatedAt;
+  // Most recently read first; titles without a recorded time keep their library order.
+  const started = books
+    .filter((book) => book.progress > 0)
+    .map((book, index) => ({ book, index, at: Date.parse(lastRead(book) ?? "") || 0 }))
+    .toSorted((a, b) => b.at - a.at || a.index - b.index)
+    .map(({ book }) => book);
+  const recent = started.slice(0, 6);
+  const pickUp = started.slice(6).filter((book) => book.progress < 100).slice(0, 8);
+  const finished = started.filter((book) => book.progress >= 100);
+  const wantToRead = lists.find((list) => list.id === "want-to-read")?.bookIds;
+  const queued = nextUnreadBook(books, wantToRead);
+  const added = orderBooks(books).filter((book) => book.progress === 0 && book.id !== queued?.id).slice(0, 4);
+  const open = (book: SampleBook) => { selectBook(book.id); openReader(book.id); };
+  const when = (book: SampleBook, fallback?: string) => {
+    const at = lastRead(book);
+    return at ? formatDistanceToNowStrict(new Date(at), { addSuffix: true }) : fallback;
+  };
+
+  if (!books.length && !importsReady) {
+    // Placeholders in the shape of Recent reads, so the page does not jump when titles arrive.
+    return (
+      <main aria-label="Reading Now" aria-busy="true" className="@container min-w-0 flex-1 overflow-y-auto px-6 py-8 lg:px-10">
+        <p role="status" className="sr-only">Loading your library…</p>
+        <Skeleton className="mb-5 h-7 w-40 motion-reduce:animate-none" />
+        <div aria-hidden="true" className="grid max-w-4xl grid-cols-[repeat(2,minmax(0,192px))] gap-x-6 gap-y-8 @min-[560px]:grid-cols-[repeat(3,minmax(0,192px))] @min-[750px]:grid-cols-[repeat(4,minmax(0,192px))]">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="p-2">
+              <Skeleton className="aspect-[2/3] w-full rounded-[var(--radius-cover)] motion-reduce:animate-none" />
+              <Skeleton className="mt-3 h-4 w-3/4 rounded-md motion-reduce:animate-none" />
+              <Skeleton className="mt-2 h-3 w-1/2 rounded-md motion-reduce:animate-none" />
+            </div>
+          ))}
+        </div>
+      </main>
+    );
+  }
 
   if (!books.length) {
     return (
-      <main aria-label="Reading Now" className="grid h-[calc(100dvh-3.5rem)] min-h-0 place-items-center overflow-y-auto px-6 py-12">
-        {importsReady ? (
-          <Empty className="min-h-80 max-w-lg">
-            <EmptyHeader>
-              <EmptyMedia variant="icon" className="mb-3 size-12 rounded-2xl text-muted-foreground"><BookOpen aria-hidden="true" className="size-6" /></EmptyMedia>
-              <EmptyTitle role="heading" aria-level={1}>No {plural} yet</EmptyTitle>
-              <EmptyDescription>
-                Import {kind === "comics" ? "a CBZ comic" : "an EPUB book"} to get started. Your recent reads and reading progress will appear here.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent><AddBookDialog /></EmptyContent>
-          </Empty>
-        ) : (
-          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle aria-hidden="true" className="size-4 animate-spin" />Loading your library…</p>
-        )}
+      <main aria-label="Reading Now" className="grid h-(--content-height) min-h-0 place-items-center overflow-y-auto px-6 py-12">
+        <Empty className="min-h-80 max-w-lg">
+          <EmptyHeader>
+            <EmptyMedia variant="icon" className="mb-3 size-12 rounded-2xl text-muted-foreground"><BookOpen aria-hidden="true" className="size-6" /></EmptyMedia>
+            <EmptyTitle role="heading" aria-level={1}>No {plural} yet</EmptyTitle>
+            <EmptyDescription>
+              Import {kind === "comics" ? "a CBZ comic" : "an EPUB book"} to get started. Your recent reads and reading progress will appear here.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent><AddBookDialog /></EmptyContent>
+        </Empty>
       </main>
     );
   }
 
-  function row(book: SampleBook, kind: "next" | "finished" | "added") {
-    return (
-      <button
-        key={book.id}
-        onClick={() => selectBook(book.id)}
-        onDoubleClick={() => openReader(book.id)}
-        aria-pressed={selectedId === book.id}
-        className="-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-4 rounded-xl px-3 py-3 text-left outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span className="block w-12 shrink-0 [&_.book-cover]:rounded-[4px]">
-          <BookCover book={book} />
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold leading-5">
-            {book.title}
-          </span>
-          <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-            {kind === "finished"
-              ? (book.completedLabel ?? "Recently")
-              : book.author}
-          </span>
-          {kind !== "next" && (
-            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-              {kind === "finished"
-                ? "100%"
-                : (book.addedLabel ?? "Recently added")}
-            </span>
-          )}
-        </span>
-      </button>
-    );
-  }
+  const thumb = (book: SampleBook) => (
+    <ItemMedia className="w-10 [&_.book-cover]:rounded-[4px] [&_.book-cover]:shadow-none"><BookCover book={book} /></ItemMedia>
+  );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0">
-      <main className="@container min-w-0 flex-1 overflow-y-auto px-6 py-8 lg:px-10">
-        <div className="max-w-6xl">
-          <h1 className="mb-5 text-ui-title">
-            Recent reads
-          </h1>
-          <div className="grid max-w-4xl grid-cols-[repeat(2,minmax(0,192px))] gap-x-6 gap-y-8 @min-[750px]:grid-cols-[repeat(4,minmax(0,192px))]">
-            {recent.map((book) => (
-              <button
-                key={book.id}
-                className={`group w-full max-w-48 rounded-control p-2 text-left outline-none transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring ${selectedId === book.id ? "bg-selected" : ""}`}
-                aria-pressed={selectedId === book.id}
-                onClick={() => selectBook(book.id)}
-                onDoubleClick={() => {
-                  selectBook(book.id);
-                  openReader(book.id);
-                }}
-                aria-label={`Continue reading ${book.title}`}
-              >
-                <span className="block overflow-hidden rounded-sm [&_.book-cover]:rounded-sm"><BookCover book={book} /></span>
-                <span className="mt-3 block truncate text-sm font-medium">{book.title}</span>
-                <span className="mt-1 block truncate text-ui-meta text-muted-foreground">{book.author}</span>
-                <span className="mt-3 flex items-center gap-2">
-                  <Progress value={book.progress} aria-label={`${book.title} reading progress`} className="flex-1 [&_[data-slot=progress-track]]:h-1" />
-                  <span className="text-ui-meta tabular-nums text-muted-foreground">{book.progress}%</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          {!recent.length && (
-            <p className="py-12 text-muted-foreground">
-              Start a {noun} from your library to see it here.
-            </p>
-          )}
-          <div className="mt-8 grid gap-8 @min-[750px]:grid-cols-[minmax(0,1.26fr)_minmax(0,1fr)]">
-            <div>
-              <section>
-                <h2 className="mb-4 text-ui-section">
-                  Next Up
-                </h2>
-                {next.map((book) => row(book, "next"))}
-                {!next.length && (
-                  <p className="text-sm text-muted-foreground">
-                    Your next {noun} is waiting in the library.
-                  </p>
-                )}
-              </section>
-              <section className="mt-8">
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <h2 className="text-ui-section">
-                    Finished
-                  </h2>
-                  <Link
-                    href="/reading-lists?list=completed"
-                    aria-label={`View all finished ${noun}s`}
-                    className="shrink-0 rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    View all
-                  </Link>
-                </div>
-                <div className="space-y-2">
-                  {finished.slice(0, 2).map((book) => row(book, "finished"))}
-                </div>
-                {!finished.length && (
-                  <p className="text-sm text-muted-foreground">
-                    {label} you finish will appear here.
-                  </p>
-                )}
-              </section>
+    <main aria-label="Reading Now" className="@container h-(--content-height) min-w-0 overflow-y-auto px-6 py-8 lg:px-10">
+      <div className="mx-auto max-w-5xl space-y-10">
+        <section aria-labelledby="recent-heading">
+          <h1 id="recent-heading" className="mb-4 text-ui-title">Recent</h1>
+          {recent.length ? (
+            <div className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 lg:-mx-10 lg:scroll-px-10 lg:px-10">
+              {recent.map((book) => (
+                <button
+                  key={book.id}
+                  onClick={() => open(book)}
+                  aria-label={`${book.progress >= 100 ? "Read again" : "Continue reading"} ${book.title}, ${book.progress}% read`}
+                  className="group relative w-40 shrink-0 snap-start overflow-hidden rounded-section text-left ring-1 ring-soft-border outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring motion-safe:hover:-translate-y-0.5 @min-[560px]:w-48"
+                >
+                  <span className="block [&_.book-cover]:rounded-none [&_.book-cover]:shadow-none"><BookCover book={book} /></span>
+                  {/* A scrim keeps the title readable over any cover art. */}
+                  <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/85 via-black/55 to-transparent px-3 pb-3 pt-14">
+                    <span className="block truncate text-sm font-semibold text-white">{book.title}</span>
+                    <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/25">
+                      <span className="block h-full rounded-full bg-white" style={{ width: `${book.progress}%` }} />
+                    </span>
+                  </span>
+                </button>
+              ))}
             </div>
-            <section>
-              <h2 className="mb-4 text-ui-section">
-                Recently added
-              </h2>
-              <div className="space-y-2">
-                {added.map((book) => row(book, "added"))}
-              </div>
-            </section>
+          ) : (
+            <p className="text-sm text-muted-foreground">Start a {noun} from your library to see it here.</p>
+          )}
+        </section>
+
+        {queued && (
+          <section aria-labelledby="next-heading">
+            <h2 id="next-heading" className="mb-3 text-ui-section">Next Up</h2>
+            <GroupedList className="max-w-xl">
+              <Item render={<button onClick={() => open(queued)} />} size="sm">
+                {thumb(queued)}
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="w-full truncate">{queued.title}</ItemTitle>
+                  <ItemDescription className="line-clamp-1">{queued.author}</ItemDescription>
+                </ItemContent>
+                <span className="text-ui-meta text-muted-foreground">{wantToRead?.includes(queued.id) ? "From Want to Read" : "Not started"}</span>
+              </Item>
+            </GroupedList>
+          </section>
+        )}
+
+        {pickUp.length > 0 && (
+          <section aria-labelledby="pickup-heading">
+            <h2 id="pickup-heading" className="mb-3 text-ui-section">Pick Up Where You Left Off</h2>
+            <GroupedList className="@min-[720px]:grid @min-[720px]:grid-cols-2 @min-[720px]:gap-x-6">
+              {pickUp.map((book) => (
+                <Item key={book.id} render={<button onClick={() => open(book)} />} size="sm">
+                  {thumb(book)}
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full truncate">{book.title}</ItemTitle>
+                    <ItemDescription className="line-clamp-1">{when(book, "In progress")}</ItemDescription>
+                  </ItemContent>
+                  <span className="flex w-20 items-center gap-2">
+                    <Progress value={book.progress} aria-label={`${book.title} reading progress`} className="flex-1 [&_[data-slot=progress-track]]:h-1" />
+                    <span className="w-8 text-right text-ui-meta tabular-nums text-muted-foreground">{book.progress}%</span>
+                  </span>
+                </Item>
+              ))}
+            </GroupedList>
+          </section>
+        )}
+
+        <section aria-labelledby="finished-heading">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 id="finished-heading" className="text-ui-section">Finished</h2>
+            {finished.length > 0 && (
+              <Link href="/reading-lists?list=completed" className="rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                View all
+              </Link>
+            )}
           </div>
-        </div>
-      </main>
-      <BookDetailsPanel reading fallback={recent[0]} />
-    </div>
+          {finished.length ? (
+            <div className="grid gap-x-6 gap-y-1 @min-[560px]:grid-cols-2 @min-[860px]:grid-cols-3">
+              {finished.slice(0, 6).map((book) => (
+                <Item key={book.id} render={<button onClick={() => open(book)} />} size="sm" className="-mx-3 w-[calc(100%+1.5rem)] cursor-default rounded-selection text-left hover:bg-hover">
+                  {thumb(book)}
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full truncate">{book.title}</ItemTitle>
+                    <ItemDescription className="line-clamp-1">{when(book, book.completedLabel ?? "Finished")}</ItemDescription>
+                  </ItemContent>
+                  <span className="text-ui-meta tabular-nums text-success">100%</span>
+                </Item>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">{label} you finish will appear here.</p>
+          )}
+        </section>
+
+        {added.length > 0 && (
+          <section aria-labelledby="added-heading">
+            <h2 id="added-heading" className="mb-3 text-ui-section">Recently Added</h2>
+            <GroupedList className="max-w-xl">
+              {added.map((book) => (
+                <Item key={book.id} render={<button onClick={() => open(book)} />} size="sm">
+                  {thumb(book)}
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full truncate">{book.title}</ItemTitle>
+                    <ItemDescription className="line-clamp-1">{book.author}</ItemDescription>
+                  </ItemContent>
+                  <span className="text-ui-meta text-muted-foreground">{book.addedLabel ?? "New"}</span>
+                </Item>
+              ))}
+            </GroupedList>
+          </section>
+        )}
+      </div>
+    </main>
   );
 }

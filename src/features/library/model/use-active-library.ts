@@ -15,7 +15,8 @@ export function useActiveLibrary() {
   return {
     ...state,
     books,
-    lists: state.lists.filter((list) => list.isDefault || (list.kind ?? "books") === kind)
+    // Custom lists left over from older versions are converted to collections, so only shelves show.
+    lists: state.lists.filter((list) => list.isDefault)
       .map((list) => ({ ...list, bookIds: list.bookIds?.filter((id) => ids.has(id)) })),
     activity: state.activity.filter((event) => (event.libraryKind ?? "books") === kind),
     kind,

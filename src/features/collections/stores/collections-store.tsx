@@ -3,6 +3,8 @@ import { create } from "zustand";
 import { useEffect, type Dispatch, type SetStateAction, type ReactNode } from "react";
 import { isRecord, readDeviceValue, subscribeDeviceState } from "@/shared/lib/device-storage";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
+import { isLibrarySnapshot } from "@/features/library/model/library-snapshot";
+import { convertCustomReadingLists, isCustomReadingList } from "../model/convert-reading-lists";
 export type Collection = {
   kind?: "books" | "comics";
   id: string;
@@ -70,7 +72,13 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
       isRecord(item) && typeof item.id === "string" && typeof item.name === "string" && typeof item.color === "string" &&
       typeof item.pinned === "boolean" && Array.isArray(item.bookIds) && item.bookIds.every((id) => typeof id === "string")), report);
     if (saved) useCollections.setState({ collections: saved });
-    return subscribeDeviceState(useCollections, "papyrbound-collections-v1", (state) => state.collections, report);
+    const unsubscribe = subscribeDeviceState(useCollections, "papyrbound-collections-v1", (state) => state.collections, report);
+    // Runs before the library loads its lists, which then drops each list whose collection was saved.
+    const library = readDeviceValue("papyrbound-library-v1", isLibrarySnapshot, report);
+    if (library?.lists.some(isCustomReadingList)) {
+      useCollections.setState(({ collections }) => ({ collections: convertCustomReadingLists(library.lists, collections, new Date().toISOString()) }));
+    }
+    return unsubscribe;
   }, []);
   return children;
 }

@@ -123,9 +123,9 @@ export function AppHeader() {
     pathname === "/library" ||
     pathname === "/reading-lists" ||
     pathname === "/collections";
-  const hasPanel = gallery || pathname === "/";
+  const hasPanel = gallery;
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4 md:border-b-0">
       <SidebarTrigger className="mr-3 text-muted-foreground md:hidden" />
       <div className="mr-3 hidden items-center gap-1 md:flex">
         <TooltipHint content="Go back"><Button

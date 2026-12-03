@@ -13,7 +13,6 @@ import {
   Folder,
   Bookmark,
   CircleCheck,
-  Tag,
 } from "lucide-react";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { NavProfile } from "@/features/profile/ui/nav-profile";
@@ -60,7 +59,7 @@ const shelves = [
 ];
 function Navigation() {
   const labels = useSettingsUI((s) => s.labels);
-  const { lists, kind } = useActiveLibrary();
+  const { kind } = useActiveLibrary();
   const path = usePathname();
   const search = useSearchParams();
   const { setOpenMobile } = useSidebar();
@@ -101,12 +100,7 @@ function Navigation() {
             Shelves
           </Link>
         </div>
-        {links([
-          ...shelves,
-          ...lists
-            .filter((list) => !list.isDefault)
-            .map((list) => ({ label: list.name, href: list.url, icon: Tag })),
-        ])}
+        {links(shelves)}
       </div>
     </>
   );
@@ -115,7 +109,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const libraryKind = useWorkspace((state) => state.libraryKind);
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="offcanvas" className="group-data-[side=left]:border-r-0" {...props}>
       <SidebarHeader className="gap-4 px-3 pb-0 pt-4">
         <Link href="/" className="h-8 px-2 text-lg font-semibold leading-8">
           Papyrbound
@@ -125,9 +119,10 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <DropdownMenuTrigger
             aria-label={`Library type: ${libraryKind === "books" ? "Books" : "Comics"}`}
             render={
+              // A switcher is a plain label with a chevron, so it never looks like the current page.
               <Button
-                variant="secondary"
-                className="-mt-1 h-10 w-full justify-start gap-2.5 rounded-xl border border-soft-border bg-popover px-3 text-[13px] font-normal shadow-sm hover:bg-popover/80 [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
+                variant="ghost"
+                className="-mt-1 h-9 w-full justify-start gap-2.5 rounded-lg px-2 text-[13px] font-medium hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
               />
             }
           >

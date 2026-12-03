@@ -81,10 +81,8 @@ impl OpenedLibraryFiles {
             }
         }
     }
-    pub fn drain(&self) -> Vec<String> {
-        std::mem::take(&mut *self.pending.lock().unwrap())
-    }
-    pub fn read(&self, path: &Path) -> Result<Vec<u8>, String> {
+    /// Canonical path of a file the user chose, if it is still readable.
+    pub fn allowed(&self, path: &Path) -> Result<PathBuf, String> {
         let path = path
             .canonicalize()
             .map_err(|_| "This file is no longer available.")?;
@@ -96,6 +94,13 @@ impl OpenedLibraryFiles {
             return Err("Choose a file, not a folder.".into());
         }
         validate_size(&path, meta.len())?;
+        Ok(path)
+    }
+    pub fn drain(&self) -> Vec<String> {
+        std::mem::take(&mut *self.pending.lock().unwrap())
+    }
+    pub fn read(&self, path: &Path) -> Result<Vec<u8>, String> {
+        let path = self.allowed(path)?;
         std::fs::read(path).map_err(|_| "Could not read this file. Check its permissions.".into())
     }
 }

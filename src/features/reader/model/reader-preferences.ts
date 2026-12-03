@@ -4,10 +4,10 @@ export const readerThemes = [
   { value: "Solarized", label: "Solarized" }, { value: "Custom", label: "Custom" },
 ];
 export const readerFooters = [
-  { value: "chapter-title-progress", label: "Chapter pages · Title · Progress" },
-  { value: "chapter-title-book", label: "Chapter pages · Title · Book pages" },
-  { value: "book-title-progress", label: "Book pages · Title · Progress" },
-  { value: "title-book", label: "Title · Book pages" },
+  { value: "chapter-title-progress", label: "Chapter pages · Chapter · Progress" },
+  { value: "chapter-title-book", label: "Chapter pages · Chapter · Book pages" },
+  { value: "book-title-progress", label: "Book pages · Chapter · Progress" },
+  { value: "title-book", label: "Chapter · Book pages" },
   { value: "none", label: "No footer" },
 ] as const;
 export type ReaderPreferences = { layout?: "scroll" | "single" | "spread"; readingWidth?: number; footer?: typeof readerFooters[number]["value"]; customBackground?: string; customForeground?: string; fontSize: number; zoom: number; fit: "width" | "page" | "original"; spread: boolean; direction: "ltr" | "rtl"; measure?: "Narrow" | "Comfortable" | "Wide"; margins?: "Narrow" | "Comfortable" | "Wide" };

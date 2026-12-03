@@ -1,31 +1,43 @@
-# Homepage design QA
+# Collection editor view design QA
 
 final result: passed
 
 ## Evidence
-- Source: C:/Users/joshd/.codex/generated_images/01a115e1-2207-7ef0-a431-1b02270d494a/exec-44d82666-ce32-4466-9277-808654251050.png
-- Desktop: C:/Users/joshd/.codex/visualizations/2026/10/07/01a115e1-2207-7ef0-a431-1b02270d494a/home-option-three.png
-- Mobile: C:/Users/joshd/.codex/visualizations/2026/10/07/01a115e1-2207-7ef0-a431-1b02270d494a/home-option-three-mobile.png
-- Desktop comparison viewport: 1488 x 1056 CSS pixels. Source and captured desktop displayed together at comparable density; mobile: 390 x 844.
-- State: Home, dark mode, three reading books, empty favourites. Light mode inspected too.
 
-## Comparison and fixes
-- First comparison found a P1 width constraint accidentally applied to the featured panels. Removed that constraint from featured cards while retaining the 150px maximum for shelf covers.
-- Recaptured and compared with source: three equally sized panels now fill the content region, with readable titles and progress.
-- Typography: existing Barusans retained, clear title/author hierarchy, long shelf titles truncate with full accessible button names.
-- Layout: square artwork regions, tinted footers, six-book shelf followed by a compact favourites section. Existing sidebar width retained; favourites can require scrolling at this viewport.
-- Colors: pastel lavender, sage, and peach derived from actual book data; theme-aware footers and progress indicators.
-- Assets: existing product book covers retained intentionally rather than replacing library artwork or author names with the generated mock's invented variants. Soft shadows and subtle tilt follow selected composition.
-- Content: actual titles/authors/progress, current favourites state, existing routes and book detail action retained.
-- Full-view comparison is sufficient for this simple layout; text and controls were readable at native desktop size and separately inspected on mobile.
+- Source visual truth: `C:/Users/joshd/AppData/Local/Temp/codex-clipboard-4d747e91-a1cf-418d-b39b-a2e81b389ade.png`
+- Grid implementation: `C:/Users/joshd/codebases/papyrbound-frontend/docs/design-preview/collection-editor-grid.jpg`
+- List implementation: `C:/Users/joshd/codebases/papyrbound-frontend/docs/design-preview/collection-editor-list.jpg`
+- Viewport: 1280 × 720 CSS pixels at device density 1. Source is 1168 × 791 pixels; implementation captures are 1280 × 720 pixels. The dialog content region was compared at native density, with surrounding canvas excluded from fidelity judgments.
+- State: New comic collection, one locally imported comic selected, empty search, grid and list modes.
+
+## Full-view comparison
+
+- The revised grid preserves the reference's cover-first hierarchy, selected-card treatment, title/author metadata, independent scrolling region, and spacious desktop dialog.
+- Search and view controls now form one compact toolbar while the collection label and selected count remain visually anchored on the left.
+- The grid uses larger covers and restrained selected surfaces; the list provides a compact single-column alternative with thumbnail, full metadata row, and trailing checkbox.
+
+## Focused comparison
+
+- Focused review covered the search/view toolbar, grid cards, list rows, and selection affordances. Text, icons, checkboxes, and cover crops were readable in the full capture, so separate pixel crops were unnecessary.
+- Typography uses the existing Inter hierarchy with medium titles and muted metadata, matching the product system.
+- Spacing follows the shared 4px scale, with 12px card/row interiors and a 16px gallery surface.
+- Colors use the warm semantic tray, selected, hover, foreground, and muted-foreground tokens.
+- Existing imported cover assets remain sharp and retain the shared book-cover radius.
+- Copy remains library-aware: Books/Comics, search placeholder, selected count, and dialog action text adapt to context.
 
 ## Interaction and verification
-- Featured book opens the correct book details sheet; closing returns to Home.
-- Mobile shelves scroll horizontally without expanding the overall page.
-- Light and dark themes inspected.
-- TypeScript and ESLint passed; source formatted with Prettier.
-- No new entrance or text animations.
+
+- Verified grid and list buttons expose accessible names and pressed states.
+- Verified selection persists when switching views and updates the selected count.
+- Verified list rows retain whole-row selection with a trailing visible checkbox.
+- Cancelled the dialog, leaving the library and collections unchanged.
+- TypeScript and ESLint passed before capture.
+
+## Comparison history
+
+- Initial source review identified a missing view switcher and an overly plain gallery toolbar (P2). Added the shared shadcn/Base UI toggle group, grouped it with search, and introduced a dedicated compact list presentation.
+- Post-fix evidence in both implementation captures shows the switcher, synchronized selection, consistent surface hierarchy, and no remaining P0/P1/P2 mismatch.
 
 ## Follow-up polish
-- P3: original book artwork and existing sidebar typography differ from generated concept by design; homepage layout is implemented using current product assets and design system.
-- Favourite population and mark-as-read mutation were not exercised to avoid changing user library data.
+
+- P3: A very large local library may eventually benefit from virtualization; the current independently scrolling layouts are appropriate for existing library sizes.

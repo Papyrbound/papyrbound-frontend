@@ -267,8 +267,8 @@ or segmented-control interiors. This proportional scale overrides the preset's
 blanket pill rounding. Book covers retain their separate 6px token; switches,
 avatars and progress tracks retain their functional shapes.
 
-Group related settings inside one shared surface with subtle row dividers.
-Use compact semibold section labels, medium-weight row titles, and readable
+Group related content with whitespace and type hierarchy, not containers (see "Whitespace over
+containers" below). Use compact semibold section labels, medium-weight row titles, and readable
 secondary descriptions. Reserve solid primary buttons for the main action;
 supporting actions use secondary or ghost variants. Status colors convey actual
 meaning, with labels and icons accompanying color. Selection uses a persistent
@@ -283,11 +283,47 @@ shell `#131211`, surface `#1A1918`, tray `#141312`, raised `#1F1E1C`, control
 `#252422`, field `#232220`, selected `#262523`, strong selection `#2A2927`,
 solid/text `#F2F1EE`, secondary text `#B5B4AF`, tertiary `#9C9B96`, disabled
 `#6E6D69`, and link `#7FB2F5`. Hairline, control and strong borders use
-`#2A2927`, `#33322F` and `#45443F` respectively. Light mode is a warm companion
-using the same ink/paper family, with darker semantic text colors for readability.
+`#2A2927`, `#33322F` and `#45443F` respectively. Light mode is described under
+"Light mode, elevation and colour meaning" below.
 
 Green/success, blue/info, yellow/warning, rose/danger, orange/attention and
 purple/identity expose background, border, text and solid tokens. Dark values
 match the reference. Use these colors only where their status meaning applies.
 The Dark reading page uses the same warm surface/text colors; White and Paper
 remain independently selectable reading themes.
+
+## Light mode, elevation and colour meaning
+
+December 2026. Sources: the user's issue-tracker reference, Uber Base Elevation 2.0, Apple HIG Color,
+Rauno Freiberg's "Invisible Details of Interaction Design" and Cloudflare's Kumo.
+
+- **All-white light mode.** Pages sit on a white canvas (`#FFFFFF`) raised from a neutral grey shell
+  (`#F2F2F1`) that holds the sidebar and header. Dark mode keeps the warm palette above.
+- **Status in words.** Reading state is plain muted text ("New", "45% read", "Finished") in a fixed,
+  right-aligned column, not coloured chips. Tints are kept for the rare place where colour itself is
+  the message, always with a label (HIG).
+- **One meaning per colour.** Blue is reserved for focus rings, links and interactive emphasis (HIG).
+- **Contrast is checked, not guessed.** Every light text and tint pair meets WCAG AA, and focus rings
+  are at least 3:1. `prefers-contrast: more` strengthens secondary text and edges in both modes.
+- **Elevation only for interactive layers.** The canvas (content) and the current sidebar item are the
+  only lifted surfaces; menus and dialogs keep the menu shadow. Elevated surfaces get their edge from
+  the shadow, without an extra stroke (Base).
+- **Motion never makes people wait.** Interactions stay interruptible, frequent actions get little or
+  no motion, and transitions keep spatial consistency (Rauno).
+- **Hairline controls, one accent.** Controls use hairline edges and a single accent colour, as in
+  Kumo; status colour stays in pills and progress.
+
+## Whitespace over containers
+
+Groups of related content do not get boxes. A section is a heading, then its rows, then generous space
+before the next heading, as in Panels and the issue-tracker reference.
+
+- Hierarchy comes from type: small muted label, then a large semibold title, then semibold section
+  headings, then rows with muted keys and regular values.
+- Space separates sections (about 32px before a heading); rows sit close (about 4px apart).
+- Interactive rows show a rounded hover surface instead of a permanent outline.
+- Keep containers for things that are genuinely separate surfaces: the page canvas, menus, dialogs,
+  popovers, covers, and previews that stand in for an object, such as the reading page preview.
+- Controls and states look different from each other. The current page is raised (a white pill with a
+  soft shadow). Text fields are recessed (a grey field, no shadow). Switchers are plain labels with a
+  chevron that only highlight on hover. Nothing else in the sidebar should look like the current page.

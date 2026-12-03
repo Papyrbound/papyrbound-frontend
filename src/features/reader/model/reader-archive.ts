@@ -37,6 +37,30 @@ export function readerXml(bytes: Uint8Array | undefined) {
 }
 export const xmlElements = (node: Document | Element, name: string) => Array.from(node.getElementsByTagNameNS("*", name));
 
+function comicEntries(paths: string[]): ReaderEntry[] {
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+  return paths.filter((path) => image.test(path)).sort(collator.compare).map((path, index) => ({ path, label: `Page ${index + 1}`, pages: 1 }));
+}
+
+/**
+ * Opens a comic stored in the desktop data folder. Rust serves one page per request, so the archive
+ * never loads into web view memory. Returns undefined when the comic is not in the data folder.
+ */
+export async function openStoredComic(id: string): Promise<ReaderArchive | undefined> {
+  const { convertFileSrc, invoke, isTauri } = await import("@tauri-apps/api/core");
+  if (!isTauri()) return;
+  let paths: string[];
+  try { paths = await invoke<string[]>("comic_pages", { id }); } catch { return; }
+  const entries = comicEntries(paths);
+  if (!entries.length) throw new Error("This comic contains no supported page images.");
+  const pages = new Set(entries.map((entry) => entry.path));
+  return {
+    kind: "comics", entries, files: {}, totalPages: entries.length,
+    resource: (path) => pages.has(path) ? convertFileSrc(`${id}/${path}`, "papyrbound-page") : undefined,
+    destroy: () => undefined,
+  };
+}
+
 export async function openReaderArchive(file: Blob, kind: "books" | "comics"): Promise<ReaderArchive> {
   validateLibraryFileSize(file.size, kind);
   const compressed = new Uint8Array(await file.arrayBuffer());
@@ -60,8 +84,7 @@ export async function openReaderArchive(file: Blob, kind: "books" | "comics"): P
   });
   const entries: ReaderEntry[] = [];
   if (kind === "comics") {
-    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-    [...assets].filter((path) => image.test(path)).sort(collator.compare).forEach((path, index) => entries.push({ path, label: `Page ${index + 1}`, pages: 1 }));
+    entries.push(...comicEntries([...assets]));
   } else {
     const container = readerXml(files["META-INF/container.xml"]);
     const packagePath = xmlElements(container, "rootfile")[0]?.getAttribute("full-path");
@@ -109,8 +132,8 @@ export async function openReaderArchive(file: Blob, kind: "books" | "comics"): P
         catch { return "data:,"; } // Let the reader image error state handle damaged page data.
         if (!bytes) return;
         urls.set(path, URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: mime })));
-        // A comic only needs its visible spread and a few recently visited pages.
-        if (kind === "comics" && urls.size > 6) {
+        // Enough for the visible spread, the nine page previews and a few recent pages.
+        if (kind === "comics" && urls.size > 16) {
           const oldest = urls.keys().next().value!;
           URL.revokeObjectURL(urls.get(oldest)!); urls.delete(oldest);
         }

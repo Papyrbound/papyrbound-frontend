@@ -13,7 +13,7 @@ import { TooltipHint } from "@/shared/ui/tooltip";
 import { readerSurface } from "../model/reader-preferences";
 import { readerViewport, scrollReaderOffset, measureReaderSpread, revealReaderNode } from "../model/reader-viewport";
 import { readerChapterHtml } from "../model/reader-document";
-import { openReaderArchive, resolveReaderPath, type ReaderArchive } from "../model/reader-archive";
+import { openReaderArchive, openStoredComic, resolveReaderPath, type ReaderArchive } from "../model/reader-archive";
 import { activeReadingInterval, readingProgress, type ReadingPosition } from "../model/reading-state";
 import { markPassage, selectionLocation } from "../model/text-location";
 import { ReaderContextMenu } from "./reader-context-menu";
@@ -32,8 +32,9 @@ import { useWorkspace } from "@/app-shell/workspace-store";
 export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () => void }) {
   const [archive, setArchive] = useLocalUIState<ReaderArchive | null>(null);
   const [error, setError] = useLocalUIState("");
-  const [controlsHidden, setControlsHidden] = useLocalUIState(false);
-  const toggleControls = useCallback(() => setControlsHidden((hidden) => !hidden), [setControlsHidden]);
+  const [fullView, setFullView] = useLocalUIState(false);
+  const toggleFullView = useCallback(() => setFullView((expanded) => !expanded), [setFullView]);
+  const controlsHidden = fullView;
   const kind = book.kind ?? "books";
   const page = useSettingsUI(state => state.page);
   const preferences = useSettingsUI(state => state.reader);
@@ -46,23 +47,26 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
     let active = true;
     let owned: ReaderArchive | undefined;
     void (async () => {
-      const file = await getImportedFile(id);
-      if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
-      owned = await openReaderArchive(file, kind);
+      owned = kind === "comics" ? await openStoredComic(id) : undefined;
+      if (!owned) {
+        const file = await getImportedFile(id);
+        if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
+        owned = await openReaderArchive(file, kind);
+      }
       if (active) setArchive(owned); else owned.destroy();
     })().catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "This file could not be opened."); });
     return () => { active = false; owned?.destroy(); };
   }, [id, imported, kind, setArchive, setError]);
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <DialogContent showCloseButton={false} className="grid h-dvh w-dvw min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 p-0 sm:max-w-none" data-reader-open="true" style={{ backgroundColor: chromeStyle.backgroundColor }}>
+    <DialogContent showCloseButton={false} className={`grid min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden border-0 p-0 transition-[width,height,border-radius] duration-200 sm:max-w-none ${fullView ? "h-dvh w-dvw rounded-none" : "h-[min(90dvh,960px)] w-[min(94dvw,1500px)] rounded-dialog ring-1 ring-soft-border"}`} data-reader-open="true" data-reader-full-view={fullView ? "true" : "false"} style={{ backgroundColor: chromeStyle.backgroundColor }}>
       <div className="absolute right-2 top-1 z-10 flex gap-1 rounded-control" style={chromeStyle}>
-        {archive && <TooltipHint content={`${controlsHidden ? "Show" : "Hide"} controls (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={controlsHidden ? "Show reading controls" : "Hide reading controls"} aria-pressed={controlsHidden} onClick={toggleControls}>{controlsHidden ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
+        {archive && <TooltipHint content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
         <TooltipHint content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></TooltipHint>
       </div>
       <DialogHeader className="sr-only"><DialogTitle>{book.title}</DialogTitle><DialogDescription>{book.author} · {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription></DialogHeader>
       {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="outline" onClick={onClose}>Back to library</Button></div>
         : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={onClose}>Close reader</Button></div>
-          : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleControls} />
+          : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleFullView} />
             : <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Opening your file…</p>}
     </DialogContent>
   </Dialog>;
@@ -77,6 +81,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const pendingPassage = useRef(initialLocation);
   const [selection, setSelection] = useLocalUIState<{ start: number; end: number; quote: string }>();
   const storageError = useReadingLists((state) => state.storageError);
+  const readingSeconds = useReadingLists((state) => state.reading.sessions.reduce((sum, session) => session.bookId === book.id ? sum + session.seconds : sum, 0));
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
   const [index, setIndex] = useLocalUIState(Math.min(initialLocation?.index ?? saved?.index ?? 0, archive.entries.length - 1));
   const { fontSize, zoom } = ui.reader;
@@ -106,6 +111,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const pendingPages = useRef(0);
   const touch = useCallback(() => { lastInteraction.current = Date.now(); }, []);
   const entry = archive.entries[index];
+  const chapterLabel = `Chapter ${index + 1}`;
   const spread = archive.kind === "comics" && ui.reader.spread;
   const group = comicPages(index, archive.entries.length, spread);
   const previousIndex = archive.kind === "comics" ? group.previous : index - 1;
@@ -434,10 +440,10 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         observe(index, restoreOffset.current); touch(); setReady(true);
       }} onError={() => { setReady(false); setError("This comic page could not be decoded."); }} />}
     </ReaderContextMenu>
-    {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} navigate={navigate} onClose={closePreviews} />}
-    {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className={controlsHidden ? "hidden" : "grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums"} style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
-      <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page}${chapterPages.end > chapterPages.page ? `–${chapterPages.end}` : ""} / ${chapterPages.total}`}</span>
-      <span className="truncate text-center">{entry.label}</span>
+    {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} readingSeconds={readingSeconds} navigate={navigate} onClose={closePreviews} />}
+    {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className="grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums" style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
+      <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page} / ${chapterPages.total}`}</span>
+      <span className="truncate text-center">{archive.kind === "books" ? chapterLabel : entry.label}</span>
       <span className="text-right">{archive.kind === "books" && ["chapter-title-book", "title-book"].includes(ui.reader.footer ?? "") ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : `${Math.round(progress)}%`}</span>
     </div>}
     {storageError && <p role="status" className="sr-only">Position kept for this session. {storageError}</p>}

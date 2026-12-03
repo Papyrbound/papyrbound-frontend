@@ -16,7 +16,9 @@ import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-s
 export function AddBookDialog({ compact = false }: { compact?: boolean }) {
   const { kind, plural, accept, importBook, importsReady, storageError } = useActiveLibrary();
   const [busy, setBusy] = useLocalUIState(false);
+  // The result stays set while the summary closes, so its closing animation keeps the right text.
   const [result, setResult] = useLocalUIState<{ added: number; duplicates: number; errors: string[] } | null>(null);
+  const [resultOpen, setResultOpen] = useLocalUIState(false);
   const input = useRef<HTMLInputElement>(null);
   const importing = useRef(false);
   const compactWindow = useIsCompactWindow();
@@ -50,6 +52,7 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
       importing.current = false;
       setBusy(false);
       setResult(outcome);
+      setResultOpen(true);
     }
   }
 
@@ -67,6 +70,7 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
       await importFiles(files, paths);
     } catch (error) {
       setResult({ added: 0, duplicates: 0, errors: [error instanceof Error ? error.message : String(error)] });
+      setResultOpen(true);
     } finally { setBusy(false); }
   }
 
@@ -113,7 +117,7 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
           <Button variant="secondary" onClick={() => useReadingLists.setState({ storageError: "" })}>Dismiss</Button>
         </PopoverContent>
       </Popover>}
-      <Dialog open={result !== null} onOpenChange={(open) => { if (!open) setResult(null); }}>
+      <Dialog open={resultOpen} onOpenChange={setResultOpen}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{result && result.added === 0 && result.errors.length > 0 ? "Import needs attention" : "Import complete"}</DialogTitle>

@@ -60,7 +60,7 @@ export const readerShortcutHints = [
   { label: "Search text or find a comic page", keys: ["Ctrl / ⌘", "F"] },
   { label: "Contents / bookmarks / annotations", keys: ["G", "B", "N"] },
   { label: "Zoom or text size", keys: ["+", "−", "0 reset"] },
-  { label: "Hide or show reading controls", keys: ["Ctrl / ⌘", "Shift", "F"] },
+  { label: "Enter or exit full view", keys: ["Ctrl / ⌘", "Shift", "F"] },
   { label: "Reader shortcut help", keys: ["?"] },
 ];
 

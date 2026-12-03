@@ -78,7 +78,7 @@ export function BookSearchDialog() {
         render={
           <Button
             variant="secondary"
-            className="h-9 w-full justify-start gap-2 rounded-lg border-0 bg-white px-3 text-xs text-muted-foreground shadow-none dark:bg-background"
+            className="h-9 w-full justify-start gap-2 rounded-lg border-0 bg-shade-1 px-3 text-xs text-muted-foreground shadow-none hover:bg-shade-1 hover:text-foreground"
           />
         }
         aria-label={`Search ${plural}`}
@@ -87,7 +87,7 @@ export function BookSearchDialog() {
         <Search aria-hidden="true" />
         <span>Search library</span>
         <KbdGroup className="ml-auto" aria-hidden="true">
-          <Kbd className="h-5 w-12 rounded-sm bg-secondary text-[10px] font-medium shadow-none">
+          <Kbd className="h-5 w-12 rounded-sm bg-background text-[10px] font-medium shadow-none">
             Ctrl K
           </Kbd>
         </KbdGroup>
