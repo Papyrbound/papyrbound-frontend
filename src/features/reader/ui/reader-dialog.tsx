@@ -81,6 +81,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const pendingPassage = useRef(initialLocation);
   const [selection, setSelection] = useLocalUIState<{ start: number; end: number; quote: string }>();
   const storageError = useReadingLists((state) => state.storageError);
+  const readingSeconds = useReadingLists((state) => state.reading.sessions.reduce((sum, session) => session.bookId === book.id ? sum + session.seconds : sum, 0));
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
   const [index, setIndex] = useLocalUIState(Math.min(initialLocation?.index ?? saved?.index ?? 0, archive.entries.length - 1));
   const { fontSize, zoom } = ui.reader;
@@ -439,7 +440,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         observe(index, restoreOffset.current); touch(); setReady(true);
       }} onError={() => { setReady(false); setError("This comic page could not be decoded."); }} />}
     </ReaderContextMenu>
-    {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} navigate={navigate} onClose={closePreviews} />}
+    {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} readingSeconds={readingSeconds} navigate={navigate} onClose={closePreviews} />}
     {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className="grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums" style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
       <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page} / ${chapterPages.total}`}</span>
       <span className="truncate text-center">{archive.kind === "books" ? chapterLabel : entry.label}</span>

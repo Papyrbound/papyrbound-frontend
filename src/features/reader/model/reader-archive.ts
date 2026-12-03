@@ -132,8 +132,8 @@ export async function openReaderArchive(file: Blob, kind: "books" | "comics"): P
         catch { return "data:,"; } // Let the reader image error state handle damaged page data.
         if (!bytes) return;
         urls.set(path, URL.createObjectURL(new Blob([new Uint8Array(bytes).buffer], { type: mime })));
-        // A comic only needs its visible spread and a few recently visited pages.
-        if (kind === "comics" && urls.size > 6) {
+        // Enough for the visible spread, the nine page previews and a few recent pages.
+        if (kind === "comics" && urls.size > 16) {
           const oldest = urls.keys().next().value!;
           URL.revokeObjectURL(urls.get(oldest)!); urls.delete(oldest);
         }
