@@ -38,7 +38,10 @@ import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import {
   detailPanelActionClassName,
+  detailPanelActionsClassName,
   detailPanelHeadingClassName,
+  detailPanelListClassName,
+  detailPanelRowClassName,
 } from "@/shared/ui/detail-panel-styles";
 
 import { BookCover } from "@/features/home/ui/book-cover";
@@ -353,7 +356,7 @@ export function CollectionsPage() {
   }
   const menuActionClass = detailPanelActionClassName;
   const actions = selected && (
-    <div className="-mx-2.5 space-y-1">
+    <div className={detailPanelActionsClassName}>
       <Button
         variant="ghost"
         className={menuActionClass}
@@ -559,7 +562,7 @@ export function CollectionsPage() {
                 {selected.name}
               </h2>
               <h3 className={detailPanelHeadingClassName}>Information</h3>
-              <dl className="space-y-1 text-[13px] leading-[18px]">
+              <dl className={detailPanelListClassName}>
                 {[
                   ["Created", date(selected.createdAt)],
                   [`Last ${noun} added`, date(selected.lastBookAddedAt)],
@@ -569,10 +572,7 @@ export function CollectionsPage() {
                     `${selected.bookIds.length} ${selected.bookIds.length === 1 ? noun : plural}`,
                   ],
                 ].map(([k, v]) => (
-                  <div
-                    key={k}
-                    className="flex min-h-8 items-start justify-between gap-4 py-1"
-                  >
+                  <div key={k} className={detailPanelRowClassName}>
                     <dt className="shrink-0 text-muted-foreground">{k}</dt>
                     <dd className="min-w-0 break-words text-right">{v}</dd>
                   </div>

@@ -30,7 +30,7 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { BookCover } from "@/features/home/ui/book-cover";
 
 import { Button } from "@/shared/ui/button";
-import { detailPanelActionClassName, detailPanelHeadingClassName } from "@/shared/ui/detail-panel-styles";
+import { detailPanelActionClassName, detailPanelActionsClassName, detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
 import { TooltipHint } from "@/shared/ui/tooltip";
 
 import {
@@ -142,7 +142,7 @@ export function BookDetailsPanel({
       <h3 className={detailPanelHeadingClassName}>
         {reading ? "Your progress" : "Information"}
       </h3>
-      <dl className="space-y-1 text-[13px] leading-[18px]">
+      <dl className={detailPanelListClassName}>
         {(reading
           ? [
               [
@@ -162,14 +162,15 @@ export function BookDetailsPanel({
               ["Last opened", lastReadLabel],
             ]
         ).map(([k, v]) => (
-          <div key={k} className="flex min-h-8 items-start justify-between gap-4 py-1">
+          <div key={k} className={detailPanelRowClassName}>
             <dt className="shrink-0 text-muted-foreground">{k}</dt>
             <dd className="min-w-0 break-all text-right">{v}</dd>
           </div>
         ))}
       </dl>
       {!reading && (
-        <dl className="mt-3 space-y-1.5 text-[13px] leading-5">
+        <dl className={`mt-3 ${detailPanelListClassName}`}>
+          <div className="space-y-1 py-2.5">
           <dt className="text-muted-foreground">File location</dt>
           <dd className="min-w-0">
             {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <TooltipHint content={fileLocation(book)}>
@@ -178,6 +179,7 @@ export function BookDetailsPanel({
               </span>
             </TooltipHint>}
           </dd>
+          </div>
         </dl>
       )}
       {reading && (
@@ -197,7 +199,7 @@ export function BookDetailsPanel({
       <h3 className={detailPanelHeadingClassName}>
         {reading ? "Reading actions" : "Actions"}
       </h3>
-      <div className="-mx-2.5 space-y-1 text-foreground">
+      <div className={`${detailPanelActionsClassName} text-foreground`}>
         <Button
           variant="ghost"
           className={menuActionClass}
