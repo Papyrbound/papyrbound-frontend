@@ -1,6 +1,9 @@
 import type { SampleBook } from "@/features/home/model/sample-books";
+import { nativeFiles } from "./native-files";
 
 export type StoredImport = { id: string; book: SampleBook; file: Blob };
+// In the desktop app, file bytes live in Rust's data folder and IndexedDB keeps metadata only.
+// The `files` store then only holds imports from older versions until they migrate.
 const DATABASE = "papyrbound-imports";
 let pending: Promise<unknown> = Promise.resolve();
 
@@ -49,52 +52,135 @@ export function loadImportedBooks() {
   }));
 }
 
-export function saveImportedFile(book: SampleBook, file: File) {
-  return queue(() => transact<void>("readwrite", (store) => {
+export async function saveImportedFile(book: SampleBook, file: File) {
+  const native = await nativeFiles();
+  if (!native) return queue(() => transact<void>("readwrite", (store) => {
     store.put({ id: book.id, book, file } satisfies StoredImport);
     store.transaction.objectStore("metadata").put(book);
   }));
+  await native.store(book.id, file, book.sourcePath);
+  try {
+    await queue(() => transact<void>("readwrite", (store) => { store.transaction.objectStore("metadata").put(book); }));
+  } catch (error) {
+    await native.delete(book.id).catch(() => undefined);
+    throw error;
+  }
 }
 
 export function updateImportedMetadata(book: SampleBook) {
   return queue(() => transact<void>("readwrite", (store) => {
-    const request = store.get(book.id);
+    const metadata = store.transaction.objectStore("metadata");
+    const request = metadata.get(book.id);
     request.onsuccess = () => {
-      const record = request.result as StoredImport | undefined;
-      if (record) { store.put({ ...record, book }); store.transaction.objectStore("metadata").put(book); }
+      if (!request.result) return;
+      metadata.put(book);
+      const legacy = store.get(book.id);
+      legacy.onsuccess = () => { if (legacy.result) store.put({ ...(legacy.result as StoredImport), book }); };
     };
   }));
 }
 
-export function deleteImportedFile(id: string) {
-  return queue(() => transact<void>("readwrite", (store) => { store.delete(id); store.transaction.objectStore("metadata").delete(id); }));
+export async function deleteImportedFile(id: string) {
+  await queue(() => transact<void>("readwrite", (store) => { store.delete(id); store.transaction.objectStore("metadata").delete(id); }));
+  await (await nativeFiles())?.delete(id);
 }
 
-export function getImportedFile(id: string) {
+function legacyFile(id: string) {
   return queue(() => transact<Blob | undefined>("readonly", (store, result) => {
     const request = store.get(id);
     request.onsuccess = () => result((request.result as StoredImport | undefined)?.file);
   }));
 }
 
-/** Returns files and metadata together, after all queued library writes finish. */
-export function loadStoredImports() {
-  return queue(() => transact<StoredImport[]>("readonly", (store, result) => {
-    const request = store.getAll();
-    request.onsuccess = () => result(request.result as StoredImport[]);
-  }));
+export async function getImportedFile(id: string) {
+  return await legacyFile(id) ?? await (await nativeFiles())?.read(id);
 }
 
-/** The synchronous metadata commit runs before the file transaction can commit. */
-export function replaceImportedFiles(records: StoredImport[], commitMetadata: () => void) {
+/** Returns files and metadata together, after all queued library writes finish. */
+export async function loadStoredImports() {
+  const [legacy, books] = await queue(() => transact<[StoredImport[], SampleBook[]]>("readonly", (store, result) => {
+    const files = store.getAll();
+    files.onsuccess = () => {
+      const metadata = store.transaction.objectStore("metadata").getAll();
+      metadata.onsuccess = () => result([files.result as StoredImport[], metadata.result as SampleBook[]]);
+    };
+  }));
+  const native = await nativeFiles();
+  if (!native) return legacy;
+  const records = new Map(legacy.map((record) => [record.id, record]));
+  const stored = new Set(await native.ids());
+  for (const book of books) {
+    if (records.has(book.id) || !stored.has(book.id)) continue;
+    const file = await native.read(book.id);
+    if (file) records.set(book.id, { id: book.id, book, file });
+  }
+  return [...records.values()];
+}
+
+function replaceRecords(records: StoredImport[], commitMetadata: () => void, keepFiles: boolean) {
   return queue(() => transact<void>("readwrite", (store) => {
     let lastRequest: IDBRequest = store.clear();
     const metadata = store.transaction.objectStore("metadata");
     lastRequest = metadata.clear();
-    for (const record of records) { store.put(record); lastRequest = metadata.put(record.book); }
+    for (const record of records) {
+      if (keepFiles) store.put(record);
+      lastRequest = metadata.put(record.book);
+    }
     lastRequest.onsuccess = () => {
       try { commitMetadata(); }
       catch { store.transaction.abort(); }
     };
   }));
+}
+
+/**
+ * Replaces the whole library. The synchronous metadata commit runs before the file transaction can commit.
+ * Native files are written first and removed again if anything fails, so the previous library stays intact.
+ */
+export async function replaceImportedFiles(records: StoredImport[], commitMetadata: () => void) {
+  const native = await nativeFiles();
+  if (!native) return replaceRecords(records, commitMetadata, true);
+  const before = new Set(await native.ids());
+  const written: string[] = [];
+  try {
+    for (const record of records) {
+      // Import IDs are content hashes, so a file already on disk holds identical bytes.
+      if (before.has(record.id)) continue;
+      await native.store(record.id, record.file);
+      written.push(record.id);
+    }
+    await replaceRecords(records, commitMetadata, false);
+  } catch (error) {
+    await Promise.all(written.map((id) => native.delete(id).catch(() => undefined)));
+    throw error;
+  }
+  const kept = new Set(records.map((record) => record.id));
+  await Promise.all([...before].filter((id) => !kept.has(id)).map((id) => native.delete(id).catch(() => undefined)));
+}
+
+/**
+ * Moves file bytes saved by older versions from IndexedDB to the data folder.
+ * Each original is removed only after its copy is saved and verified; failures keep it for the next launch.
+ */
+export async function migrateImportedFiles() {
+  const native = await nativeFiles();
+  if (!native) return { moved: 0, failed: 0 };
+  const ids = await queue(() => transact<string[]>("readonly", (store, result) => {
+    const request = store.getAllKeys();
+    request.onsuccess = () => result(request.result as string[]);
+  }));
+  let moved = 0, failed = 0;
+  for (const id of ids) {
+    try {
+      const file = await legacyFile(id);
+      if (!file) continue;
+      // Rust checks the copy against its content ID, and store() checks its size.
+      await native.store(id, file);
+      await queue(() => transact<void>("readwrite", (store) => { store.delete(id); }));
+      moved++;
+    } catch {
+      failed++;
+    }
+  }
+  return { moved, failed };
 }

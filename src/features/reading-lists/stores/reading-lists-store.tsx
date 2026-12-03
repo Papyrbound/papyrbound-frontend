@@ -1,7 +1,7 @@
 "use client";
 import { create } from "zustand";
 import { useEffect, type PropsWithChildren } from "react";
-import { deleteImportedFile, loadImportedBooks, saveImportedFile, updateImportedMetadata } from "@/features/library/model/import-storage";
+import { deleteImportedFile, loadImportedBooks, migrateImportedFiles, saveImportedFile, updateImportedMetadata } from "@/features/library/model/import-storage";
 import { isLibrarySnapshot, librarySnapshot, restoreBookOrder } from "@/features/library/model/library-snapshot";
 import { readDeviceValue, subscribeDeviceState } from "@/shared/lib/device-storage";
 import type { ReadingData, ReadingPosition } from "@/features/reader/model/reading-state";
@@ -331,6 +331,10 @@ export function ReadingListsProvider({ children }: PropsWithChildren) {
         }
       });
       unsubscribe = () => { saveSnapshot(); saveFiles(); };
+      // Older versions kept file bytes in web view storage. Originals stay until each copy is verified.
+      void migrateImportedFiles().then(({ failed }) => {
+        if (failed && active) storageFailure(`${failed === 1 ? "One title" : `${failed} titles`} could not be moved to the library folder yet. Papyrbound will try again next launch.`);
+      }, () => undefined);
     }).catch((error) => {
       if (active) {
         storageFailure(error);

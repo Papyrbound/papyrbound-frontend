@@ -1,5 +1,5 @@
 //! Library IPC commands.
-use crate::services::library_files::OpenedLibraryFiles;
+use crate::services::{library_files::OpenedLibraryFiles, storage::LibraryStorage};
 use tauri::Manager;
 
 #[tauri::command]
@@ -50,4 +50,71 @@ pub async fn read_library_file(
     .await
     .map_err(|_| "File reading was interrupted.".to_string())?
     .map(tauri::ipc::Response::new)
+}
+
+async fn blocking<T: Send + 'static>(
+    run: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(run)
+        .await
+        .map_err(|_| "File access was interrupted.".to_string())?
+}
+
+/// Copies a file the user chose into the library folder.
+#[tauri::command]
+pub async fn store_library_file(
+    app: tauri::AppHandle,
+    id: String,
+    path: String,
+) -> Result<u64, String> {
+    blocking(move || {
+        let source = app
+            .state::<OpenedLibraryFiles>()
+            .allowed(std::path::Path::new(&path))?;
+        app.state::<LibraryStorage>().copy_from(&id, &source)
+    })
+    .await
+}
+
+/// Saves bytes the app already holds, such as an undo or a restored backup.
+#[tauri::command]
+pub async fn write_library_file(
+    app: tauri::AppHandle,
+    request: tauri::ipc::Request<'_>,
+) -> Result<u64, String> {
+    let id = request
+        .headers()
+        .get("library-id")
+        .and_then(|value| value.to_str().ok())
+        .ok_or("This library item has an invalid ID.")?
+        .to_string();
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Send the file as raw bytes.".into());
+    };
+    let bytes = bytes.clone();
+    blocking(move || {
+        app.state::<LibraryStorage>()
+            .write_from(&id, &mut bytes.as_slice())
+    })
+    .await
+}
+
+#[tauri::command]
+pub async fn read_stored_file(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<tauri::ipc::Response, String> {
+    blocking(move || app.state::<LibraryStorage>().read(&id))
+        .await
+        .map(tauri::ipc::Response::new)
+}
+
+#[tauri::command]
+pub async fn delete_stored_file(app: tauri::AppHandle, id: String) -> Result<(), String> {
+    blocking(move || app.state::<LibraryStorage>().delete(&id)).await
+}
+
+#[tauri::command]
+pub async fn stored_file_ids(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    blocking(move || Ok(app.state::<LibraryStorage>().ids())).await
 }

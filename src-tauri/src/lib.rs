@@ -1,13 +1,18 @@
 mod commands;
 mod services;
 mod types;
-use services::library_files::OpenedLibraryFiles;
+use services::{cbz::OpenComic, library_files::OpenedLibraryFiles, storage::LibraryStorage};
 use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(OpenedLibraryFiles::default())
+        .manage(OpenComic::default())
+        .register_asynchronous_uri_scheme_protocol(
+            commands::reader::PAGE_PROTOCOL,
+            commands::reader::page_protocol,
+        )
         .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
             app.state::<OpenedLibraryFiles>().enqueue(
                 args.into_iter()
@@ -24,6 +29,12 @@ pub fn run() {
             commands::library::pending_library_files,
             commands::library::read_library_file,
             commands::library::pick_library_files,
+            commands::library::store_library_file,
+            commands::library::write_library_file,
+            commands::library::read_stored_file,
+            commands::library::delete_stored_file,
+            commands::library::stored_file_ids,
+            commands::reader::comic_pages,
             commands::dictionary::lookup_dictionary
         ])
         .on_window_event(|window, event| {
@@ -33,6 +44,9 @@ pub fn run() {
             }
         })
         .setup(|app| {
+            app.manage(LibraryStorage::new(
+                app.path().app_data_dir()?.join("library"),
+            ));
             let config = app.config().app.windows[0].clone();
             let builder = tauri::WebviewWindowBuilder::from_config(app, &config)?;
             // Retain the legacy WebView profile so existing local libraries survive branding changes.
