@@ -91,6 +91,7 @@ export function BookDetailsPanel({
     markAsUnread,
     updateBook,
     noun, kind,
+    reading: readingData,
   } = useActiveLibrary();
 
   const { collections, setCollections } = useCollections();
@@ -113,6 +114,11 @@ export function BookDetailsPanel({
     ?.bookIds?.includes(book.id);
 
   const menuActionClass = detailPanelActionClassName;
+
+  const position = book ? readingData.positions[book.id] : undefined;
+  const lastRead = book?.lastReadAt ?? position?.updatedAt;
+  const lastReadLabel = lastRead ? new Date(lastRead).toLocaleDateString() : book && book.progress > 0 ? "Not recorded" : "Not opened";
+  const hasFile = !!(book?.sourcePath || book?.sourceName);
 
   const body = (
     <>
@@ -141,19 +147,19 @@ export function BookDetailsPanel({
           ? [
               [
                 kind === "comics" ? "Current page" : "Current chapter",
-                book.sourceId ? "Saved in reader" : "Sample title",
+                position ? `${position.index + 1} of ${position.total}` : "Not recorded",
               ],
               [
                 "Pages read",
                 book.pages > 0 ? `${Math.round((book.pages * book.progress) / 100)} of ${book.pages}` : "Not available",
               ],
-              ["Last read", book.lastReadAt ? new Date(book.lastReadAt).toLocaleDateString() : "Not opened"],
+              ["Last read", lastReadLabel],
             ]
           : [
               ["File format", book.format ?? "EPUB"],
               ["Length", book.pages ? `${book.pages} pages` : "Not available"],
               ["Progress", `${book.progress}%`],
-              ["Last opened", book.lastReadAt ? new Date(book.lastReadAt).toLocaleDateString() : "Not opened"],
+              ["Last opened", lastReadLabel],
             ]
         ).map(([k, v]) => (
           <div key={k} className="flex min-h-8 items-start justify-between gap-4 py-1">
@@ -166,11 +172,11 @@ export function BookDetailsPanel({
         <dl className="mt-3 space-y-1.5 text-[13px] leading-5">
           <dt className="text-muted-foreground">File location</dt>
           <dd className="min-w-0">
-            <TooltipHint content={fileLocation(book)}>
+            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <TooltipHint content={fileLocation(book)}>
               <span tabIndex={0} className="block rounded-sm font-mono text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {fileLocation(book)}
               </span>
-            </TooltipHint>
+            </TooltipHint>}
           </dd>
         </dl>
       )}
