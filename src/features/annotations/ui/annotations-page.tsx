@@ -116,34 +116,34 @@ export function AnnotationsToolbar() {
   const selectedBook = books.some((book) => book.id === ui.book) ? ui.book : "all";
   const visible = visibleAnnotations(annotations, books, ui.book, ui.query, ui.sort);
   const groups = books.filter((book) => visible.some((item) => item.bookId === book.id));
+  const search = (query: string) => ui.patch({
+    query,
+    expanded: query ? books.filter((book) => annotations.some((a) =>
+      a.bookId === book.id && `${a.content} ${a.note}`.toLowerCase().includes(query.toLowerCase()),
+    )).map((book) => book.id) : ui.expanded,
+  });
   return (
     <>
+      <label className="relative max-sm:hidden">
+        <span className="sr-only">Search annotations</span>
+        <Search aria-hidden="true" className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Input type="search" placeholder="Search notes" value={ui.query} onChange={(e) => search(e.target.value)} className="h-8 w-28 pl-8 text-sm xl:w-52" />
+      </label>
+      {/* Phones keep the header compact, so search opens from an icon there. */}
       <Popover>
-        <PopoverTrigger aria-label="Search annotations" render={<Button variant="secondary" size="icon-sm" />}><Search /></PopoverTrigger>
+        <PopoverTrigger aria-label="Search annotations" className="sm:hidden" render={<Button variant="secondary" size="icon-sm" />}><Search /></PopoverTrigger>
         <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
           <PopoverTitle>Search annotations</PopoverTitle>
-          <Input
-            placeholder="Search quotes and notes"
-            aria-label="Search annotations"
-            value={ui.query}
-            onChange={(e) => {
-              const query = e.target.value;
-              ui.patch({
-                query,
-                expanded: query ? books.filter((book) => annotations.some((a) =>
-                  a.bookId === book.id && `${a.content} ${a.note}`.toLowerCase().includes(query.toLowerCase()),
-                )).map((book) => book.id) : ui.expanded,
-              });
-            }}
-          />
+          <Input placeholder="Search quotes and notes" aria-label="Search annotations" value={ui.query} onChange={(e) => search(e.target.value)} />
         </PopoverContent>
       </Popover>
         <DropdownMenu>
-          <TooltipHint content={books.find((b) => b.id === ui.book)?.title ?? `All ${plural}`}><DropdownMenuTrigger
+          <TooltipHint content={`Show annotations from one ${noun}`}><DropdownMenuTrigger
             aria-label={`Filter annotations by ${noun}`}
-            render={<Button variant="secondary" size="icon-sm" />}
+            render={<Button variant="secondary" size="sm" className="max-xl:size-8 max-xl:px-0 xl:max-w-44" />}
           >
             <BookOpen />
+            <span className="truncate max-xl:sr-only">{books.find((b) => b.id === selectedBook)?.title ?? `All ${plural}`}</span>
           </DropdownMenuTrigger></TooltipHint>
           <DropdownMenuContent align="end" className="w-[272px]">
             <DropdownMenuRadioGroup
@@ -164,11 +164,11 @@ export function AnnotationsToolbar() {
           </DropdownMenuContent>
         </DropdownMenu>
         <DropdownMenu>
-          <DropdownMenuTrigger
+          <TooltipHint content="Sort, group and export"><DropdownMenuTrigger
             render={<Button variant="secondary" size="icon-sm" aria-label="Annotation view and export options" />}
           >
             <ListFilter />
-          </DropdownMenuTrigger>
+          </DropdownMenuTrigger></TooltipHint>
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuGroup>
               <DropdownMenuLabel>Sort by</DropdownMenuLabel>
