@@ -534,6 +534,7 @@ export function CollectionsPage() {
             }
             count={opened ? collectionBooks.length : visible.length}
             unit={opened ? noun : "collection"}
+            coverSize={!!opened}
             total={
               opened
                 ? books.filter((book) => opened.bookIds.includes(book.id))

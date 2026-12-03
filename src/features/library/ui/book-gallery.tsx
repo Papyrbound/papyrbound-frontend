@@ -21,7 +21,7 @@ import type { SampleBook } from "@/features/home/model/sample-books";
 
 import { Button } from "@/shared/ui/button";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
-import { memo, useEffect, type ReactNode } from "react";
+import { memo, useEffect, type CSSProperties, type ReactNode } from "react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { useWindowedItems } from "@/shared/hooks/use-windowed-items";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -50,7 +50,7 @@ export function BookGallery({
   emptyTitle?: string;
   emptyAction?: ReactNode;
 }) {
-  const { view, selectedId, panelOpen, selectionMode, selectedIds } = useWorkspace();
+  const { view, selectedId, coverSize, selectionMode, selectedIds } = useWorkspace();
   const { noun, plural } = useActiveLibrary();
   const compact = useIsCompactWindow();
   // Long libraries render only the rows near the viewport.
@@ -83,12 +83,11 @@ export function BookGallery({
   return (
     <>{selectionBar}<div
       ref={galleryRef}
-      style={style}
+      // Columns follow the cover size slider; phones always fit two.
+      style={{ ...style, "--cover-size": `${coverSize}px` } as CSSProperties}
       className={
         view === "grid"
-          ? panelOpen
-            ? "grid grid-cols-2 items-start gap-x-6 gap-y-[36.8px] @min-[580px]:grid-cols-3 @min-[800px]:grid-cols-4"
-            : "grid grid-cols-2 items-start gap-x-4 gap-y-[36.8px] @min-[500px]:grid-cols-[repeat(auto-fill,196.8px)] @min-[500px]:gap-x-[111.2px]"
+          ? "grid grid-cols-[repeat(auto-fill,minmax(min(var(--cover-size),calc(50%-12px)),1fr))] items-start justify-items-center gap-x-6 gap-y-8"
           : "space-y-1"
       }
     >
@@ -130,7 +129,7 @@ const BookTile = memo(function BookTile({ book, view, selectionMode, checked, ac
     >
       <ContextMenuTrigger
         render={<article data-window-item="" />}
-        className={`group relative min-w-0 rounded-selection ${(selectionMode ? checked : active) ? "bg-selected shadow-selection" : "hover:bg-hover"} ${view === "list" ? "flex items-center pr-3" : "w-full max-w-[196.8px] px-3 pt-3 pb-2.5"}`}
+        className={`group relative min-w-0 rounded-selection ${(selectionMode ? checked : active) ? "bg-selected shadow-selection" : "hover:bg-hover"} ${view === "list" ? "flex items-center pr-3" : "w-full max-w-[calc(var(--cover-size)+24px)] px-3 pt-3 pb-2.5"}`}
       >
         {selectionMode && <Checkbox className={view === "list" ? "ml-3" : "absolute left-4 top-4 z-10 border border-foreground/20 bg-card shadow-sm"} aria-label={`Select ${book.title}`} checked={checked} onCheckedChange={() => toggleSelection(book.id)} />}
         <button

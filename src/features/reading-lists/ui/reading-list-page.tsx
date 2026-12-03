@@ -78,6 +78,7 @@ export function ReadingListsPage() {
           count={selectedList ? listBooks.length : lists.length}
           unit={selectedList ? noun : "shelf"}
           total={selectedList ? total : undefined}
+          coverSize={!!selectedList}
         />
       </section>
       <BookDetailsPanel scope={selectedList ? listBooks : []} />

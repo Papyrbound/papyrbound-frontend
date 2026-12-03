@@ -31,7 +31,7 @@ export function LibraryPage() {
             emptyAction={books.length && filter !== "all" ? <Button variant="secondary" onClick={() => setFilter("all")}>Clear filters</Button> : <AddBookDialog />}
           />
         </div>
-        <ShelfStatusBar label={`Library / ${filter === "reading" ? "Currently reading" : filter === "new" ? `Unread ${plural}` : filter === "finished" ? `Finished ${plural}` : `All ${plural}`}`} count={visible.length} total={books.length} unit={noun} />
+        <ShelfStatusBar label={`Library / ${filter === "reading" ? "Currently reading" : filter === "new" ? `Unread ${plural}` : filter === "finished" ? `Finished ${plural}` : `All ${plural}`}`} count={visible.length} total={books.length} unit={noun} coverSize />
       </main>
       <BookDetailsPanel scope={visible} />
     </div>
