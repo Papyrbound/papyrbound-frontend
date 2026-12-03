@@ -1,6 +1,5 @@
 mod commands;
 mod services;
-mod types;
 use services::{cbz::OpenComic, library_files::OpenedLibraryFiles, storage::LibraryStorage};
 use tauri::{Emitter, Manager};
 
