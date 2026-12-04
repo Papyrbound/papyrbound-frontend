@@ -257,7 +257,13 @@ export function ReadingListsProvider({ children }: PropsWithChildren) {
     const converted = savedCollectionIds();
     const dropped = saved?.lists.some((list) => converted.has(`reading-list-${list.id}`)) ?? false;
     if (saved) useReadingLists.setState({
-      books: [...saved.books.map((book) => ({ ...book, addedAt: book.addedAt ?? sampleBooks.find((sample) => sample.id === book.id)?.addedAt })), ...useReadingLists.getState().books.filter((book) => book.sourceId)],
+      books: [
+        ...saved.books.map((book) => ({ ...book, addedAt: book.addedAt ?? sampleBooks.find((sample) => sample.id === book.id)?.addedAt })),
+        // Demo titles added in later versions appear too, unless a demo title with that name was deleted.
+        ...sampleBooks.filter((sample) => !saved.books.some((book) => book.id === sample.id) &&
+          !saved.activity.some((event) => event.kind === "deleted" && event.bookTitle === sample.title)),
+        ...useReadingLists.getState().books.filter((book) => book.sourceId),
+      ],
       lists: [
         ...defaultReadingLists.map((list) => ({ ...list, bookIds: saved.lists.find((item) => item.id === list.id)?.bookIds ?? [] })),
         // Custom lists stay saved until their converted collection is on disk, then they are dropped.
