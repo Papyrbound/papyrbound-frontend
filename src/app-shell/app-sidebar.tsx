@@ -119,9 +119,10 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <DropdownMenuTrigger
             aria-label={`Library type: ${libraryKind === "books" ? "Books" : "Comics"}`}
             render={
+              // A switcher is a plain label with a chevron, so it never looks like the current page.
               <Button
-                variant="secondary"
-                className="-mt-1 h-10 w-full justify-start gap-2.5 rounded-xl border border-soft-border bg-popover px-3 text-[13px] font-normal shadow-sm hover:bg-popover/80 [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
+                variant="ghost"
+                className="-mt-1 h-9 w-full justify-start gap-2.5 rounded-lg px-2 text-[13px] font-medium hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
               />
             }
           >

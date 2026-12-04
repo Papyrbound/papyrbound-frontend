@@ -324,4 +324,6 @@ before the next heading, as in Panels and the issue-tracker reference.
 - Interactive rows show a rounded hover surface instead of a permanent outline.
 - Keep containers for things that are genuinely separate surfaces: the page canvas, menus, dialogs,
   popovers, covers, and previews that stand in for an object, such as the reading page preview.
-
+- Controls and states look different from each other. The current page is raised (a white pill with a
+  soft shadow). Text fields are recessed (a grey field, no shadow). Switchers are plain labels with a
+  chevron that only highlight on hover. Nothing else in the sidebar should look like the current page.
