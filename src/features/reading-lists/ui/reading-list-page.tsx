@@ -32,7 +32,7 @@ export function ReadingListsPage() {
     ), sort);
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0">
+    <div className="flex h-(--content-height) min-h-0">
       <section
         className="flex min-w-0 flex-1 flex-col"
         aria-label={selectedList?.name ?? "Reading lists"}

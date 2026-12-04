@@ -109,7 +109,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const libraryKind = useWorkspace((state) => state.libraryKind);
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="offcanvas" className="group-data-[side=left]:border-r-0" {...props}>
       <SidebarHeader className="gap-4 px-3 pb-0 pt-4">
         <Link href="/" className="h-8 px-2 text-lg font-semibold leading-8">
           Papyrbound

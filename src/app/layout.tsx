@@ -44,9 +44,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <TooltipProvider>
                     <SidebarProvider className="min-h-screen w-full">
                       <AppSidebar />
-                      <SidebarInset className="min-w-0">
+                      <SidebarInset className="min-w-0 bg-shell">
                         <AppHeader />
-                        {children}
+                        {/* Pages sit on a raised canvas inside the shell on wider windows. */}
+                        <div className="flex min-w-0 flex-1 flex-col bg-background md:mb-2 md:mr-2 md:overflow-hidden md:rounded-xl md:shadow-raised">
+                          {children}
+                        </div>
                       </SidebarInset>
                       <Toaster />
                       <ReaderHost />

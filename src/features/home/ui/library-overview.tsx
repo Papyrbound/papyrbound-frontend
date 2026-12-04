@@ -57,7 +57,7 @@ export function LibraryOverview() {
 
   if (!books.length) {
     return (
-      <main aria-label="Reading Now" className="grid h-[calc(100dvh-3.5rem)] min-h-0 place-items-center overflow-y-auto px-6 py-12">
+      <main aria-label="Reading Now" className="grid h-(--content-height) min-h-0 place-items-center overflow-y-auto px-6 py-12">
         <Empty className="min-h-80 max-w-lg">
           <EmptyHeader>
             <EmptyMedia variant="icon" className="mb-3 size-12 rounded-2xl text-muted-foreground"><BookOpen aria-hidden="true" className="size-6" /></EmptyMedia>
@@ -77,7 +77,7 @@ export function LibraryOverview() {
   );
 
   return (
-    <main aria-label="Reading Now" className="@container h-[calc(100dvh-3.5rem)] min-w-0 overflow-y-auto px-6 py-8 lg:px-10">
+    <main aria-label="Reading Now" className="@container h-(--content-height) min-w-0 overflow-y-auto px-6 py-8 lg:px-10">
       <div className="mx-auto max-w-5xl space-y-10">
         <section aria-labelledby="recent-heading">
           <h1 id="recent-heading" className="mb-4 text-ui-title">Recent</h1>

@@ -21,7 +21,7 @@ export function LibraryPage() {
             : true,
     ), sort);
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0">
+    <div className="flex h-(--content-height) min-h-0">
       <main className="flex min-w-0 flex-1 flex-col" aria-label="Library">
         <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
           <BookGallery

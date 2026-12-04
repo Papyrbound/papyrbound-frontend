@@ -73,6 +73,7 @@
   --radius-cover: 6px;
   --spacing-control: 2.25rem;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-raised: var(--raised-shadow);
   --shadow-selection: 0 0 0 1px var(--border);
   --shadow-menu: 0 8px 28px -8px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 5%);
   --text-ui-title: 1.5rem;
@@ -123,76 +124,78 @@
 
 :root {
   color-scheme: light;
-  --canvas-base: #F2F1EE;
-  --background: #F2F1EE;
-  --card: #E9E8E3;
-  --popover: #FAF9F6;
-  --surface-raised: #FAF9F6;
-  --foreground: #1A1918;
-  --primary: #1A1918;
-  --primary-hover: #403F3B;
-  --primary-foreground: #F2F1EE;
-  --secondary: #E2E1DB;
-  --muted: #E2E1DB;
-  --muted-foreground: #5E5D58;
-  --accent: #DDDCD6;
-  --border: #D6D5CF;
-  --input: #D6D5CF;
-  --ring: #52514C;
-  --destructive: #9B3447;
-  --sidebar-accent: #D6D5CF;
-  --selected: #DDDCD6;
-  --soft-border: #D6D5CF;
-  --hover: #E5E4DE;
-  --scrollbar-thumb: #9C9B96;
-  --row-hover: #E5E4DE;
-  --row-active: #DDDCD6;
+  --canvas-base: #F2F2F1;
+  --background: #FFFFFF;
+  --card: #FAFAFA;
+  --popover: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --foreground: #171717;
+  --primary: #171717;
+  --primary-hover: #3A3A39;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EFEFEE;
+  --muted: #EFEFEE;
+  --muted-foreground: #656563;
+  --accent: #EBEBEA;
+  --border: #E6E6E4;
+  --input: #E0E0DE;
+  --ring: #2F6FE4;
+  --destructive: #C0283A;
+  --sidebar-accent: #E7E7E6;
+  --selected: #EBEBEA;
+  --soft-border: #E6E6E4;
+  --hover: #F2F2F1;
+  --scrollbar-thumb: #C4C4C2;
+  --row-hover: #F4F4F3;
+  --row-active: #EBEBEA;
   --radius: 12px;
   --content-lilac: #ded4ed;
   --content-sage: #dbe5cd;
   --content-peach: #f2dacb;
   --content-ink: #30312f;
-  --shell: #E9E8E3;
-  --tray: #E9E8E3;
-  --control: #E2E1DB;
-  --field: #F2F1EE;
-  --text-secondary: #52514C;
-  --text-disabled: #9C9B96;
-  --link: #245FA8;
-  --selected-strong: #D6D5CF;
-  --activity-1: #D6D5CF;
-  --activity-2: #B5B4AF;
-  --activity-3: #85847E;
-  --activity-4: #52514C;
-  --shade-1: #DDDCD6;
-  --shade-2: #B5B4AF;
-  --shade-3: #9C9B96;
-  --border-control: #CECDC6;
-  --border-strong: #9C9B96;
-  --success-bg: #E3F0E5;
-  --success-border: #B7D6BF;
-  --success-text: #216A3B;
-  --success-solid: #5CC47E;
-  --info-bg: #E3ECF8;
-  --info-border: #BBCFEA;
-  --info-text: #245FA8;
-  --info-solid: #6FA8F5;
-  --warning-bg: #F2EED3;
-  --warning-border: #D9D19A;
-  --warning-text: #746900;
-  --warning-solid: #C9C04A;
-  --danger-bg: #F5E2E5;
-  --danger-border: #E4B9C1;
-  --danger-text: #9B3447;
-  --danger-solid: #F2857B;
-  --attention-bg: #F5E8D7;
-  --attention-border: #E0C39A;
-  --attention-text: #8B570F;
-  --attention-solid: #E89A4A;
-  --identity-bg: #EEE4F7;
-  --identity-border: #D2B9E6;
-  --identity-text: #70449B;
-  --identity-solid: #B98AE8;
+  --shell: #F2F2F1;
+  --tray: #F6F6F5;
+  --control: #EFEFEE;
+  --field: #FFFFFF;
+  --text-secondary: #4F4F4E;
+  --text-disabled: #A1A1A0;
+  --link: #1F63D8;
+  --selected-strong: #E3E3E2;
+  --activity-1: #E3E3E2;
+  --activity-2: #BDBDBB;
+  --activity-3: #858583;
+  --activity-4: #4F4F4E;
+  --shade-1: #E8E8E7;
+  --shade-2: #C9C9C7;
+  --shade-3: #A1A1A0;
+  --border-control: #DCDCDA;
+  --border-strong: #A1A1A0;
+  --success-bg: #DDF3DE;
+  --success-border: #B3E0B8;
+  --success-text: #1C6B32;
+  --success-solid: #3FB45E;
+  --info-bg: #DCEAFE;
+  --info-border: #B3CFFA;
+  --info-text: #1D5CC8;
+  --info-solid: #3F82F0;
+  --warning-bg: #F7F0C6;
+  --warning-border: #E6D886;
+  --warning-text: #6A5D00;
+  --warning-solid: #D2B400;
+  --danger-bg: #FDE3E3;
+  --danger-border: #F5B9B9;
+  --danger-text: #B4232F;
+  --danger-solid: #EE5A57;
+  --attention-bg: #FEE8C8;
+  --attention-border: #F6C98A;
+  --attention-text: #8A4600;
+  --attention-solid: #F2950F;
+  --identity-bg: #EDE4FD;
+  --identity-border: #D2BEF7;
+  --identity-text: #6A3DBE;
+  --identity-solid: #A174EE;
+  /* Elevation is for interactive layers only (canvas, current sidebar item); the shadow carries the edge. */
+  --raised-shadow: 0 1px 3px rgb(23 23 23 / 6%), 0 0 0 1px rgb(23 23 23 / 6%);
 }
 
 .dark {
@@ -265,6 +268,7 @@
   --identity-border: #3A2549;
   --identity-text: #C99BF0;
   --identity-solid: #B98AE8;
+  --raised-shadow: 0 0 0 1px rgb(255 255 255 / 5%);
 }
 
 @layer base {
@@ -293,6 +297,15 @@
   a,
   input {
     -webkit-tap-highlight-color: transparent;
+  }
+}
+:root {
+  /* Page height below the sticky header; the raised canvas keeps an 8px bottom margin on wider windows. */
+  --content-height: calc(100dvh - 3.5rem);
+}
+@media (min-width: 48rem) {
+  :root {
+    --content-height: calc(100dvh - 4rem);
   }
 }
 :root {
@@ -953,5 +966,29 @@ html[data-reduce-motion="true"] *::after {
     border-radius: 8px;
     background: var(--scrollbar-thumb);
     background-clip: padding-box;
+  }
+}
+
+/* Unlayered so it wins over the sidebar's own active utility: light mode lifts the current item into a white pill. */
+:root:not(.dark) [data-sidebar="menu-button"][data-active] {
+  background: var(--background);
+  box-shadow: var(--raised-shadow);
+}
+
+/* Increased contrast: stronger secondary text and edges in both appearances. */
+@media (prefers-contrast: more) {
+  :root:not(.dark) {
+    --muted-foreground: #4A4A48;
+    --text-secondary: #333332;
+    --border: #A1A1A0;
+    --soft-border: #A1A1A0;
+    --raised-shadow: 0 0 0 1px #6B6B69;
+  }
+  .dark {
+    --muted-foreground: #C4C3BE;
+    --text-secondary: #DEDDD8;
+    --border: #6E6D69;
+    --soft-border: #6E6D69;
+    --raised-shadow: 0 0 0 1px #8A8985;
   }
 }
