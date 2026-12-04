@@ -172,7 +172,7 @@ export function BookDetailsPanel({
       </dl>
       {!reading && (
         <dl className={`mt-3 ${detailPanelListClassName}`}>
-          <div className="space-y-1 py-2.5">
+          <div className="space-y-0.5 py-1">
           <dt className="text-muted-foreground">File location</dt>
           <dd className="min-w-0">
             {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <TooltipHint content={fileLocation(book)}>

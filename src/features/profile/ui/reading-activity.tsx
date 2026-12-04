@@ -130,7 +130,7 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
         ))}
       </div>
       <div className={cn("grid min-w-0 gap-7", !embedded && "xl:grid-cols-[minmax(0,1.88fr)_minmax(280px,1fr)]")}>
-        <section className={cn("min-w-0", embedded ? "border-b border-border/60 pb-6" : "rounded-section bg-card p-6")}>
+        <section className={cn("min-w-0", embedded ? "border-b border-border/60 pb-6" : "pb-2")}>
           <h2 className="text-base font-semibold leading-[26px]">
             Reading consistency
           </h2>
@@ -189,7 +189,7 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
             {day} · {selected?.minutes ?? 0} minutes read
           </p>
         </section>
-        <section className={cn("relative pb-12", embedded ? "border-b border-border/60" : "rounded-section bg-card p-6 pb-12")}>
+        <section className={cn("relative pb-12", embedded ? "border-b border-border/60" : "pb-12")}>
           <h2 className="flex items-center justify-between text-base font-semibold leading-[26px]">
             Daily reading goal
             <CircleCheck className="size-4 text-muted-foreground" />

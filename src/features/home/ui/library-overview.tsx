@@ -83,7 +83,7 @@ export function LibraryOverview() {
         <section aria-labelledby="recent-heading">
           <h1 id="recent-heading" className="mb-4 text-ui-title">Recent</h1>
           {recent.length ? (
-            <div className="-mx-6 flex snap-x gap-4 overflow-x-auto px-6 pb-2 lg:-mx-10 lg:px-10">
+            <div className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 lg:-mx-10 lg:scroll-px-10 lg:px-10">
               {recent.map((book) => (
                 <button
                   key={book.id}
@@ -126,7 +126,7 @@ export function LibraryOverview() {
         {pickUp.length > 0 && (
           <section aria-labelledby="pickup-heading">
             <h2 id="pickup-heading" className="mb-3 text-ui-section">Pick Up Where You Left Off</h2>
-            <GroupedList className="@min-[720px]:grid @min-[720px]:grid-cols-2 @min-[720px]:[&>[data-slot=item]:nth-child(2)]:border-t-transparent">
+            <GroupedList className="@min-[720px]:grid @min-[720px]:grid-cols-2 @min-[720px]:gap-x-6">
               {pickUp.map((book) => (
                 <Item key={book.id} render={<button onClick={() => open(book)} />} size="sm">
                   {thumb(book)}
