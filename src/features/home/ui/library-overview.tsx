@@ -28,7 +28,8 @@ export function LibraryOverview() {
   const recent = started.slice(0, 6);
   const pickUp = started.slice(6).filter((book) => book.progress < 100).slice(0, 8);
   const finished = started.filter((book) => book.progress >= 100);
-  const queued = nextUnreadBook(books, lists.find((list) => list.id === "want-to-read")?.bookIds);
+  const wantToRead = lists.find((list) => list.id === "want-to-read")?.bookIds;
+  const queued = nextUnreadBook(books, wantToRead);
   const added = orderBooks(books).filter((book) => book.progress === 0 && book.id !== queued?.id).slice(0, 4);
   const open = (book: SampleBook) => { selectBook(book.id); openReader(book.id); };
   const when = (book: SampleBook, fallback?: string) => {
@@ -116,7 +117,7 @@ export function LibraryOverview() {
                   <ItemTitle className="w-full truncate">{queued.title}</ItemTitle>
                   <ItemDescription className="line-clamp-1">{queued.author}</ItemDescription>
                 </ItemContent>
-                <span className="text-ui-meta text-muted-foreground">From Want to Read</span>
+                <span className="text-ui-meta text-muted-foreground">{wantToRead?.includes(queued.id) ? "From Want to Read" : "Not started"}</span>
               </Item>
             </GroupedList>
           </section>
