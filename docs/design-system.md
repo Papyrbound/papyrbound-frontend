@@ -283,11 +283,34 @@ shell `#131211`, surface `#1A1918`, tray `#141312`, raised `#1F1E1C`, control
 `#252422`, field `#232220`, selected `#262523`, strong selection `#2A2927`,
 solid/text `#F2F1EE`, secondary text `#B5B4AF`, tertiary `#9C9B96`, disabled
 `#6E6D69`, and link `#7FB2F5`. Hairline, control and strong borders use
-`#2A2927`, `#33322F` and `#45443F` respectively. Light mode is a warm companion
-using the same ink/paper family, with darker semantic text colors for readability.
+`#2A2927`, `#33322F` and `#45443F` respectively. Light mode is described under
+"Light mode, elevation and colour meaning" below.
 
 Green/success, blue/info, yellow/warning, rose/danger, orange/attention and
 purple/identity expose background, border, text and solid tokens. Dark values
 match the reference. Use these colors only where their status meaning applies.
 The Dark reading page uses the same warm surface/text colors; White and Paper
 remain independently selectable reading themes.
+
+## Light mode, elevation and colour meaning
+
+December 2026. Sources: the user's issue-tracker reference, Uber Base Elevation 2.0, Apple HIG Color,
+Rauno Freiberg's "Invisible Details of Interaction Design" and Cloudflare's Kumo.
+
+- **All-white light mode.** Pages sit on a white canvas (`#FFFFFF`) raised from a neutral grey shell
+  (`#F2F2F1`) that holds the sidebar and header. Dark mode keeps the warm palette above.
+- **Expressive, not decorative.** Colour carries meaning: status pills use the tint tokens with an icon
+  and a label, so colour is never the only signal (HIG). Reading progress is orange (attention),
+  finished is green (success), and new is neutral.
+- **One meaning per colour.** Blue is reserved for focus rings, links and interactive emphasis, so no
+  status uses it (HIG).
+- **Contrast is checked, not guessed.** Every light text and tint pair meets WCAG AA, and focus rings
+  are at least 3:1. `prefers-contrast: more` strengthens secondary text and edges in both modes.
+- **Elevation only for interactive layers.** The canvas (content) and the current sidebar item are the
+  only lifted surfaces; menus and dialogs keep the menu shadow. Grouped lists and panels stay flat with
+  hairlines. Elevated surfaces get their edge from the shadow, without an extra stroke (Base).
+- **Motion never makes people wait.** Interactions stay interruptible, frequent actions get little or
+  no motion, and transitions keep spatial consistency (Rauno).
+- **Hairline controls, one accent.** Controls use hairline edges and a single accent colour, as in
+  Kumo; status colour stays in pills and progress.
+
