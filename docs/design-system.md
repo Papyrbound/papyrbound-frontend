@@ -267,8 +267,8 @@ or segmented-control interiors. This proportional scale overrides the preset's
 blanket pill rounding. Book covers retain their separate 6px token; switches,
 avatars and progress tracks retain their functional shapes.
 
-Group related settings inside one shared surface with subtle row dividers.
-Use compact semibold section labels, medium-weight row titles, and readable
+Group related content with whitespace and type hierarchy, not containers (see "Whitespace over
+containers" below). Use compact semibold section labels, medium-weight row titles, and readable
 secondary descriptions. Reserve solid primary buttons for the main action;
 supporting actions use secondary or ghost variants. Status colors convey actual
 meaning, with labels and icons accompanying color. Selection uses a persistent
@@ -307,10 +307,22 @@ Rauno Freiberg's "Invisible Details of Interaction Design" and Cloudflare's Kumo
 - **Contrast is checked, not guessed.** Every light text and tint pair meets WCAG AA, and focus rings
   are at least 3:1. `prefers-contrast: more` strengthens secondary text and edges in both modes.
 - **Elevation only for interactive layers.** The canvas (content) and the current sidebar item are the
-  only lifted surfaces; menus and dialogs keep the menu shadow. Grouped lists and panels stay flat with
-  hairlines. Elevated surfaces get their edge from the shadow, without an extra stroke (Base).
+  only lifted surfaces; menus and dialogs keep the menu shadow. Elevated surfaces get their edge from
+  the shadow, without an extra stroke (Base).
 - **Motion never makes people wait.** Interactions stay interruptible, frequent actions get little or
   no motion, and transitions keep spatial consistency (Rauno).
 - **Hairline controls, one accent.** Controls use hairline edges and a single accent colour, as in
   Kumo; status colour stays in pills and progress.
+
+## Whitespace over containers
+
+Groups of related content do not get boxes. A section is a heading, then its rows, then generous space
+before the next heading, as in Panels and the issue-tracker reference.
+
+- Hierarchy comes from type: small muted label, then a large semibold title, then semibold section
+  headings, then rows with muted keys and regular values.
+- Space separates sections (about 32px before a heading); rows sit close (about 4px apart).
+- Interactive rows show a rounded hover surface instead of a permanent outline.
+- Keep containers for things that are genuinely separate surfaces: the page canvas, menus, dialogs,
+  popovers, covers, and previews that stand in for an object, such as the reading page preview.
 
