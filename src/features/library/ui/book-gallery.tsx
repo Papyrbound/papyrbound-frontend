@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { useWindowedItems } from "@/shared/hooks/use-windowed-items";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { BulkSelectionToolbar } from "./bulk-selection-toolbar";
+import { ReadingStatusBadge } from "./reading-status-badge";
 
 import {
   ContextMenu,
@@ -162,13 +163,9 @@ const BookTile = memo(function BookTile({ book, view, selectionMode, checked, ac
             </span>
           </span>
           {view === "list" && (
-            <span className="hidden text-xs text-muted-foreground sm:block">
-              {book.progress >= 100
-                ? "Finished"
-                : book.progress
-                  ? `${book.progress}% read`
-                  : "New"}{" "}
-              · {book.format ?? "EPUB"}
+            <span className="hidden shrink-0 items-center gap-3 sm:flex">
+              <span className="text-xs text-muted-foreground">{book.format ?? "EPUB"}</span>
+              <ReadingStatusBadge progress={book.progress} />
             </span>
           )}
         </button>

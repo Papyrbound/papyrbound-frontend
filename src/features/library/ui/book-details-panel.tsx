@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { fileLocation } from "../model/file-location";
 import Link from "next/link";
 
@@ -28,6 +29,7 @@ import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 
 import { BookCover } from "@/features/home/ui/book-cover";
+import { ReadingStatusBadge } from "./reading-status-badge";
 
 import { Button } from "@/shared/ui/button";
 import { detailPanelActionClassName, detailPanelActionsClassName, detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
@@ -143,7 +145,7 @@ export function BookDetailsPanel({
         {reading ? "Your progress" : "Information"}
       </h3>
       <dl className={detailPanelListClassName}>
-        {(reading
+        {((reading
           ? [
               [
                 kind === "comics" ? "Current page" : "Current chapter",
@@ -158,9 +160,9 @@ export function BookDetailsPanel({
           : [
               ["File format", book.format ?? "EPUB"],
               ["Length", book.pages ? `${book.pages} pages` : "Not available"],
-              ["Progress", `${book.progress}%`],
+              ["Progress", <ReadingStatusBadge key="progress" progress={book.progress} />],
               ["Last opened", lastReadLabel],
-            ]
+            ]) as [string, ReactNode][]
         ).map(([k, v]) => (
           <div key={k} className={detailPanelRowClassName}>
             <dt className="shrink-0 text-muted-foreground">{k}</dt>
