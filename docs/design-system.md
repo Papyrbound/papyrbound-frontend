@@ -299,11 +299,10 @@ Rauno Freiberg's "Invisible Details of Interaction Design" and Cloudflare's Kumo
 
 - **All-white light mode.** Pages sit on a white canvas (`#FFFFFF`) raised from a neutral grey shell
   (`#F2F2F1`) that holds the sidebar and header. Dark mode keeps the warm palette above.
-- **Expressive, not decorative.** Colour carries meaning: status pills use the tint tokens with an icon
-  and a label, so colour is never the only signal (HIG). Reading progress is orange (attention),
-  finished is green (success), and new is neutral.
-- **One meaning per colour.** Blue is reserved for focus rings, links and interactive emphasis, so no
-  status uses it (HIG).
+- **Status in words.** Reading state is plain muted text ("New", "45% read", "Finished") in a fixed,
+  right-aligned column, not coloured chips. Tints are kept for the rare place where colour itself is
+  the message, always with a label (HIG).
+- **One meaning per colour.** Blue is reserved for focus rings, links and interactive emphasis (HIG).
 - **Contrast is checked, not guessed.** Every light text and tint pair meets WCAG AA, and focus rings
   are at least 3:1. `prefers-contrast: more` strengthens secondary text and edges in both modes.
 - **Elevation only for interactive layers.** The canvas (content) and the current sidebar item are the

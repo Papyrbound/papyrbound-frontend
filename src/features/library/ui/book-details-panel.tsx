@@ -29,7 +29,7 @@ import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 
 import { BookCover } from "@/features/home/ui/book-cover";
-import { ReadingStatusBadge } from "./reading-status-badge";
+import { readingStatus } from "../model/reading-status";
 
 import { Button } from "@/shared/ui/button";
 import { detailPanelActionClassName, detailPanelActionsClassName, detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
@@ -160,7 +160,7 @@ export function BookDetailsPanel({
           : [
               ["File format", book.format ?? "EPUB"],
               ["Length", book.pages ? `${book.pages} pages` : "Not available"],
-              ["Progress", <ReadingStatusBadge key="progress" progress={book.progress} />],
+              ["Progress", readingStatus(book.progress)],
               ["Last opened", lastReadLabel],
             ]) as [string, ReactNode][]
         ).map(([k, v]) => (
