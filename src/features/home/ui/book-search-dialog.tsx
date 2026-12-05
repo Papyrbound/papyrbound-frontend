@@ -5,13 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   Bookmark,
   BookOpen,
-  BookCopy,
   CircleCheck,
   Folder,
   Heart,
   Highlighter,
   Library,
-  PanelsTopLeft,
   Search,
   Settings,
 } from "lucide-react";
@@ -25,17 +23,22 @@ import {
   CommandMenuEmpty,
   CommandMenuFooter,
   CommandMenuInput,
+  CommandMenuItem,
   CommandMenuList,
   type CommandMenuItemData,
 } from "@/shared/ui/command-menu";
+import { BookCover } from "./book-cover";
+import type { SampleBook } from "../model/sample-books";
+import { readingStatus } from "@/features/library/model/reading-status";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 
 /**
- * Library search, built on Fluid's command menu: type to filter your titles
- * by title, author or genre, arrows move the highlight, Enter shows the
- * title in your library. Places to go sit in their own group below.
- * Ctrl/⌘ K opens it from anywhere; the sidebar's Search row does too.
+ * Library search, built on Fluid's command menu but laid out like a shelf:
+ * each title shows its cover, title and author, and how far you've read.
+ * Titles you read most recently come first. Type to filter by title, author
+ * or genre; Enter shows the title in your library. Places to go sit in
+ * their own group below. Ctrl/⌘ K opens it from anywhere.
  */
 export function BookSearchDialog() {
   const { books, plural, kind } = useActiveLibrary();
@@ -43,17 +46,22 @@ export function BookSearchDialog() {
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   const [open, setOpen] = useLocalUIState(false);
-  const titles = kind === "comics" ? "Comics" : "Books";
+  const titles = kind === "comics" ? "Your comics" : "Your books";
+  // Most recently read first; never-opened titles keep their library order.
+  const shelf = useMemo(
+    () => [...books].sort((a, b) => (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? "")),
+    [books],
+  );
+  const byValue = useMemo(() => new Map(shelf.map((book) => [`book:${book.id}`, book])), [shelf]);
 
   const items = useMemo<CommandMenuItemData[]>(() => {
     const go = (href: string) => () => { setOpenMobile(false); router.push(href); };
     return [
-      ...books.map((book) => ({
+      ...shelf.map((book) => ({
         value: `book:${book.id}`,
         label: book.title,
         description: book.author,
-        keywords: [book.author, book.genre].filter(Boolean),
-        icon: kind === "comics" ? PanelsTopLeft : BookCopy,
+        keywords: [book.genre].filter(Boolean),
         group: titles,
         action: "Show in library",
         onSelect: () => { setOpenMobile(false); revealBook(book.id); router.push("/library"); },
@@ -67,7 +75,7 @@ export function BookSearchDialog() {
       { value: "go:finished", label: "Finished", icon: CircleCheck, group: "Go to", onSelect: go("/reading-lists?list=completed") },
       { value: "go:settings", label: "Settings", icon: Settings, group: "Go to", onSelect: () => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); } },
     ];
-  }, [books, kind, titles, revealBook, router, setOpenMobile]);
+  }, [shelf, kind, titles, revealBook, router, setOpenMobile]);
 
   return (
     <>
@@ -98,13 +106,34 @@ export function BookSearchDialog() {
         description={`Find ${plural} by title, author or genre, or go to a page.`}
       >
         <CommandMenu items={items}>
-          <CommandMenuInput placeholder={`Search ${plural} or go to…`} aria-label={`Search ${plural}`} />
-          <CommandMenuList>
+          <CommandMenuInput placeholder="Find by title, author or genre…" aria-label={`Search ${plural}`} />
+          <CommandMenuList
+            renderItem={(item) => {
+              const book = byValue.get(item.value);
+              return book ? <BookRow value={item.value} book={book} /> : <CommandMenuItem value={item.value} />;
+            }}
+          >
             <CommandMenuEmpty>No {plural} or pages match.</CommandMenuEmpty>
           </CommandMenuList>
           <CommandMenuFooter />
         </CommandMenu>
       </CommandMenuDialog>
     </>
+  );
+}
+
+/** A title in the search: its cover, title over author, and how far you've read. */
+function BookRow({ value, book }: { value: string; book: SampleBook }) {
+  return (
+    <CommandMenuItem value={value} className="h-auto gap-3 py-1.5">
+      <span className="w-7 shrink-0 [&_.book-cover]:rounded-[3px] [&_.book-cover]:shadow-[0_1px_3px_rgb(0_0_0/0.25)] [&_.cover-credit]:hidden [&_.cover-type]:hidden">
+        <BookCover book={book} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate font-medium text-foreground">{book.title}</span>
+        <span className="truncate text-xs text-muted-foreground">{book.author}</span>
+      </span>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{readingStatus(book.progress)}</span>
+    </CommandMenuItem>
   );
 }
