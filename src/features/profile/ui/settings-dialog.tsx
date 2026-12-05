@@ -6,7 +6,7 @@ import { BookOpen, Keyboard, Library, Palette, UserRound, type LucideIcon } from
 import { readerSurface } from "@/features/reader/model/reader-preferences";
 import { readerShortcutHints } from "@/features/reader/model/reader-shortcuts";
 import { useAccount, updatePreferences } from "../stores/account-store";
-import { useSettingsUI, type SettingsSection } from "../stores/settings-ui-store";
+import { cornerShapes, useSettingsUI, type CornerShape, type SettingsSection } from "../stores/settings-ui-store";
 import { shortcutGroups } from "./keyboard-shortcuts-dialog";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
@@ -76,6 +76,9 @@ function AppearancePanel() {
       </Row>
       <Row label="Interface size" description="Scales labels and navigation across the app.">
         <Choice label="Interface size" value={ui.interfaceSize} options={["Small", "Default", "Large"]} onChange={(interfaceSize) => ui.patch({ interfaceSize })} />
+      </Row>
+      <Row label="Corner shape" description="Rounded, pill or sharp.">
+        <Choice label="Corner shape" value={ui.corners} options={cornerShapes} onChange={(corners) => ui.patch({ corners: corners as CornerShape })} />
       </Row>
       <Row label="Sidebar labels" description="Names each item in the sidebar.">
         <Switch label="Sidebar labels" className={hiddenLabel} checked={ui.labels} onToggle={() => ui.patch({ labels: !ui.labels })} />

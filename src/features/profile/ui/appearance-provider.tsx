@@ -4,6 +4,7 @@ import { useSettingsUI, startSettingsPersistence } from "../stores/settings-ui-s
 import { startWorkspacePersistence } from "@/app-shell/workspace-store";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
 import { useEffect, type PropsWithChildren } from "react";
+import { useShapeContext, type ShapeVariant } from "@/shared/lib/shape-context";
 import {
   useAccount,
   hydrateAccount,
@@ -12,6 +13,16 @@ import {
 export function AppearanceProvider({ children }: PropsWithChildren) {
   const { preferences } = useAccount();
   const interfaceSize = useSettingsUI((s) => s.interfaceSize);
+  const corners = useSettingsUI((s) => s.corners);
+  const { setShape } = useShapeContext();
+  // Every Fluid component reads its corners from the shape provider; the
+  // provider cross-fades the radii when this changes.
+  useEffect(() => {
+    const shape = corners.toLowerCase() as ShapeVariant;
+    setShape(shape);
+    // The app's own radius tokens follow through CSS (see globals.css).
+    document.documentElement.dataset.shape = shape;
+  }, [corners, setShape]);
   useEffect(() => {
     const settings = startSettingsPersistence();
     const workspace = startWorkspacePersistence((storageError) => useReadingLists.setState({ storageError }));

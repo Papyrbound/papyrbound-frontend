@@ -59,17 +59,19 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 24px;
-  --radius-4xl: 32px;
-  --radius-menu: 12px;
-  --radius-selection: 8px;
-  --radius-section: 12px;
-  --radius-control: 8px;
-  --radius-button: 8px;
-  --radius-dialog: 16px;
+  /* Radii read the corner-shape setting through --corner-* (set on <html data-shape>);
+     the fallbacks are the rounded defaults. */
+  --radius-lg: var(--corner-lg, 8px);
+  --radius-xl: var(--corner-xl, 12px);
+  --radius-2xl: var(--corner-2xl, 16px);
+  --radius-3xl: var(--corner-3xl, 24px);
+  --radius-4xl: var(--corner-4xl, 32px);
+  --radius-menu: var(--corner-menu, 12px);
+  --radius-selection: var(--corner-selection, 8px);
+  --radius-section: var(--corner-section, 12px);
+  --radius-control: var(--corner-control, 8px);
+  --radius-button: var(--corner-button, 8px);
+  --radius-dialog: var(--corner-dialog, 16px);
   --radius-cover: 6px;
   --spacing-control: 2.25rem;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
@@ -1504,6 +1506,17 @@ html[data-reduce-motion="true"] *::after {
     transition-duration: 0ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Corner shape (Settings → Appearance), matching Fluid's shape system: sharp keeps a 1px
+   radius so corners still anti-alias; pill rounds controls and rows, not panels. */
+html[data-shape="sharp"] {
+  --corner-lg: 1px; --corner-xl: 1px; --corner-2xl: 1px; --corner-3xl: 1px; --corner-4xl: 1px;
+  --corner-menu: 1px; --corner-selection: 1px; --corner-section: 1px; --corner-control: 1px;
+  --corner-button: 1px; --corner-dialog: 1px;
+}
+html[data-shape="pill"] {
+  --corner-selection: 20px; --corner-control: 20px; --corner-button: 20px;
 }
 
 /* Quiet, discoverable scrolling for overflow content the Fluid ScrollArea doesn't wrap
