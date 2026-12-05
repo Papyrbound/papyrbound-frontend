@@ -15,7 +15,7 @@ import { useInitialFocus } from "@/shared/hooks/use-dialog-lifecycle";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { Kbd, KbdGroup } from "@/shared/ui/kbd";
+import { KeyCaps } from "@/shared/lib/key-cap";
 import {
   Dialog,
   DialogTrigger,
@@ -78,9 +78,10 @@ export function BookSearchDialog() {
       <DialogTrigger
         ref={triggerRef}
         render={
-          <Button
-            variant="ghost"
-            className="h-9 w-full justify-start gap-2 rounded-lg border-0 bg-shade-1 px-3 text-xs text-muted-foreground shadow-none hover:bg-shade-1 hover:text-foreground"
+          // Styled as Fluid's bordered field, so it reads as a search box rather than a button.
+          <button
+            type="button"
+            className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-transparent px-3 text-sm text-muted-foreground outline-none transition-colors duration-80 hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0"
           />
         }
         aria-label={`Search ${plural}`}
@@ -88,11 +89,7 @@ export function BookSearchDialog() {
       >
         <Search aria-hidden="true" />
         <span>Search library</span>
-        <KbdGroup className="ml-auto" aria-hidden="true">
-          <Kbd className="h-5 w-12 rounded-sm bg-background text-[10px] font-medium shadow-none">
-            Ctrl K
-          </Kbd>
-        </KbdGroup>
+        <KeyCaps keys="Ctrl+K" aria-hidden className="ml-auto" />
       </DialogTrigger>
       <DialogContent
         className="top-[min(12vh,120px)] flex max-h-[80dvh] -translate-y-0 flex-col gap-0 overflow-hidden bg-popover p-0 sm:max-w-[560px]"

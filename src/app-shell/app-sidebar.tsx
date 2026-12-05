@@ -6,7 +6,6 @@ import {
   BookOpen,
   BookCopy,
   PanelsTopLeft,
-  ChevronsUpDown,
   Library,
   Highlighter,
   Heart,
@@ -28,9 +27,7 @@ import {
   useSidebar,
 } from "@/shared/ui/sidebar";
 import { useWorkspace } from "@/app-shell/workspace-store";
-import { DropdownMenu, DropdownTrigger, DropdownContent } from "@/shared/ui/dropdown";
-import { MenuItem } from "@/shared/ui/menu-item";
-import { Button } from "@/shared/ui/button";
+import { Tabs, TabsItem } from "@/shared/ui/tabs";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
 const navigation = [
@@ -64,7 +61,7 @@ function Navigation() {
         {items.map(({ label, href, icon: Icon }) => (
           <SidebarMenuItem key={href}>
             <SidebarMenuButton
-              className={`h-8 rounded-selection px-3 text-[13px] leading-4 ${labels ? "" : "[&>span]:sr-only"}`}
+              className={`h-9 gap-3 rounded-lg px-2 text-sm leading-5 ${labels ? "" : "[&>span]:sr-only"}`}
               isActive={
                 href.includes("?")
                   ? path + "?" + search.toString() === href
@@ -73,7 +70,7 @@ function Navigation() {
               render={<Link href={href} onClick={() => setOpenMobile(false)} />}
             >
               <Icon
-                className="size-4 text-current"
+                className="size-[18px] text-current"
                 strokeWidth={1.75}
               />
               <span>{label}</span>
@@ -87,10 +84,10 @@ function Navigation() {
     <>
       <div className="px-3">{links(navigation.filter(item => kind === "books" || item.href !== "/annotations"))}</div>
       <div className="mt-6 px-3">
-        <div className="mb-3 flex h-5 items-center justify-between px-2">
+        <div className="mb-1 flex h-7 items-center px-2">
           <Link
             href="/reading-lists"
-            className="text-[11px] leading-5 text-muted-foreground hover:text-foreground"
+            className="text-xs font-medium leading-5 text-muted-foreground hover:text-foreground"
           >
             Shelves
           </Link>
@@ -110,37 +107,17 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           Papyrbound
         </Link>
         <BookSearchDialog />
-        <DropdownMenu>
-          <DropdownTrigger
-            aria-label={`Library type: ${libraryKind === "books" ? "Books" : "Comics"}`}
-            render={
-              // A switcher is a plain label with a chevron, so it never looks like the current page.
-              <Button
-                variant="ghost"
-                className="-mt-1 h-9 w-full justify-start gap-2.5 rounded-lg px-2 text-[13px] font-medium hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
-              />
-            }
-          >
-            {libraryKind === "books" ? (
-              <BookCopy aria-hidden="true" strokeWidth={1.75} />
-            ) : (
-              <PanelsTopLeft aria-hidden="true" strokeWidth={1.75} />
-            )}
-            {libraryKind === "books" ? "Books" : "Comics"}
-            <ChevronsUpDown
-              aria-hidden="true"
-              className="ml-auto size-3.5 text-current"
-            />
-          </DropdownTrigger>
-          <DropdownContent
-            align="start"
-            className="w-[var(--anchor-width)]"
-            checkedIndex={libraryKind === "books" ? 0 : 1}
-          >
-            <MenuItem index={0} icon={BookCopy} label="Books" checked={libraryKind === "books"} onSelect={() => setLibraryKind("books")} />
-            <MenuItem index={1} icon={PanelsTopLeft} label="Comics" checked={libraryKind === "comics"} onSelect={() => setLibraryKind("comics")} />
-          </DropdownContent>
-        </DropdownMenu>
+        {/* Fluid's active-label tabs: the current library names itself, the other stays an icon. */}
+        <Tabs
+          aria-label="Library type"
+          activeLabel
+          selectedIndex={libraryKind === "books" ? 0 : 1}
+          onSelect={(index) => setLibraryKind(index === 0 ? "books" : "comics")}
+          className="-mt-1"
+        >
+          <TabsItem index={0} icon={BookCopy} label="Books" />
+          <TabsItem index={1} icon={PanelsTopLeft} label="Comics" />
+        </Tabs>
       </SidebarHeader>
       <SidebarContent className="gap-0 pt-4">
         <Suspense>
