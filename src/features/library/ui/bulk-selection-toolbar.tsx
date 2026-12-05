@@ -13,7 +13,8 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Tooltip } from "@/shared/ui/tooltip";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuGroup } from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/shared/ui/alert-dialog";
 import type { SampleBook } from "@/features/home/model/sample-books";
 
@@ -32,6 +33,7 @@ export function BulkSelectionToolbar({ books }: { books: SampleBook[] }) {
   const { selectedIds, setSelectionMode } = useWorkspace();
   const { kind, lists, plural } = useActiveLibrary();
   const { collections } = useCollections();
+  const shelfCollections = collections.filter((item) => (item.kind ?? "books") === kind);
   const [confirm, setConfirm] = useLocalUIState(false);
   const [busy, setBusy] = useLocalUIState(false);
   const selected = books.filter((book) => selectedIds.includes(book.id));
@@ -47,14 +49,14 @@ export function BulkSelectionToolbar({ books }: { books: SampleBook[] }) {
       <Checkbox aria-label={`Select all visible ${plural}`} disabled={!books.length || busy} checked={selected.length > 0 && selected.length === books.length} indeterminate={selected.length > 0 && selected.length < books.length} onCheckedChange={(checked) => useWorkspace.setState({ selectedIds: checked ? books.map((book) => book.id) : [] })} />
       <span role="status" className="mr-auto text-xs text-muted-foreground">{ids.length} selected</span>
       <Tooltip content={allFavourite ? "Remove from favourites" : "Add to favourites"}><Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} aria-label={allFavourite ? "Remove selected from favourites" : "Favourite selected"} onClick={() => apply({ kind: "favourite", value: !allFavourite })}><Heart className={allFavourite ? "fill-current" : ""} /></Button></Tooltip>
-      <DropdownMenu><DropdownMenuTrigger aria-label="Add selected to collection" render={<Button size="sm" variant="ghost" disabled={!ids.length || busy} />}><FolderPlus /><span className="hidden sm:inline">Collection</span></DropdownMenuTrigger>
-        <DropdownMenuContent className="w-56"><DropdownMenuGroup><DropdownMenuLabel>Add to collection</DropdownMenuLabel>{collections.filter((item) => (item.kind ?? "books") === kind).map((item) => <DropdownMenuItem key={item.id} onClick={() => apply({ kind: "collection", id: item.id })}><span className="truncate">{item.name}</span></DropdownMenuItem>)}{!collections.some((item) => (item.kind ?? "books") === kind) && <DropdownMenuItem disabled>Create a collection first</DropdownMenuItem>}</DropdownMenuGroup></DropdownMenuContent>
+      <DropdownMenu><DropdownTrigger aria-label="Add selected to collection" render={<Button size="sm" variant="ghost" disabled={!ids.length || busy} />}><FolderPlus /><span className="hidden sm:inline">Collection</span></DropdownTrigger>
+        <DropdownContent><DropdownLabel>Add to collection</DropdownLabel>{shelfCollections.map((item, index) => <MenuItem key={item.id} index={index} label={item.name} onSelect={() => apply({ kind: "collection", id: item.id })} />)}{!shelfCollections.length && <MenuItem index={0} label="Create a collection first" disabled />}</DropdownContent>
       </DropdownMenu>
-      <DropdownMenu><DropdownMenuTrigger aria-label="Change selected reading status" render={<Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} />}><MoreHorizontal /></DropdownMenuTrigger><DropdownMenuContent className="w-48">
-        <DropdownMenuItem onClick={() => apply({ kind: "want-to-read" })}><Bookmark />Want to Read</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => apply({ kind: "finished" })}><Check />Mark as finished</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => apply({ kind: "unread" })}><Bookmark />Mark as unread</DropdownMenuItem>
-      </DropdownMenuContent></DropdownMenu>
+      <DropdownMenu><DropdownTrigger aria-label="Change selected reading status" render={<Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} />}><MoreHorizontal /></DropdownTrigger><DropdownContent align="end">
+        <MenuItem index={0} icon={Bookmark} label="Want to Read" onSelect={() => apply({ kind: "want-to-read" })} />
+        <MenuItem index={1} icon={Check} label="Mark as finished" onSelect={() => apply({ kind: "finished" })} />
+        <MenuItem index={2} icon={Bookmark} label="Mark as unread" onSelect={() => apply({ kind: "unread" })} />
+      </DropdownContent></DropdownMenu>
       <Tooltip content="Delete selected"><Button variant="ghost" size="icon-sm" aria-label="Delete selected" className="text-destructive" disabled={!ids.length || busy} onClick={() => setConfirm(true)}><Trash2 /></Button></Tooltip>
       <Tooltip content="Exit selection"><Button variant="ghost" size="icon-sm" aria-label="Exit selection" disabled={busy} onClick={() => setSelectionMode(false)}><X /></Button></Tooltip>
     </div>

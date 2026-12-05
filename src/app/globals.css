@@ -201,6 +201,8 @@
   --focus-ring: var(--focus-ring);
   --color-fluid-accent: var(--fluid-accent);
   --overlay: var(--overlay);
+  --color-checker-b: var(--checker-b);
+  --color-checker-a: var(--checker-a);
   @keyframes sf-reveal-start {
   from {
     --sf-start: 1;
@@ -377,6 +379,8 @@
   --lh-micro: 14px;
   --fs-micro-compact: 10px;
   --lh-micro-compact: 12px;
+  --checker-a: #bbbbbb;
+  --checker-b: #ffffff;
 }
 
 .dark {
@@ -480,6 +484,8 @@
   --shadow-7: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.20), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop);
   --shadow-8: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.22), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop), 0 96px 96px -48px var(--dm-drop);
   --fluid-accent: #6B97FF;
+  --checker-a: #1f1f1f;
+  --checker-b: #2a2a2a;
 }
 
 @layer base {
@@ -1659,4 +1665,14 @@ html[data-reduce-motion="true"] *::after {
 }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
+}
+  @property --sf-start {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+  @property --sf-end {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
 }

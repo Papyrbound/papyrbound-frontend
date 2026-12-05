@@ -73,16 +73,9 @@ import {
   DialogClose,
 } from "@/shared/ui/dialog";
 
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, DropdownSeparator } from "@/shared/ui/dropdown";
+import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 const useCollectionUI = create<{
   selected: string | null;
@@ -143,6 +136,12 @@ function date(value?: string) {
     : "Nothing added yet";
 }
 
+const collectionSorts = [
+  ["added", "Last book added", Clock],
+  ["name", "Collection name", Languages],
+  ["created", "Date created", Calendar],
+] as const;
+
 export function CollectionToolbar() {
   const ui = useCollectionUI();
   const search = useSearchParams();
@@ -168,7 +167,7 @@ export function CollectionToolbar() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
+        <DropdownTrigger
           aria-label="Filter collections"
           render={
             <Button
@@ -178,68 +177,27 @@ export function CollectionToolbar() {
           }
         >
           <ListFilter />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Show</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.pinned ? "pinned" : "all"}
-              onValueChange={(value) =>
-                ui.patch({ pinned: value === "pinned" })
-              }
-            >
-              <DropdownMenuRadioItem value="all">
-                <Folder aria-hidden="true" className="text-muted-foreground" />
-                All collections
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="pinned">
-                <Pin aria-hidden="true" className="text-muted-foreground" />
-                Pinned only
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.sort}
-              onValueChange={(sort) => ui.patch({ sort })}
-            >
-              {(
-                [
-                  ["added", "Last book added", Clock],
-                  ["name", "Collection name", Languages],
-                  ["created", "Date created", Calendar],
-                ] as const
-              ).map(([v, l, Icon]) => (
-                <DropdownMenuRadioItem key={v} value={v}>
-                  <Icon aria-hidden="true" className="text-muted-foreground" />
-                  {l}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Order</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.order}
-              onValueChange={(order) => ui.patch({ order })}
-            >
-              <DropdownMenuRadioItem value="asc">
-                <ArrowUp aria-hidden="true" className="text-muted-foreground" />
-                Ascending
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="desc">
-                <ArrowDown
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
-                Descending
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
+        </DropdownTrigger>
+        <DropdownContent align="end">
+          <DropdownLabel>Show</DropdownLabel>
+          <DropdownRadioGroup value={ui.pinned ? 1 : 0}>
+            <MenuItem index={0} icon={Folder} label="All collections" checked={!ui.pinned} onSelect={() => ui.patch({ pinned: false })} />
+            <MenuItem index={1} icon={Pin} label="Pinned only" checked={ui.pinned} onSelect={() => ui.patch({ pinned: true })} />
+          </DropdownRadioGroup>
+          <DropdownSeparator />
+          <DropdownLabel>Sort by</DropdownLabel>
+          <DropdownRadioGroup value={2 + collectionSorts.findIndex(([v]) => v === ui.sort)}>
+            {collectionSorts.map(([v, l, Icon], index) => (
+              <MenuItem key={v} index={2 + index} icon={Icon} label={l} checked={ui.sort === v} onSelect={() => ui.patch({ sort: v })} />
+            ))}
+          </DropdownRadioGroup>
+          <DropdownSeparator />
+          <DropdownLabel>Order</DropdownLabel>
+          <DropdownRadioGroup value={ui.order === "asc" ? 5 : 6}>
+            <MenuItem index={5} icon={ArrowUp} label="Ascending" checked={ui.order === "asc"} onSelect={() => ui.patch({ order: "asc" })} />
+            <MenuItem index={6} icon={ArrowDown} label="Descending" checked={ui.order === "desc"} onSelect={() => ui.patch({ order: "desc" })} />
+          </DropdownRadioGroup>
+        </DropdownContent>
       </DropdownMenu>
       <Button
         size="sm"

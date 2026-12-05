@@ -56,12 +56,8 @@ import {
   AlertDialogAction,
 } from "@/shared/ui/alert-dialog";
 
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 import { Input } from "@/shared/ui/input";
 
@@ -257,31 +253,22 @@ export function BookDetailsPanel({
               Add to collection
             </Button>
             <DropdownMenu>
-              <DropdownMenuTrigger
+              <DropdownTrigger
                 render={<Button variant="ghost" className={menuActionClass} />}
               >
                 <Library />
                 Move to shelf
                 <ChevronRight className="ml-auto" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem
-                  onClick={() => toggleBook("want-to-read", book.id)}
-                >
-                  <Bookmark />
-                  Want to Read
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() =>
-                    book.progress >= 100
-                      ? markAsUnread(book.id)
-                      : markAsRead(book.id)
-                  }
-                >
-                  <Check />
-                  {book.progress >= 100 ? "Mark as unread" : "Finished"}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
+              </DropdownTrigger>
+              <DropdownContent>
+                <MenuItem index={0} icon={Bookmark} label="Want to Read" onSelect={() => toggleBook("want-to-read", book.id)} />
+                <MenuItem
+                  index={1}
+                  icon={Check}
+                  label={book.progress >= 100 ? "Mark as unread" : "Finished"}
+                  onSelect={() => book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id)}
+                />
+              </DropdownContent>
             </DropdownMenu>
             <Button
               variant="ghost"

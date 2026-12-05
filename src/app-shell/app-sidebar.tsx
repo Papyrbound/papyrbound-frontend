@@ -28,13 +28,8 @@ import {
   useSidebar,
 } from "@/shared/ui/sidebar";
 import { useWorkspace } from "@/app-shell/workspace-store";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 import { Button } from "@/shared/ui/button";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 
@@ -116,7 +111,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
         </Link>
         <BookSearchDialog />
         <DropdownMenu>
-          <DropdownMenuTrigger
+          <DropdownTrigger
             aria-label={`Library type: ${libraryKind === "books" ? "Books" : "Comics"}`}
             render={
               // A switcher is a plain label with a chevron, so it never looks like the current page.
@@ -136,36 +131,15 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
               aria-hidden="true"
               className="ml-auto size-3.5 text-current"
             />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
+          </DropdownTrigger>
+          <DropdownContent
             align="start"
             className="w-[var(--anchor-width)]"
+            checkedIndex={libraryKind === "books" ? 0 : 1}
           >
-            <DropdownMenuRadioGroup
-              value={libraryKind}
-              onValueChange={(value) => {
-                if (value === "books" || value === "comics")
-                  setLibraryKind(value);
-              }}
-            >
-              <DropdownMenuRadioItem value="books" closeOnClick>
-                <BookCopy
-                  aria-hidden="true"
-                  className="text-current"
-                  strokeWidth={1.75}
-                />
-                Books
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="comics" closeOnClick>
-                <PanelsTopLeft
-                  aria-hidden="true"
-                  className="text-current"
-                  strokeWidth={1.75}
-                />
-                Comics
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
+            <MenuItem index={0} icon={BookCopy} label="Books" checked={libraryKind === "books"} onSelect={() => setLibraryKind("books")} />
+            <MenuItem index={1} icon={PanelsTopLeft} label="Comics" checked={libraryKind === "comics"} onSelect={() => setLibraryKind("comics")} />
+          </DropdownContent>
         </DropdownMenu>
       </SidebarHeader>
       <SidebarContent className="gap-0 pt-4">

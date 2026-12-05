@@ -17,24 +17,28 @@ import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
 import { libraryCopy } from "../model/library-kind";
 
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, DropdownSeparator } from "@/shared/ui/dropdown";
+import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
   const { filter, setFilter, sort, setSort, libraryKind } = useWorkspace();
   const { plural } = libraryCopy[libraryKind];
   const active = filter !== "all" || sort !== "recent";
+  const filters = [
+    ["all", `All ${plural}`, Library],
+    ["reading", "In progress", BookOpen],
+    ["new", "Not started", Bookmark],
+    ["finished", "Finished", CircleCheck],
+  ] as const;
+  const sorts = [
+    ["recent", "Recently added", Clock],
+    ["az", "Title: A–Z", ArrowDownAZ],
+    ["za", "Title: Z–A", ArrowUpAZ],
+  ] as const;
   return (
     <DropdownMenu>
-      <Tooltip content={`Filter ${plural}`}><DropdownMenuTrigger
+      <Tooltip content={`Filter ${plural}`}><DropdownTrigger
         render={
           <Button
             variant={active ? "secondary" : "ghost"}
@@ -46,48 +50,22 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
       >
         <ListFilter />
         {!iconOnly && "Filter"}
-      </DropdownMenuTrigger></Tooltip>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Show</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={filter} onValueChange={setFilter}>
-            {(
-              [
-                ["all", `All ${plural}`, Library],
-                ["reading", "In progress", BookOpen],
-                ["new", "Not started", Bookmark],
-                ["finished", "Finished", CircleCheck],
-              ] as const
-            ).map(([v, l, Icon]) => (
-              <DropdownMenuRadioItem key={v} value={v}>
-                <Icon aria-hidden="true" className="text-muted-foreground" />
-                {l}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={sort} onValueChange={setSort}>
-            <DropdownMenuRadioItem value="recent">
-              <Clock aria-hidden="true" className="text-muted-foreground" />
-              Recently added
-            </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="az">
-              <ArrowDownAZ
-                aria-hidden="true"
-                className="text-muted-foreground"
-              />
-              Title: A–Z
-            </DropdownMenuRadioItem>
-            <DropdownMenuRadioItem value="za">
-              <ArrowUpAZ aria-hidden="true" className="text-muted-foreground" />
-              Title: Z–A
-            </DropdownMenuRadioItem>
-          </DropdownMenuRadioGroup>
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
+      </DropdownTrigger></Tooltip>
+      <DropdownContent align="end">
+        <DropdownLabel>Show</DropdownLabel>
+        <DropdownRadioGroup value={filters.findIndex(([v]) => v === filter)}>
+          {filters.map(([v, l, Icon], index) => (
+            <MenuItem key={v} index={index} icon={Icon} label={l} checked={filter === v} onSelect={() => setFilter(v)} />
+          ))}
+        </DropdownRadioGroup>
+        <DropdownSeparator />
+        <DropdownLabel>Sort by</DropdownLabel>
+        <DropdownRadioGroup value={filters.length + sorts.findIndex(([v]) => v === sort)}>
+          {sorts.map(([v, l, Icon], index) => (
+            <MenuItem key={v} index={filters.length + index} icon={Icon} label={l} checked={sort === v} onSelect={() => setSort(v)} />
+          ))}
+        </DropdownRadioGroup>
+      </DropdownContent>
     </DropdownMenu>
   );
 }

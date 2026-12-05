@@ -26,13 +26,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/toggle-group";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, DropdownSeparator } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 export function EditProfileDialog({ onClose }: { onClose: () => void }) {
   const { profile } = useAccount();
@@ -41,6 +36,8 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
   const selectedTitle =
     titles.find((item) => item.name === title && item.available)?.name ??
     "Page Turner";
+  const unlocked = titles.filter((item) => item.available);
+  const locked = titles.filter((item) => !item.available);
   const [name, setName] = useLocalUIState(profile.name);
   const [bio, setBio] = useLocalUIState(profile.bio);
   const [avatarSeed, setAvatarSeed] = useLocalUIState(profile.avatarSeed);
@@ -150,7 +147,7 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
                 Reading title
               </span>
               <DropdownMenu>
-                <DropdownMenuTrigger
+                <DropdownTrigger
                   aria-labelledby="profile-title-label profile-title-value"
                   render={
                     <Button
@@ -162,33 +159,20 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
                 >
                   <span id="profile-title-value">{selectedTitle}</span>
                   <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="w-[264px] max-w-[calc(100vw-3rem)]"
-                >
-                  <DropdownMenuRadioGroup
-                    value={selectedTitle}
-                    onValueChange={setTitle}
-                  >
-                    {titles.map((item) => (
-                      <DropdownMenuRadioItem
-                        key={item.name}
-                        value={item.name}
-                        disabled={!item.available}
-                      >
-                        <div className="grid gap-1">
-                          <span>{item.name}</span>
-                          {!item.available && (
-                            <span className="text-[11px] text-muted-foreground">
-                              {item.requirement}
-                            </span>
-                          )}
-                        </div>
-                      </DropdownMenuRadioItem>
+                </DropdownTrigger>
+                <DropdownContent align="end" checkedIndex={unlocked.findIndex((item) => item.name === selectedTitle)}>
+                  {unlocked.map((item, index) => (
+                    <MenuItem key={item.name} index={index} label={item.name} checked={item.name === selectedTitle} onSelect={() => setTitle(item.name)} />
+                  ))}
+                  {locked.length > 0 && <>
+                    <DropdownSeparator />
+                    <DropdownLabel>Locked</DropdownLabel>
+                    {/* A locked title names what earns it. */}
+                    {locked.map((item, index) => (
+                      <MenuItem key={item.name} index={unlocked.length + index} label={item.name} title={item.requirement} aria-description={item.requirement} disabled />
                     ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
+                  </>}
+                </DropdownContent>
               </DropdownMenu>
             </div>
           </div>

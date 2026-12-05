@@ -15,7 +15,6 @@ import {
   Highlighter,
   Trash2,
   StickyNote,
-  Check,
   ChevronsUpDown,
   NotebookPen,
   Download,
@@ -26,6 +25,7 @@ import { useAnnotations } from "../stores/annotations-store";
 
 import { annotationColors } from "../model/annotation";
 import type { Annotation } from "../model/annotation";
+import type { SampleBook } from "@/features/home/model/sample-books";
 import { annotationDate, annotationsMarkdown, downloadAnnotations, visibleAnnotations } from "../model/annotation-view";
 import { AnnotationEditor } from "./annotation-editor";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -55,18 +55,15 @@ import {
 
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuSeparator,
-} from "@/shared/ui/dropdown-menu";
+  DropdownContent,
+  DropdownTrigger,
+  DropdownLabel,
+  DropdownSeparator,
+  DropdownSub,
+  DropdownSubTrigger,
+  DropdownSubContent,
+} from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 import {
   AlertDialog,
@@ -116,6 +113,7 @@ export function AnnotationsToolbar() {
   const selectedBook = books.some((book) => book.id === ui.book) ? ui.book : "all";
   const visible = visibleAnnotations(annotations, books, ui.book, ui.query, ui.sort);
   const groups = books.filter((book) => visible.some((item) => item.bookId === book.id));
+  const filteredBooks = books.filter((b) => annotations.some((a) => a.bookId === b.id));
   const search = (query: string) => ui.patch({
     query,
     expanded: query ? books.filter((book) => annotations.some((a) =>
@@ -138,64 +136,42 @@ export function AnnotationsToolbar() {
         </PopoverContent>
       </Popover>
         <DropdownMenu>
-          <Tooltip content={`Show annotations from one ${noun}`}><DropdownMenuTrigger
+          <Tooltip content={`Show annotations from one ${noun}`}><DropdownTrigger
             aria-label={`Filter annotations by ${noun}`}
             render={<Button variant="secondary" size="sm" className="max-xl:size-8 max-xl:px-0 xl:max-w-44" />}
           >
             <BookOpen />
             <span className="truncate max-xl:sr-only">{books.find((b) => b.id === selectedBook)?.title ?? `All ${plural}`}</span>
-          </DropdownMenuTrigger></Tooltip>
-          <DropdownMenuContent align="end" className="w-[272px]">
-            <DropdownMenuRadioGroup
-              value={selectedBook}
-              onValueChange={(book) => ui.patch({ book })}
-            >
-              <DropdownMenuRadioItem value="all">
-                All {plural}
-              </DropdownMenuRadioItem>
-              {books
-                .filter((b) => annotations.some((a) => a.bookId === b.id))
-                .map((b) => (
-                  <DropdownMenuRadioItem key={b.id} value={b.id}>
-                    {b.title}
-                  </DropdownMenuRadioItem>
-                ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
+          </DropdownTrigger></Tooltip>
+          <DropdownContent align="end" checkedIndex={selectedBook === "all" ? 0 : 1 + filteredBooks.findIndex((b) => b.id === selectedBook)}>
+            <MenuItem index={0} label={`All ${plural}`} checked={selectedBook === "all"} onSelect={() => ui.patch({ book: "all" })} />
+            {filteredBooks.map((b, index) => (
+              <MenuItem key={b.id} index={index + 1} label={b.title} checked={b.id === selectedBook} onSelect={() => ui.patch({ book: b.id })} />
+            ))}
+          </DropdownContent>
         </DropdownMenu>
         <DropdownMenu>
-          <Tooltip content="Sort, group and export"><DropdownMenuTrigger
+          <Tooltip content="Sort, group and export"><DropdownTrigger
             render={<Button variant="secondary" size="icon-sm" aria-label="Annotation view and export options" />}
           >
             <ListFilter />
-          </DropdownMenuTrigger></Tooltip>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={ui.sort}
-                onValueChange={(sort) => ui.patch({ sort })}
-              >
-                <DropdownMenuRadioItem value="newest">
-                  Newest first
-                </DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="oldest">
-                  Oldest first
-                </DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => ui.patch({ expanded: groups.every((book) => ui.expanded.includes(book.id)) ? [] : groups.map((book) => book.id) })}>
-              <ChevronsUpDown />
-              {groups.length && groups.every((book) => ui.expanded.includes(book.id)) ? "Collapse all" : "Expand all"}
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={!visible.length} onClick={() => {
+          </DropdownTrigger></Tooltip>
+          <DropdownContent align="end" checkedIndex={ui.sort === "newest" ? 0 : 1}>
+            <DropdownLabel>Sort by</DropdownLabel>
+            <MenuItem index={0} label="Newest first" checked={ui.sort === "newest"} onSelect={() => ui.patch({ sort: "newest" })} />
+            <MenuItem index={1} label="Oldest first" checked={ui.sort === "oldest"} onSelect={() => ui.patch({ sort: "oldest" })} />
+            <DropdownSeparator />
+            <MenuItem
+              index={2}
+              icon={ChevronsUpDown}
+              label={groups.length && groups.every((book) => ui.expanded.includes(book.id)) ? "Collapse all" : "Expand all"}
+              onSelect={() => ui.patch({ expanded: groups.every((book) => ui.expanded.includes(book.id)) ? [] : groups.map((book) => book.id) })}
+            />
+            <MenuItem index={3} icon={Download} label="Export visible annotations" disabled={!visible.length} onSelect={() => {
               downloadAnnotations(annotationsMarkdown(visible, books), kind);
               ui.patch({ message: "Annotations exported as Markdown." });
-            }}>
-              <Download /> Export visible annotations
-            </DropdownMenuItem>
-          </DropdownMenuContent>
+            }} />
+          </DropdownContent>
         </DropdownMenu>
         <Tooltip content="New note"><Button
           variant="secondary"
@@ -220,6 +196,20 @@ export function AnnotationsPage() {
   const visible = visibleAnnotations(annotations, books, ui.book, ui.query, ui.sort);
   const groups = books.filter((b) => visible.some((a) => a.bookId === b.id));
   const expanded = ui.expanded;
+  // The annotation menu's plain actions, numbered in order for Fluid's menu.
+  const annotationActions = (a: Annotation, book: SampleBook) => [
+    ...(a.location && book.sourceId ? [{ label: "Go to passage", icon: BookOpen, onSelect: () => useWorkspace.getState().openReader(book.id, a.location) }] : []),
+    { label: a.kind === "highlight" ? "Edit highlight note" : "Edit note", icon: Pencil, onSelect: () => ui.patch({ editing: a }) },
+    { label: `Open ${noun} details`, icon: BookOpen, onSelect: () => { selectBook(book.id); router.push("/library"); } },
+    { label: "Copy quote", icon: Copy, onSelect: async () => {
+      try {
+        await navigator.clipboard.writeText(a.content);
+        ui.patch({ message: "Quote copied." });
+      } catch {
+        ui.patch({ message: "Clipboard is unavailable in this window." });
+      }
+    } },
+  ];
 
   return (
     <main aria-label="Annotations" className="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
@@ -273,7 +263,7 @@ export function AnnotationsPage() {
                         </time>
                           </TraceDescription>
                       <DropdownMenu>
-                        <DropdownMenuTrigger
+                        <DropdownTrigger
                           render={
                             <Button
                               variant="ghost"
@@ -283,82 +273,26 @@ export function AnnotationsPage() {
                           aria-label="Annotation options"
                         >
                           <MoreHorizontal />
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-[272px]">
-                          {a.location && book.sourceId && <DropdownMenuItem onClick={() => useWorkspace.getState().openReader(book.id, a.location)}><BookOpen />Go to passage</DropdownMenuItem>}
-                          <DropdownMenuItem onClick={() => ui.patch({ editing: a })}>
-                            <Pencil /> {a.kind === "highlight" ? "Edit highlight note" : "Edit note"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => {
-                              selectBook(book.id);
-                              router.push("/library");
-                            }}
-                          >
-                            <BookOpen />
-                            Open {noun} details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={async () => {
-                              try {
-                                await navigator.clipboard.writeText(a.content);
-                                ui.patch({ message: "Quote copied." });
-                              } catch {
-                                ui.patch({
-                                  message:
-                                    "Clipboard is unavailable in this window.",
-                                });
-                              }
-                            }}
-                          >
-                            <Copy />
-                            Copy quote
-                          </DropdownMenuItem>
-                          <DropdownMenuSub>
-                            <DropdownMenuSubTrigger>
-                              <Highlighter />
-                              Change highlight colour
-                            </DropdownMenuSubTrigger>
-                            <DropdownMenuSubContent>
-                              {Object.entries(annotationColors).map(
-                                ([name, color]) => (
-                                  <DropdownMenuItem
-                                    key={name}
-                                    onClick={() =>
-                                      setAnnotations((items) =>
-                                        items.map((item) =>
-                                          item.id === a.id
-                                            ? {
-                                                ...item,
-                                                color:
-                                                  name as keyof typeof annotationColors,
-                                              }
-                                            : item,
-                                        ),
-                                      )
-                                    }
-                                  >
-                                    <span
-                                      className="size-3 rounded-full"
-                                      style={{ background: color }}
-                                    />
-                                    {name}
-                                    {a.color === name && (
-                                      <Check className="ml-auto" />
-                                    )}
-                                  </DropdownMenuItem>
-                                ),
-                              )}
-                            </DropdownMenuSubContent>
-                          </DropdownMenuSub>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onClick={() => ui.patch({ deleting: a.id })}
-                          >
-                            <Trash2 />
-                            Delete annotation
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
+                        </DropdownTrigger>
+                        <DropdownContent align="end">
+                          {annotationActions(a, book).map((action, index) => <MenuItem key={action.label} index={index} {...action} />)}
+                          <DropdownSub>
+                            <DropdownSubTrigger index={annotationActions(a, book).length} icon={Highlighter} label="Change highlight colour" />
+                            <DropdownSubContent checkedIndex={Object.keys(annotationColors).indexOf(a.color ?? "")}>
+                              {Object.entries(annotationColors).map(([name, color], index) => (
+                                <MenuItem
+                                  key={name}
+                                  index={index}
+                                  label={name}
+                                  checked={a.color === name}
+                                  leading={<span aria-hidden="true" className="size-3 rounded-full" style={{ background: color }} />}
+                                  onSelect={() => setAnnotations((items) => items.map((item) => item.id === a.id ? { ...item, color: name as keyof typeof annotationColors } : item))}
+                                />
+                              ))}
+                            </DropdownSubContent>
+                          </DropdownSub>
+                          <MenuItem index={annotationActions(a, book).length + 1} icon={Trash2} label="Delete annotation" destructive onSelect={() => ui.patch({ deleting: a.id })} />
+                        </DropdownContent>
                       </DropdownMenu>
                           </span>
                         </TraceLine>

@@ -7,14 +7,8 @@ import { useRouter } from "next/navigation";
 import { useAccount } from "@/features/profile/stores/account-store";
 import { useReadingTitles } from "@/features/profile/model/reading-titles";
 import { ReaderAvatar } from "./reader-avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownSeparator } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -46,7 +40,7 @@ export function NavProfile() {
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu>
-            <DropdownMenuTrigger
+            <DropdownTrigger
               aria-label={`${profile.name}, ${activeTitle}`}
               render={
                 <SidebarMenuButton
@@ -64,52 +58,27 @@ export function NavProfile() {
                 </span>
               </div>
               <ChevronsUpDownIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              className="w-56 max-w-[calc(100vw-1rem)]"
+            </DropdownTrigger>
+            <DropdownContent
+              className="w-64"
               side={isMobile ? "top" : "right"}
               align="end"
               sideOffset={8}
             >
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  className="p-0 font-normal"
-                  aria-label="Open profile"
-                  onClick={() => navigate("/profile")}
-                >
-                  <div className="flex min-w-0 w-full items-center gap-3 px-2 py-2">
-                    <ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {profile.name}
-                      </p>
-                      <p className="truncate text-[11px] leading-[18px] text-muted-foreground">
-                        {activeTitle}
-                      </p>
-                    </div>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => navigate("/reading-titles")}>
-                  <TrophyIcon />
-                  Reading titles
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setBackupOpen(true)}>
-                  <ArchiveRestoreIcon />
-                  Back up &amp; restore
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setShortcutsOpen(true)}>
-                  <KeyboardIcon />
-                  Keyboard shortcuts
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate("/settings")}>
-                  <SettingsIcon />
-                  Settings
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
+              {/* Fluid's rows hold a label and an icon, so the profile row's avatar rides in `leading`. */}
+              <MenuItem
+                index={0}
+                label={profile.name}
+                aria-label={`Open profile: ${profile.name}, ${activeTitle}`}
+                leading={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={20} />}
+                onSelect={() => navigate("/profile")}
+              />
+              <DropdownSeparator />
+              <MenuItem index={1} icon={TrophyIcon} label="Reading titles" onSelect={() => navigate("/reading-titles")} />
+              <MenuItem index={2} icon={ArchiveRestoreIcon} label="Back up & restore" onSelect={() => setBackupOpen(true)} />
+              <MenuItem index={3} icon={KeyboardIcon} label="Keyboard shortcuts" onSelect={() => setShortcutsOpen(true)} />
+              <MenuItem index={4} icon={SettingsIcon} label="Settings" onSelect={() => navigate("/settings")} />
+            </DropdownContent>
           </DropdownMenu>
         </SidebarMenuItem>
       </SidebarMenu>

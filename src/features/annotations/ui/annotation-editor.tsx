@@ -28,13 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownContent, DropdownTrigger } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 export function AnnotationEditor({
   annotation,
@@ -136,7 +131,7 @@ export function AnnotationEditor({
                 {noun === "comic" ? "Comic" : "Book"}
               </span>
               <DropdownMenu>
-                <DropdownMenuTrigger
+                <DropdownTrigger
                   render={
                     <Button
                       variant="tertiary"
@@ -149,19 +144,12 @@ export function AnnotationEditor({
                     {selectedBook?.title ?? `Choose a ${noun}`}
                   </span>
                   <ChevronDownIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-[264px]">
-                  <DropdownMenuRadioGroup
-                    value={bookId}
-                    onValueChange={setBookId}
-                  >
-                    {books.map((book) => (
-                      <DropdownMenuRadioItem key={book.id} value={book.id}>
-                        {book.title}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
+                </DropdownTrigger>
+                <DropdownContent checkedIndex={books.findIndex((book) => book.id === bookId)}>
+                  {books.map((book, index) => (
+                    <MenuItem key={book.id} index={index} label={book.title} checked={book.id === bookId} onSelect={() => setBookId(book.id)} />
+                  ))}
+                </DropdownContent>
               </DropdownMenu>
             </div>
           )}
