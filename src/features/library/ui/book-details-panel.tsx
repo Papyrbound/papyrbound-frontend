@@ -9,8 +9,7 @@ import { BookOpen, Heart, FolderPlus, Pencil, Trash2, Bookmark, Check, Copy, Mor
 import { toast } from "sonner";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
 import { Badge } from "@/shared/ui/badge";
-import { duration, fileSize, readingTotals, relativeDay, shortDate } from "../model/book-facts";
-import { useFileSize } from "../model/use-file-size";
+import { readingTotals, relativeDay, shortDate } from "../model/book-facts";
 
 import { useWorkspace } from "@/app-shell/workspace-store";
 
@@ -97,7 +96,6 @@ export function BookDetailsPanel({
   const itemLabel = kind === "comics" ? "Comic" : "Book";
   const activeCollections = collections.filter((collection) => (collection.kind ?? "books") === kind);
 
-  const size = useFileSize(book);
   if (!book) return null;
 
   const favourite = lists
@@ -172,7 +170,6 @@ export function BookDetailsPanel({
       <h3 className={detailPanelHeadingClassName}>Reading</h3>
       {rows([
         ["Last read", lastRead ? relativeDay(lastRead) : "Not opened"],
-        ["Time spent", totals.seconds ? duration(totals.seconds) : "—"],
         ["Started", totals.started ? shortDate(totals.started) : "—"],
         [kind === "comics" ? "Bookmarks" : "Highlights", highlightCount || noteCount ? `${highlightCount}${noteCount ? ` · ${noteCount} note${noteCount === 1 ? "" : "s"}` : ""}` : "None"],
       ])}
@@ -180,7 +177,6 @@ export function BookDetailsPanel({
       <h3 className={detailPanelHeadingClassName}>File</h3>
       {rows([
         ["Format", book.format ?? (kind === "comics" ? "CBZ" : "EPUB")],
-        ["Size", size ? fileSize(size) : "—"],
         ["Pages", book.pages ? book.pages.toLocaleString() : "—"],
         ["Added", book.addedAt ? shortDate(book.addedAt) : "—"],
         ["Location", hasFile ? (

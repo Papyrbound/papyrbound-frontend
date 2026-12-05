@@ -19,25 +19,8 @@ export function shortDate(iso: string, now = new Date()) {
   return date.toLocaleDateString(undefined, { month: "short", day: "numeric", ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}) });
 }
 
-/** "3h 12m", "45m", or "Under a minute". */
-export function duration(seconds: number) {
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return "Under a minute";
-  const hours = Math.floor(minutes / 60);
-  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
-}
-
-/** "2.4 MB", "640 KB". */
-export function fileSize(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-/** A title's total reading time and the day its first session began. */
+/** The day a title's first reading session began. */
 export function readingTotals(sessions: ReadingSession[], bookId: string) {
   const own = sessions.filter((session) => session.bookId === bookId);
-  return {
-    seconds: own.reduce((total, session) => total + session.seconds, 0),
-    started: own.map((session) => session.date).sort()[0],
-  };
+  return { started: own.map((session) => session.date).sort()[0] };
 }
