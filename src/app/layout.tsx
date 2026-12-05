@@ -13,6 +13,7 @@ import { ReaderHost } from "@/features/reader/ui/reader-host";
 import { FileImportHost } from "@/features/library/ui/file-import-host";
 import { SidebarInset, SidebarProvider } from "@/shared/ui/sidebar";
 import { cn } from "@/shared/lib/utils";
+import { FluidProvider } from "@/shared/lib/fluid-provider";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <NativeContextMenuGuard />
+        {/* Fluid Functionalism settings for every component: rounded corners, default size, Lucide icons. */}
+        <FluidProvider shape="rounded">
         <AppearanceProvider>
           <ReadingMotionProvider>
             <ReadingListsProvider>
@@ -61,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </ReadingListsProvider>
           </ReadingMotionProvider>
         </AppearanceProvider>
+        </FluidProvider>
       </body>
     </html>
   );
