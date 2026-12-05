@@ -138,7 +138,8 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
     <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+      {/* Part of the window's title bar: its empty space drags the window. */}
+      <SidebarHeader data-tauri-drag-region>
         {/* Fluid's sidebar-app header: the brand row, then search as the list's first row. */}
         <SidebarMenu aria-label="Papyrbound">
           <SidebarMenuItem>

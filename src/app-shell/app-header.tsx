@@ -1,5 +1,6 @@
 "use client";
 
+import { WindowControls } from "./window-controls";
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -121,7 +122,10 @@ export function AppHeader() {
     pathname === "/collections";
   const hasPanel = gallery;
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4 md:border-b-0">
+    // The desktop window has no native title bar: this bar is it. Its empty
+    // space drags the window (double-click maximises) and the window's
+    // buttons sit at its right edge.
+    <header data-tauri-drag-region className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4 md:border-b-0">
       <SidebarTrigger className="mr-3 text-muted-foreground md:hidden" />
       <div className="mr-3 hidden items-center gap-1 md:flex">
         <Tooltip content="Go back"><Button
@@ -194,6 +198,7 @@ export function AppHeader() {
           </Button></Tooltip>
         )}
       </div>
+      <WindowControls className="-mr-4 ml-3 self-stretch" />
     </header>
   );
 }
