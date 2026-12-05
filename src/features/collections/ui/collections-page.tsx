@@ -78,7 +78,7 @@ import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, Dropdown
 import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
 import { MenuItem } from "@/shared/ui/menu-item";
 
-const useCollectionUI = create<{
+export const useCollectionUI = create<{
   selected: string | null;
   editor: Collection | "new" | null;
   deleting: Collection | null;

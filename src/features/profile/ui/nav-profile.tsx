@@ -7,19 +7,14 @@ import { useRouter } from "next/navigation";
 import { useAccount } from "@/features/profile/stores/account-store";
 import { useReadingTitles } from "@/features/profile/model/reading-titles";
 import { ReaderAvatar } from "./reader-avatar";
-import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownSeparator } from "@/shared/ui/dropdown";
+import { DropdownSeparator } from "@/shared/ui/dropdown";
+import { SidebarUserFooter } from "@/shared/ui/sidebar-user-footer";
 import { MenuItem } from "@/shared/ui/menu-item";
 import { useSettingsUI } from "../stores/settings-ui-store";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/shared/ui/sidebar";
+import { useSidebar } from "@/shared/ui/sidebar";
 import {
   ArchiveRestoreIcon,
   KeyboardIcon,
-  ChevronsUpDownIcon,
   SettingsIcon,
   TrophyIcon,
 } from "lucide-react";
@@ -29,7 +24,7 @@ export function NavProfile() {
   const [shortcutsOpen, setShortcutsOpen] = useLocalUIState(false);
   const { profile } = useAccount();
   const { activeTitle } = useReadingTitles();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { setOpenMobile } = useSidebar();
   const router = useRouter();
   function navigate(path: string) {
     setOpenMobile(false);
@@ -38,50 +33,28 @@ export function NavProfile() {
 
   return (
     <>
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <DropdownMenu>
-            <DropdownTrigger
-              aria-label={`${profile.name}, ${activeTitle}`}
-              render={
-                <SidebarMenuButton
-                  size="lg"
-                  className="gap-3 px-2 aria-expanded:bg-hover"
-                />
-              }
-            >
-              <ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={28} />
-              <div className="grid min-w-0 flex-1 text-left text-[13px] leading-[22px] group-data-[collapsible=icon]:hidden">
-                <span className="truncate font-normal">{profile.name}</span>
-                <span className="truncate text-[11px] leading-[18px] text-muted-foreground">
-                  {activeTitle}
-                </span>
-              </div>
-              <ChevronsUpDownIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
-            </DropdownTrigger>
-            <DropdownContent
-              className="w-64"
-              side={isMobile ? "top" : "right"}
-              align="end"
-              sideOffset={8}
-            >
-              {/* Fluid's rows hold a label and an icon, so the profile row's avatar rides in `leading`. */}
-              <MenuItem
-                index={0}
-                label={profile.name}
-                aria-label={`Open profile: ${profile.name}, ${activeTitle}`}
-                leading={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={20} />}
-                onSelect={() => navigate("/profile")}
-              />
-              <DropdownSeparator />
-              <MenuItem index={1} icon={TrophyIcon} label="Reading titles" onSelect={() => navigate("/reading-titles")} />
-              <MenuItem index={2} icon={ArchiveRestoreIcon} label="Back up & restore" onSelect={() => setBackupOpen(true)} />
-              <MenuItem index={3} icon={KeyboardIcon} label="Keyboard shortcuts" onSelect={() => setShortcutsOpen(true)} />
-              <MenuItem index={4} icon={SettingsIcon} label="Settings" onSelect={() => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); }} />
-            </DropdownContent>
-          </DropdownMenu>
-        </SidebarMenuItem>
-      </SidebarMenu>
+      {/* Fluid's sidebar-user-footer: a 20px avatar on the rows' icon axis and
+          a menu that opens upward on the sidebar's menu grid. */}
+      <SidebarUserFooter
+        name={<span title={`${profile.name}, ${activeTitle}`}>{profile.name}</span>}
+        avatar={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={20} />}
+        menu={
+          <>
+            <MenuItem
+              index={0}
+              label={profile.name}
+              aria-label={`Open profile: ${profile.name}, ${activeTitle}`}
+              leading={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={20} />}
+              onSelect={() => navigate("/profile")}
+            />
+            <DropdownSeparator />
+            <MenuItem index={1} icon={TrophyIcon} label="Reading titles" onSelect={() => navigate("/reading-titles")} />
+            <MenuItem index={2} icon={ArchiveRestoreIcon} label="Back up & restore" onSelect={() => setBackupOpen(true)} />
+            <MenuItem index={3} icon={KeyboardIcon} label="Keyboard shortcuts" onSelect={() => setShortcutsOpen(true)} />
+            <MenuItem index={4} icon={SettingsIcon} label="Settings" onSelect={() => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); }} />
+          </>
+        }
+      />
       {backupOpen && <BackupRestoreDialog onClose={() => setBackupOpen(false)} />}
       {shortcutsOpen && <KeyboardShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
     </>
