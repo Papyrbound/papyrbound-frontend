@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import type { ReactNode } from "react";
 import { fileLocation } from "../model/file-location";
 import { demoFile } from "../model/demo-data";
@@ -219,11 +220,8 @@ export function BookDetailsPanel({
   return (
     <>
       {panelOpen && (
-        <aside
-          aria-label={`${itemLabel} details`}
-          className="hidden w-80 shrink-0 self-stretch overflow-y-auto bg-card px-6 pb-8 pt-10 lg:block"
-        >
-          <div>{body}</div>
+        <aside aria-label={`${itemLabel} details`} className="hidden w-80 shrink-0 self-stretch bg-card lg:block">
+          <ScrollArea className="h-full" viewportClassName="px-6 pb-8 pt-10">{body}</ScrollArea>
         </aside>
       )}
 

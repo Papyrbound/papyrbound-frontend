@@ -1,3 +1,4 @@
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import type { Metadata } from "next";
 import { AppHeader } from "@/app-shell/app-header";
 import { AppSidebar } from "@/app-shell/app-sidebar";
@@ -51,7 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                         <AppHeader />
                         {/* Pages sit on a raised canvas inside the shell on wider windows. */}
                         <div className="flex min-w-0 flex-1 flex-col bg-background md:mb-2 md:mr-2 md:overflow-hidden md:rounded-xl md:shadow-raised">
-                          {children}
+                          {/* Pages that don't scroll a region of their own scroll here, under the same quiet Fluid scrollbar. */}
+                          <ScrollArea className="min-h-0 flex-1 md:h-(--content-height) md:flex-none">{children}</ScrollArea>
                         </div>
                       </SidebarInset>
                       <Toaster />

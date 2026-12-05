@@ -1,4 +1,5 @@
 "use client";
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import { removeCollection } from "@/features/library/model/undo-actions";
 import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 
@@ -364,9 +365,9 @@ export function CollectionsPage() {
 
   return (
     <>
-      <div className="flex h-(--content-height) min-h-0">
+      <div className="flex h-(--content-height) min-h-0 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+          <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
             {opened ? (
               <>
                 <BookGallery
@@ -486,7 +487,7 @@ export function CollectionsPage() {
                 )}
               </>
             )}
-          </div>
+          </ScrollArea>
           <ShelfStatusBar
             label={
               opened
@@ -509,7 +510,8 @@ export function CollectionsPage() {
         ) : (
           panelOpen &&
           selected && (
-            <aside className="hidden w-80 shrink-0 overflow-y-auto bg-card px-6 pb-10 pt-8 lg:block">
+            <aside className="hidden w-80 shrink-0 bg-card lg:block">
+              <ScrollArea className="h-full" viewportClassName="px-6 pb-10 pt-8">
               <div className="mx-auto w-fit">
                 <CollectionStack collection={selected} panel />
               </div>
@@ -538,6 +540,7 @@ export function CollectionsPage() {
               </dl>
               <h3 className={detailPanelHeadingClassName}>Actions</h3>
               {actions}
+              </ScrollArea>
             </aside>
           )
         )}

@@ -1,4 +1,5 @@
 "use client";
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { BookGallery } from "./book-gallery";
@@ -21,16 +22,16 @@ export function LibraryPage() {
             : true,
     ), sort);
   return (
-    <div className="flex h-(--content-height) min-h-0">
+    <div className="flex h-(--content-height) min-h-0 overflow-hidden">
       <main className="flex min-w-0 flex-1 flex-col" aria-label="Library">
-        <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
           <BookGallery
             books={visible}
             emptyMessage={books.length ? `Try another filter to find your ${plural}.` : `Import your first ${noun} to keep your reading in one place.`}
             emptyTitle={books.length ? `No matching ${plural}` : `Your ${noun} library starts here`}
             emptyAction={books.length && filter !== "all" ? <Button variant="secondary" onClick={() => setFilter("all")}>Clear filters</Button> : <AddBookDialog />}
           />
-        </div>
+        </ScrollArea>
         <ShelfStatusBar label={`Library / ${filter === "reading" ? "Currently reading" : filter === "new" ? `Unread ${plural}` : filter === "finished" ? `Finished ${plural}` : `All ${plural}`}`} count={visible.length} total={books.length} unit={noun} coverSize />
       </main>
       <BookDetailsPanel scope={visible} />
