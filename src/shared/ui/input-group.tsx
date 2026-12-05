@@ -228,7 +228,7 @@ const InputField = forwardRef<HTMLDivElement, InputFieldProps>(
           {Icon && (
             <Icon
               size={sizeClasses.icon}
-              strokeWidth={labelActive ? 2 : 1.5}
+              strokeWidth={labelActive ? 2 : 1.75}
               className={cn(
                 "shrink-0 transition-[color,stroke-width] duration-80",
                 labelActive

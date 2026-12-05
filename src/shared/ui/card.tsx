@@ -499,7 +499,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
                 shape.button
               )}
             >
-              <XIcon size={compact ? 13 : 15} strokeWidth={1.5} />
+              <XIcon size={compact ? 13 : 15} strokeWidth={1.75} />
             </button>
           )}
         </div>
@@ -775,7 +775,7 @@ function CardMedia({ logo, logoAlt, icon: Icon, size = 22, className }: CardMedi
           wrap
         )}
       >
-        <Icon size={compact ? 16 : 18} strokeWidth={1.5} className="text-muted-foreground" />
+        <Icon size={compact ? 16 : 18} strokeWidth={1.75} className="text-muted-foreground" />
       </span>
     );
   }
@@ -869,7 +869,7 @@ function CardFeature({ icon: Icon, title, description }: CardFeatureProps) {
       {Icon && (
         <Icon
           size={sizeClasses.icon}
-          strokeWidth={1.5}
+          strokeWidth={1.75}
           className="mt-0.5 shrink-0 text-muted-foreground"
         />
       )}
@@ -943,14 +943,14 @@ function CardButton({
   const glyph = Icon ? (
     <Icon
       size={compact ? 12 : 14}
-      strokeWidth={1.5}
+      strokeWidth={1.75}
       className="shrink-0 transition-[stroke-width] duration-80 group-hover/action:stroke-[2]"
     />
   ) : null;
   const externalGlyph = external ? (
     <ArrowRight
       size={13}
-      strokeWidth={1.5}
+      strokeWidth={1.75}
       className="shrink-0 -rotate-45 transition-[stroke-width] duration-80 group-hover/action:stroke-[2]"
     />
   ) : null;

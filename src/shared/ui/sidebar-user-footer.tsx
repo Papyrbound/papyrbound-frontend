@@ -63,7 +63,7 @@ export function SidebarUserFooter({
                 <span className="ml-auto -mr-0.5 flex size-6 shrink-0 items-center justify-center">
                   <ChevronsUpDown
                     size={iconSize}
-                    strokeWidth={1.5}
+                    strokeWidth={1.75}
                     className="text-muted-foreground"
                   />
                 </span>

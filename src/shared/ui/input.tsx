@@ -123,7 +123,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <span data-slot="input-file" className="relative block w-full min-w-0">
           <FileIcon
             size={sizeClasses.icon}
-            strokeWidth={1.5}
+            strokeWidth={1.75}
             aria-hidden
             className={cn(
               "pointer-events-none absolute top-1/2 -translate-y-1/2 transition-colors duration-80",
@@ -157,7 +157,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             )}
             style={{ borderRadius: stepRadius }}
           >
-            <Icon size={sizeClasses.icon} strokeWidth={1.5} aria-hidden />
+            <Icon size={sizeClasses.icon} strokeWidth={1.75} aria-hidden />
           </button>
         );
       };

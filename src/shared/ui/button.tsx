@@ -296,7 +296,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                       cy="8"
                       r="6.25"
                       stroke="currentColor"
-                      strokeWidth="1.5"
+                      strokeWidth="1.75"
                       strokeLinecap="round"
                       pathLength="100"
                       transform="rotate(-90 8 8)"
@@ -307,7 +307,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               </span>
             </>
           ) : isIconOnly ? (
-            <span className="[&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]">
+            <span className="[&_svg]:stroke-[1.75] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]">
               {label}
             </span>
           ) : (
@@ -315,7 +315,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               {LeadingIcon && (
                 <LeadingIcon
                   size={iconSize}
-                  strokeWidth={1.5}
+                  strokeWidth={1.75}
                   className="transition-[stroke-width] duration-80 group-hover:stroke-[2]"
                 />
               )}
@@ -334,7 +334,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               {TrailingIcon && (
                 <TrailingIcon
                   size={iconSize}
-                  strokeWidth={1.5}
+                  strokeWidth={1.75}
                   className="transition-[stroke-width] duration-80 group-hover:stroke-[2]"
                 />
               )}
