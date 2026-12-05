@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { fileLocation } from "../model/file-location";
+import { demoFile } from "../model/demo-data";
 import Link from "next/link";
 
 import {
@@ -171,7 +172,7 @@ export function BookDetailsPanel({
           <div className="space-y-0.5 py-1">
           <dt className="text-muted-foreground">File location</dt>
           <dd className="min-w-0">
-            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <Tooltip content={fileLocation(book)}>
+            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : demoFile(book) ? "Demo file, included" : "Demo title, no file"}</span> : <Tooltip content={fileLocation(book)}>
               <span tabIndex={0} className="block rounded-sm font-mono text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {fileLocation(book)}
               </span>

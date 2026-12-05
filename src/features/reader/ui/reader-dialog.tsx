@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties } f
 import { Minus, Plus, X, GalleryHorizontalEnd, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import { getImportedFile } from "@/features/library/model/import-storage";
+import { demoFile } from "@/features/library/model/demo-data";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
@@ -41,13 +42,20 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
   const surface = readerSurface(kind === "books" ? page : "Dark", preferences);
   const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const id = book.id;
-  const imported = !!book.sourceId;
+  const sample = demoFile(book);
+  const imported = !!book.sourceId || !!sample;
   useEffect(() => {
     if (!imported) return;
     let active = true;
     let owned: ReaderArchive | undefined;
     void (async () => {
-      owned = kind === "comics" ? await openStoredComic(id) : undefined;
+      // A demo title reads its bundled sample file.
+      if (sample) {
+        const response = await fetch(sample);
+        if (!response.ok) throw new Error("The demo file could not be loaded.");
+        owned = await openReaderArchive(new File([await response.blob()], sample.split("/").pop()!), kind);
+      }
+      if (!owned && kind === "comics") owned = await openStoredComic(id);
       if (!owned) {
         const file = await getImportedFile(id);
         if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
@@ -56,7 +64,7 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
       if (active) setArchive(owned); else owned.destroy();
     })().catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "This file could not be opened."); });
     return () => { active = false; owned?.destroy(); };
-  }, [id, imported, kind, setArchive, setError]);
+  }, [id, imported, sample, kind, setArchive, setError]);
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent showCloseButton={false} className={`grid min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden border-0 p-0 transition-[width,height,border-radius] duration-200 sm:max-w-none ${fullView ? "h-dvh w-dvw rounded-none" : "h-[min(90dvh,960px)] w-[min(94dvw,1500px)] rounded-dialog ring-1 ring-soft-border"}`} data-reader-open="true" data-reader-full-view={fullView ? "true" : "false"} style={{ backgroundColor: chromeStyle.backgroundColor }}>
       <div className="absolute right-2 top-1 z-10 flex gap-1 rounded-control" style={chromeStyle}>
