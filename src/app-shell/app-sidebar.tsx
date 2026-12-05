@@ -25,7 +25,6 @@ import {
   SidebarGroupLabel,
   SidebarGroupActions,
   SidebarGroupAction,
-  SidebarMenuBadge,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
@@ -35,8 +34,6 @@ import {
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { Tabs, TabsItem } from "@/shared/ui/tabs";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
-import { useAnnotations } from "@/features/annotations/stores/annotations-store";
-import { useCollections } from "@/features/collections/stores/collections-store";
 import { useCollectionUI } from "@/features/collections/ui/collections-page";
 import { Tooltip } from "@/shared/ui/tooltip";
 
@@ -59,33 +56,15 @@ const shelves = [
     icon: CircleCheck,
   },
 ];
-/** Counts for the rows' badges, scoped to the active library like the pages they open. */
-function useCounts() {
-  const { books, lists, kind } = useActiveLibrary();
-  const annotations = useAnnotations((state) => state.annotations);
-  const collections = useCollections((state) => state.collections);
-  const ids = new Set(books.map((book) => book.id));
-  const inList = (id: string) => books.filter((book) => lists.find((list) => list.id === id)?.bookIds?.includes(book.id)).length;
-  return {
-    "/library": books.length,
-    "/annotations": annotations.filter((a) => ids.has(a.bookId)).length,
-    "/reading-lists?list=favourites": inList("favourites"),
-    "/collections": collections.filter((c) => (c.kind ?? "books") === kind).length,
-    "/reading-lists?list=want-to-read": inList("want-to-read"),
-    "/reading-lists?list=completed": inList("completed"),
-  } as Record<string, number>;
-}
-
 function Navigation() {
   const labels = useSettingsUI((s) => s.labels);
   const { kind } = useActiveLibrary();
-  const counts = useCounts();
   const path = usePathname();
   const search = useSearchParams();
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
   // Fluid's menu: one highlight slides between rows on hover, and the
-  // current page's row keeps its own background. Counts ride as badges.
+  // current page's row keeps its own background.
   function links(items: typeof navigation) {
     return (
       <SidebarMenu>
@@ -98,7 +77,6 @@ function Navigation() {
             >
               {labels ? label : <span className="sr-only">{label}</span>}
             </SidebarMenuButton>
-            {labels && !!counts[href] && <SidebarMenuBadge>{counts[href]}</SidebarMenuBadge>}
           </SidebarMenuItem>
         ))}
       </SidebarMenu>
