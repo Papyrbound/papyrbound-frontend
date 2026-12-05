@@ -20,6 +20,8 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
@@ -55,25 +57,19 @@ function Navigation() {
   const path = usePathname();
   const search = useSearchParams();
   const { setOpenMobile } = useSidebar();
+  // Fluid's menu: one highlight slides between rows on hover, and the
+  // current page's row keeps its own background.
   function links(items: typeof navigation) {
     return (
       <SidebarMenu>
-        {items.map(({ label, href, icon: Icon }) => (
+        {items.map(({ label, href, icon }) => (
           <SidebarMenuItem key={href}>
             <SidebarMenuButton
-              className={`h-9 gap-3 rounded-lg px-2 text-sm leading-5 ${labels ? "" : "[&>span]:sr-only"}`}
-              isActive={
-                href.includes("?")
-                  ? path + "?" + search.toString() === href
-                  : path === href
-              }
+              icon={icon}
+              isActive={href.includes("?") ? path + "?" + search.toString() === href : path === href}
               render={<Link href={href} onClick={() => setOpenMobile(false)} />}
             >
-              <Icon
-                className="size-[18px] text-current"
-                strokeWidth={1.75}
-              />
-              <span>{label}</span>
+              {labels ? label : <span className="sr-only">{label}</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
@@ -82,18 +78,13 @@ function Navigation() {
   }
   return (
     <>
-      <div className="px-3">{links(navigation.filter(item => kind === "books" || item.href !== "/annotations"))}</div>
-      <div className="mt-6 px-3">
-        <div className="mb-1 flex h-7 items-center px-2">
-          <Link
-            href="/reading-lists"
-            className="text-xs font-medium leading-5 text-muted-foreground hover:text-foreground"
-          >
-            Shelves
-          </Link>
-        </div>
+      <SidebarGroup>
+        {links(navigation.filter((item) => kind === "books" || item.href !== "/annotations"))}
+      </SidebarGroup>
+      <SidebarGroup>
+        <SidebarGroupLabel render={<Link href="/reading-lists" onClick={() => setOpenMobile(false)} />}>Shelves</SidebarGroupLabel>
         {links(shelves)}
-      </div>
+      </SidebarGroup>
     </>
   );
 }
@@ -101,8 +92,8 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const libraryKind = useWorkspace((state) => state.libraryKind);
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
-    <Sidebar collapsible="offcanvas" className="group-data-[side=left]:border-r-0" {...props}>
-      <SidebarHeader className="gap-4 px-3 pb-0 pt-4">
+    <Sidebar collapsible="offcanvas" {...props}>
+      <SidebarHeader className="gap-3">
         <Link href="/" className="h-8 px-2 text-lg font-semibold leading-8">
           Papyrbound
         </Link>
@@ -119,12 +110,12 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <TabsItem index={1} icon={PanelsTopLeft} label="Comics" />
         </Tabs>
       </SidebarHeader>
-      <SidebarContent className="gap-0 pt-4">
+      <SidebarContent>
         <Suspense>
           <Navigation />
         </Suspense>
       </SidebarContent>
-      <SidebarFooter className="px-5 pb-5 pt-3">
+      <SidebarFooter>
         <NavProfile />
       </SidebarFooter>
     </Sidebar>
