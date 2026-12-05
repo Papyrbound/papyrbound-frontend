@@ -1,26 +1,30 @@
 "use client";
 import { Suspense, type ComponentProps } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
   BookCopy,
   PanelsTopLeft,
-  ChevronsUpDown,
   Library,
   Highlighter,
   Heart,
   Folder,
   Bookmark,
   CircleCheck,
+  Plus,
 } from "lucide-react";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { NavProfile } from "@/features/profile/ui/nav-profile";
-import { BookSearchDialog } from "@/features/home/ui/book-search-dialog";
+import { BookSearchButton } from "@/features/home/ui/book-search-dialog";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupActions,
+  SidebarGroupAction,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
@@ -28,15 +32,10 @@ import {
   useSidebar,
 } from "@/shared/ui/sidebar";
 import { useWorkspace } from "@/app-shell/workspace-store";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-} from "@/shared/ui/dropdown-menu";
-import { Button } from "@/shared/ui/button";
+import { Tabs, TabsItem } from "@/shared/ui/tabs";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
+import { useCollectionUI } from "@/features/collections/ui/collections-page";
+import { Tooltip } from "@/shared/ui/tooltip";
 
 const navigation = [
   { label: "Reading Now", href: "/", icon: BookOpen },
@@ -62,26 +61,21 @@ function Navigation() {
   const { kind } = useActiveLibrary();
   const path = usePathname();
   const search = useSearchParams();
+  const router = useRouter();
   const { setOpenMobile } = useSidebar();
+  // Fluid's menu: one highlight slides between rows on hover, and the
+  // current page's row keeps its own background.
   function links(items: typeof navigation) {
     return (
       <SidebarMenu>
-        {items.map(({ label, href, icon: Icon }) => (
+        {items.map(({ label, href, icon }) => (
           <SidebarMenuItem key={href}>
             <SidebarMenuButton
-              className={`h-8 rounded-selection px-3 text-[13px] leading-4 ${labels ? "" : "[&>span]:sr-only"}`}
-              isActive={
-                href.includes("?")
-                  ? path + "?" + search.toString() === href
-                  : path === href
-              }
+              icon={icon}
+              isActive={href.includes("?") ? path + "?" + search.toString() === href : path === href}
               render={<Link href={href} onClick={() => setOpenMobile(false)} />}
             >
-              <Icon
-                className="size-4 text-current"
-                strokeWidth={1.75}
-              />
-              <span>{label}</span>
+              {labels ? label : <span className="sr-only">{label}</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
@@ -90,18 +84,29 @@ function Navigation() {
   }
   return (
     <>
-      <div className="px-3">{links(navigation.filter(item => kind === "books" || item.href !== "/annotations"))}</div>
-      <div className="mt-6 px-3">
-        <div className="mb-3 flex h-5 items-center justify-between px-2">
-          <Link
-            href="/reading-lists"
-            className="text-[11px] leading-5 text-muted-foreground hover:text-foreground"
-          >
-            Shelves
-          </Link>
-        </div>
+      {/* Fluid's sidebar-app sections: each collapses from its label. */}
+      <SidebarGroup collapsible>
+        <SidebarGroupLabel>Read</SidebarGroupLabel>
+        {links(navigation.filter((item) => kind === "books" || item.href !== "/annotations"))}
+      </SidebarGroup>
+      <SidebarGroup collapsible>
+        <SidebarGroupLabel>Shelves</SidebarGroupLabel>
+        <SidebarGroupActions>
+          <Tooltip content="New collection" side="top">
+            <SidebarGroupAction
+              aria-label="New collection"
+              onClick={() => {
+                setOpenMobile(false);
+                router.push("/collections");
+                useCollectionUI.getState().patch({ editor: "new" });
+              }}
+            >
+              <Plus />
+            </SidebarGroupAction>
+          </Tooltip>
+        </SidebarGroupActions>
         {links(shelves)}
-      </div>
+      </SidebarGroup>
     </>
   );
 }
@@ -109,71 +114,29 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const libraryKind = useWorkspace((state) => state.libraryKind);
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
-    <Sidebar collapsible="offcanvas" className="group-data-[side=left]:border-r-0" {...props}>
-      <SidebarHeader className="gap-4 px-3 pb-0 pt-4">
-        <Link href="/" className="h-8 px-2 text-lg font-semibold leading-8">
-          Papyrbound
-        </Link>
-        <BookSearchDialog />
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={`Library type: ${libraryKind === "books" ? "Books" : "Comics"}`}
-            render={
-              // A switcher is a plain label with a chevron, so it never looks like the current page.
-              <Button
-                variant="ghost"
-                className="-mt-1 h-9 w-full justify-start gap-2.5 rounded-lg px-2 text-[13px] font-medium hover:bg-sidebar-accent aria-expanded:bg-sidebar-accent [&>svg]:opacity-55 [&>svg]:transition-opacity hover:[&>svg]:opacity-100 focus-visible:[&>svg]:opacity-100 aria-expanded:[&>svg]:opacity-100"
-              />
-            }
-          >
-            {libraryKind === "books" ? (
-              <BookCopy aria-hidden="true" strokeWidth={1.75} />
-            ) : (
-              <PanelsTopLeft aria-hidden="true" strokeWidth={1.75} />
-            )}
-            {libraryKind === "books" ? "Books" : "Comics"}
-            <ChevronsUpDown
-              aria-hidden="true"
-              className="ml-auto size-3.5 text-current"
-            />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            className="w-[var(--anchor-width)]"
-          >
-            <DropdownMenuRadioGroup
-              value={libraryKind}
-              onValueChange={(value) => {
-                if (value === "books" || value === "comics")
-                  setLibraryKind(value);
-              }}
-            >
-              <DropdownMenuRadioItem value="books" closeOnClick>
-                <BookCopy
-                  aria-hidden="true"
-                  className="text-current"
-                  strokeWidth={1.75}
-                />
-                Books
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="comics" closeOnClick>
-                <PanelsTopLeft
-                  aria-hidden="true"
-                  className="text-current"
-                  strokeWidth={1.75}
-                />
-                Comics
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
+    <Sidebar collapsible="offcanvas" rail={false} {...props}>
+      <SidebarHeader>
+        {/* Search leads the sidebar, then the Books/Comics switch. */}
+        <BookSearchButton />
+        {/* Changed a bit: your Books/Comics switch keeps Fluid's active-label tabs. */}
+        <Tabs
+          aria-label="Library type"
+          activeLabel
+          size="compact"
+          selectedIndex={libraryKind === "books" ? 0 : 1}
+          onSelect={(index) => setLibraryKind(index === 0 ? "books" : "comics")}
+          className="mt-1"
+        >
+          <TabsItem index={0} icon={BookCopy} label="Books" />
+          <TabsItem index={1} icon={PanelsTopLeft} label="Comics" />
+        </Tabs>
       </SidebarHeader>
-      <SidebarContent className="gap-0 pt-4">
+      <SidebarContent>
         <Suspense>
           <Navigation />
         </Suspense>
       </SidebarContent>
-      <SidebarFooter className="px-5 pb-5 pt-3">
+      <SidebarFooter>
         <NavProfile />
       </SidebarFooter>
     </Sidebar>

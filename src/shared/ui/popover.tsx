@@ -2,10 +2,49 @@
 
 import * as React from "react"
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
-import { cn } from "cn"
+import { cn } from "@/shared/lib/utils"
+import { Elevated } from "@/shared/lib/elevated"
+import { PopupShield, popupMotionClass } from "@/shared/lib/popup"
+import { usePopupShape } from "@/shared/lib/shape-context"
+import { typeClass } from "@/shared/lib/type-scale"
 
-function Popover({ ...props }: PopoverPrimitive.Root.Props) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />
+// A popover built from Fluid Functionalism's popup parts, so it opens, sits
+// and closes like the dropdown, select and combobox: the same raised surface
+// (Elevated, two steps above whatever it opens over), the shape system's
+// popup corners, the side-aware 4px slide, and the clear shield under it.
+// The shield is what makes any press outside close it, including presses on
+// content Base UI cannot hear, such as a reader's book page inside an iframe.
+
+function Popover({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  shield = true,
+  children,
+  ...props
+}: PopoverPrimitive.Root.Props & {
+  /** Lay Fluid's clear shield under the open popover. Turn it off for a
+   *  transient bar that must leave the page live, such as a reader's
+   *  selection actions; that popover then closes itself. @default true */
+  shield?: boolean
+}) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen)
+  const open = openProp ?? uncontrolled
+  return (
+    <PopoverPrimitive.Root
+      data-slot="popover"
+      open={open}
+      onOpenChange={(next, details) => {
+        setUncontrolled(next)
+        onOpenChange?.(next, details)
+      }}
+      {...props}
+    >
+      {/* Base UI also takes a render function here; nothing in the app uses one. */}
+      {children as React.ReactNode}
+      <PopupShield open={shield && open} />
+    </PopoverPrimitive.Root>
+  )
 }
 
 function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
@@ -19,12 +58,14 @@ function PopoverContent({
   side = "bottom",
   sideOffset = 4,
   anchor,
+  children,
   ...props
 }: PopoverPrimitive.Popup.Props &
   Pick<
     PopoverPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
   >) {
+  const shape = usePopupShape()
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -33,16 +74,28 @@ function PopoverContent({
         side={side}
         sideOffset={sideOffset}
         anchor={anchor}
-        className="isolate z-50"
+        collisionPadding={8}
+        className="z-[var(--z-popover,60)] outline-none"
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
+          render={<Elevated offset={2} shadowLevel={3} minLevel={5} />}
           className={cn(
-            "z-50 flex w-72 origin-(--transform-origin) flex-col gap-4 rounded-menu bg-popover p-4 text-sm text-popover-foreground shadow-menu ring-1 ring-soft-border outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+            "flex w-72 max-h-(--available-height) flex-col gap-3 overflow-y-auto p-3 text-foreground outline-none",
+            typeClass("body", "default"),
+            shape.container,
+            // Fluid's popup motion: grow from the anchored edge with a 4px
+            // slide and a slight vertical scale, on the resolved side.
+            popupMotionClass,
+            "transition-[opacity,translate,scale] duration-150 ease-out",
+            "data-[starting-style]:translate-y-(--popup-enter-y) data-[starting-style]:scale-y-96 data-[starting-style]:opacity-0",
+            "data-[ending-style]:translate-y-(--popup-enter-y) data-[ending-style]:scale-y-96 data-[ending-style]:opacity-0 data-[ending-style]:duration-100",
             className
           )}
           {...props}
-        />
+        >
+          {children}
+        </PopoverPrimitive.Popup>
       </PopoverPrimitive.Positioner>
     </PopoverPrimitive.Portal>
   )
@@ -52,7 +105,7 @@ function PopoverHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-header"
-      className={cn("flex flex-col gap-1 text-sm", className)}
+      className={cn("flex flex-col gap-1", className)}
       {...props}
     />
   )
@@ -62,7 +115,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn("text-base font-medium", className)}
+      className={cn(typeClass("title", "default"), "font-medium", className)}
       {...props}
     />
   )
@@ -75,7 +128,7 @@ function PopoverDescription({
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn("text-muted-foreground", className)}
+      className={cn(typeClass("caption", "default"), "text-muted-foreground", className)}
       {...props}
     />
   )

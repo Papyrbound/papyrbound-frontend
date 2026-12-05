@@ -1,5 +1,6 @@
 "use client";
 
+import { useAfterDialogClose, useInitialFocus } from "@/shared/hooks/use-dialog-lifecycle";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 
 import { useRef } from "react";
@@ -16,7 +17,7 @@ import {
 } from "@/features/annotations/model/annotation";
 import { type SampleBook } from "@/features/home/model/sample-books";
 import { Button } from "@/shared/ui/button";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import {
@@ -27,13 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownContent, DropdownTrigger } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 export function AnnotationEditor({
   annotation,
@@ -68,20 +64,18 @@ export function AnnotationEditor({
   const pendingSave = useRef<AnnotationDetails | null>(null);
   const selectedBook = books.find((book) => book.id === bookId);
   const isSavedHighlight = annotation?.kind === "highlight";
+  useInitialFocus(isSavedHighlight ? noteRef : contentRef);
+  useAfterDialogClose(open, () => {
+    if (pendingSave.current) onSave(pendingSave.current);
+    else onClose();
+  });
 
   return (
     <Dialog
       open={open}
       onOpenChange={setOpen}
-      onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) {
-          if (pendingSave.current) onSave(pendingSave.current);
-          else onClose();
-        }
-      }}
     >
       <DialogContent
-        initialFocus={isSavedHighlight ? noteRef : contentRef}
         className="annotation-editor"
       >
         <DialogHeader>
@@ -137,10 +131,10 @@ export function AnnotationEditor({
                 {noun === "comic" ? "Comic" : "Book"}
               </span>
               <DropdownMenu>
-                <DropdownMenuTrigger
+                <DropdownTrigger
                   render={
                     <Button
-                      variant="outline"
+                      variant="tertiary"
                       className="w-full justify-between"
                     />
                   }
@@ -150,19 +144,12 @@ export function AnnotationEditor({
                     {selectedBook?.title ?? `Choose a ${noun}`}
                   </span>
                   <ChevronDownIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-[264px]">
-                  <DropdownMenuRadioGroup
-                    value={bookId}
-                    onValueChange={setBookId}
-                  >
-                    {books.map((book) => (
-                      <DropdownMenuRadioItem key={book.id} value={book.id}>
-                        {book.title}
-                      </DropdownMenuRadioItem>
-                    ))}
-                  </DropdownMenuRadioGroup>
-                </DropdownMenuContent>
+                </DropdownTrigger>
+                <DropdownContent checkedIndex={books.findIndex((book) => book.id === bookId)}>
+                  {books.map((book, index) => (
+                    <MenuItem key={book.id} index={index} label={book.title} checked={book.id === bookId} onSelect={() => setBookId(book.id)} />
+                  ))}
+                </DropdownContent>
               </DropdownMenu>
             </div>
           )}
@@ -264,17 +251,17 @@ export function AnnotationEditor({
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(colors) as Annotation["color"][]).map(
                   (option) => (
-                    <TooltipHint key={option} content={option.charAt(0).toUpperCase() + option.slice(1)}><Button
+                    <Tooltip key={option} content={option.charAt(0).toUpperCase() + option.slice(1)}><Button
                       type="button"
                       size="icon-sm"
-                      variant="outline"
+                      variant="tertiary"
                       aria-label={option}
                       aria-pressed={color === option}
                       style={{ background: colors[option], color: "#34312f" }}
                       onClick={() => setColor(option)}
                     >
                       {color === option && <CheckIcon />}
-                    </Button></TooltipHint>
+                    </Button></Tooltip>
                   ),
                 )}
               </div>

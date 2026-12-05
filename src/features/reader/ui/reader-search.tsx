@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Search } from "lucide-react";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
@@ -14,8 +14,8 @@ export function ReaderSearch({ archive, jump, open, onOpenChange }: { archive: R
   const [status, setStatus] = useLocalUIState("");
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
-  return <Popover open={open} onOpenChange={onOpenChange}><TooltipHint content="Search in book (Ctrl+F)"><PopoverTrigger aria-label="Search in book" render={<Button size="icon-sm" variant="ghost" />}><Search /></PopoverTrigger></TooltipHint>
-    <PopoverContent aria-label="Search in book" align="end" className="w-80 max-w-[calc(100vw-3rem)] space-y-3">
+  return <Popover open={open} onOpenChange={onOpenChange}><Tooltip content="Search in book (Ctrl+F)"><PopoverTrigger aria-label="Search in book" render={<Button size="icon-sm" variant="ghost" />}><Search /></PopoverTrigger></Tooltip>
+    <PopoverContent aria-label="Search in book" align="end" className="w-80 max-w-[calc(100vw-3rem)]">
       <form className="flex gap-2" onSubmit={async (event) => {
         event.preventDefault(); request.current?.abort();
         const job = new AbortController(); request.current = job;

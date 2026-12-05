@@ -1,281 +1,161 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft,
-  ArrowUp,
-  ArrowDown,
-  ArrowUpRight,
+  Bookmark,
+  BookOpen,
+  CircleCheck,
+  Folder,
+  Heart,
+  Highlighter,
+  Library,
   Search,
-  ChevronRight,
+  Settings,
 } from "lucide-react";
-import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
+import { create } from "zustand";
 import { useWorkspace } from "@/app-shell/workspace-store";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Kbd, KbdGroup } from "@/shared/ui/kbd";
+import { KeyCaps } from "@/shared/lib/key-cap";
+import { SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from "@/shared/ui/sidebar";
 import {
-  Dialog,
-  DialogTrigger,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/shared/ui/dialog";
-import type { SampleBook } from "../model/sample-books";
-import { useActiveLibrary } from "@/features/library/model/use-active-library";
+  CommandMenu,
+  CommandMenuDialog,
+  CommandMenuEmpty,
+  CommandMenuFooter,
+  CommandMenuInput,
+  CommandMenuItem,
+  CommandMenuList,
+  type CommandMenuItemData,
+} from "@/shared/ui/command-menu";
 import { BookCover } from "./book-cover";
+import type { SampleBook } from "../model/sample-books";
+import { readingStatus } from "@/features/library/model/reading-status";
+import { useActiveLibrary } from "@/features/library/model/use-active-library";
+import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 
-export function BookSearchDialog() {
-  const { books, plural, noun } = useActiveLibrary();
-  const selectBook = useWorkspace((state) => state.revealBook);
-  const router = useRouter();
-  const [open, setOpen] = useLocalUIState(false);
-  const [query, setQuery] = useLocalUIState("");
-  const [selected, setSelected] = useLocalUIState<SampleBook | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const resultsRef = useRef<HTMLDivElement>(null);
-  const normalizedQuery = query.trim().toLowerCase();
-  const results = books.filter((book) =>
-    `${book.title} ${book.author} ${book.genre}`
-      .toLowerCase()
-      .includes(normalizedQuery),
+/**
+ * Library search, built on Fluid's command menu but laid out like a shelf:
+ * each title shows its cover, title and author, and how far you've read.
+ * Titles you read most recently come first. Type to filter by title, author
+ * or genre; Enter shows the title in your library. Places to go sit in
+ * their own group below. Ctrl/⌘ K opens it from anywhere.
+ *
+ * The dialog is hosted at the app root (BookSearchHost) and the sidebar only
+ * carries the row that opens it, so the search outlives the sidebar: it stays
+ * open after the collapsed sidebar's hover card slides away, and Ctrl/⌘ K
+ * still works while the sidebar is closed.
+ */
+export const useBookSearchUI = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
+  open: false,
+  setOpen: (open) => set({ open }),
+}));
+
+/** The sidebar's Search row, on the menu rows' rhythm. */
+export function BookSearchButton() {
+  const { plural } = useActiveLibrary();
+  const { setIsPeeking } = useSidebar();
+  return (
+    // Fluid's sidebar-app search row, with the shortcut chip revealed on
+    // hover or focus.
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          icon={Search}
+          className="text-muted-foreground"
+          aria-label={`Search ${plural}`}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+k Meta+k"
+          onClick={() => {
+            // Opened from the collapsed sidebar's hover card, the card steps
+            // aside for the search, as Notion's does.
+            setIsPeeking(false);
+            useBookSearchUI.getState().setOpen(true);
+          }}
+        >
+          Search
+          <span className="ml-auto inline-flex opacity-0 transition-opacity duration-80 group-hover/menu-item:opacity-100 group-focus-within/menu-item:opacity-100">
+            <KeyCaps keys="Ctrl+K" aria-hidden />
+          </span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
   );
+}
 
-  useEffect(() => {
-    function handleShortcut(event: KeyboardEvent) {
-      if (
-        (event.ctrlKey || event.metaKey) &&
-        !event.altKey &&
-        !event.shiftKey &&
-        event.key.toLowerCase() === "k"
-      ) {
-        event.preventDefault();
-        if (event.repeat) return;
-        setOpen(true);
-        setSelected(null);
-        inputRef.current?.focus();
-      }
-    }
-    document.addEventListener("keydown", handleShortcut);
-    return () => document.removeEventListener("keydown", handleShortcut);
-  }, [setOpen, setSelected]);
+/** The search dialog itself, mounted once beside the other app-wide hosts. */
+export function BookSearchHost() {
+  const { books, plural, kind } = useActiveLibrary();
+  const revealBook = useWorkspace((state) => state.revealBook);
+  const router = useRouter();
+  const { setOpenMobile } = useSidebar();
+  const open = useBookSearchUI((state) => state.open);
+  const setOpen = useBookSearchUI((state) => state.setOpen);
+  const titles = kind === "comics" ? "Your comics" : "Your books";
+  // Most recently read first; never-opened titles keep their library order.
+  const shelf = useMemo(
+    () => [...books].sort((a, b) => (b.lastReadAt ?? "").localeCompare(a.lastReadAt ?? "")),
+    [books],
+  );
+  const byValue = useMemo(() => new Map(shelf.map((book) => [`book:${book.id}`, book])), [shelf]);
+
+  const items = useMemo<CommandMenuItemData[]>(() => {
+    const go = (href: string) => () => { setOpenMobile(false); router.push(href); };
+    return [
+      ...shelf.map((book) => ({
+        value: `book:${book.id}`,
+        label: book.title,
+        description: book.author,
+        keywords: [book.genre].filter(Boolean),
+        group: titles,
+        action: "Show in library",
+        onSelect: () => { setOpenMobile(false); revealBook(book.id); router.push("/library"); },
+      })),
+      { value: "go:reading-now", label: "Reading Now", icon: BookOpen, group: "Go to", onSelect: go("/") },
+      { value: "go:library", label: "Library", icon: Library, group: "Go to", onSelect: go("/library") },
+      ...(kind === "books" ? [{ value: "go:annotations", label: "Annotations", icon: Highlighter, group: "Go to", onSelect: go("/annotations") }] : []),
+      { value: "go:favourites", label: "Favourites", icon: Heart, group: "Go to", onSelect: go("/reading-lists?list=favourites") },
+      { value: "go:collections", label: "Collections", icon: Folder, group: "Go to", onSelect: go("/collections") },
+      { value: "go:want-to-read", label: "Want to Read", icon: Bookmark, group: "Go to", onSelect: go("/reading-lists?list=want-to-read") },
+      { value: "go:finished", label: "Finished", icon: CircleCheck, group: "Go to", onSelect: go("/reading-lists?list=completed") },
+      { value: "go:settings", label: "Settings", icon: Settings, group: "Go to", onSelect: () => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); } },
+    ];
+  }, [shelf, kind, titles, revealBook, router, setOpenMobile]);
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(nextOpen) => {
-        setOpen(nextOpen);
-        if (!nextOpen) {
-          setQuery("");
-          setSelected(null);
-        }
-      }}
-    >
-      <DialogTrigger
-        ref={triggerRef}
-        render={
-          <Button
-            variant="secondary"
-            className="h-9 w-full justify-start gap-2 rounded-lg border-0 bg-shade-1 px-3 text-xs text-muted-foreground shadow-none hover:bg-shade-1 hover:text-foreground"
-          />
-        }
-        aria-label={`Search ${plural}`}
-        aria-keyshortcuts="Control+k Meta+k"
+      <CommandMenuDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Search ${plural}`}
+        description={`Find ${plural} by title, author or genre, or go to a page.`}
       >
-        <Search aria-hidden="true" />
-        <span>Search library</span>
-        <KbdGroup className="ml-auto" aria-hidden="true">
-          <Kbd className="h-5 w-12 rounded-sm bg-background text-[10px] font-medium shadow-none">
-            Ctrl K
-          </Kbd>
-        </KbdGroup>
-      </DialogTrigger>
-      <DialogContent
-        initialFocus={inputRef}
-        finalFocus={triggerRef}
-        className="top-[min(12vh,120px)] flex max-h-[80dvh] -translate-y-0 flex-col gap-0 overflow-hidden bg-popover p-0 sm:max-w-[560px]"
-      >
-        <header className="shrink-0 px-5 pb-4 pt-5">
-          <DialogTitle className="pr-10 text-base font-semibold">
-            Search library
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            Find {plural} by title, author, or genre. Use the arrow keys to move
-            through results and Enter to view a {noun}.
-          </DialogDescription>
-          {!selected && (
-            <div className="relative mt-4">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                ref={inputRef}
-                type="search"
-                aria-label={`Search your ${plural}`}
-                placeholder="Title, author, or genre…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "ArrowDown") {
-                    event.preventDefault();
-                    resultsRef.current
-                      ?.querySelector<HTMLButtonElement>("button")
-                      ?.focus();
-                  }
-                  if (event.key === "Enter" && results[0]) {
-                    event.preventDefault();
-                    setSelected(results[0]);
-                  }
-                }}
-                className="h-11 rounded-xl border-0 bg-secondary pl-10 pr-3 text-sm shadow-none focus-visible:ring-2 focus-visible:ring-ring/30"
-              />
-            </div>
-          )}
-        </header>
-        {selected ? (
-          <div className="min-h-0 overflow-y-auto border-t border-border px-5 pb-5">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="-ml-2 my-3 text-muted-foreground"
-              onClick={() => {
-                setSelected(null);
-                requestAnimationFrame(() => inputRef.current?.focus());
-              }}
-            >
-              <ArrowLeft />
-              Back to results
-            </Button>
-            <div className="flex items-start gap-5">
-              <div className="w-24 shrink-0">
-                <BookCover book={selected} />
-              </div>
-              <div className="min-w-0 pt-1">
-                <h2 className="text-xl font-semibold leading-7">
-                  {selected.title}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {selected.author}
-                </p>
-                <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                  {selected.genre} · {selected.pages > 0 ? `${selected.pages} pages` : "Page count unavailable"}
-                  <br />
-                  {selected.progress
-                    ? `${selected.progress}% read`
-                    : "Not started"}
-                </p>
-              </div>
-            </div>
-            {selected.synopsis && (
-              <p className="mt-5 text-sm leading-6 text-muted-foreground">
-                {selected.synopsis}
-              </p>
-            )}
-            <Button
-              className="mt-5 w-full"
-              onClick={() => {
-                selectBook(selected.id);
-                setOpen(false);
-                setSelected(null);
-                setQuery("");
-                router.push("/library");
-              }}
-            >
-              View in library
-              <ArrowUpRight />
-            </Button>
-          </div>
-        ) : (
-          <>
-            <div className="flex shrink-0 items-center justify-between border-t border-border px-5 py-3 text-xs text-muted-foreground">
-              <span>{normalizedQuery ? "Results" : "Your library"}</span>
-              <span role="status">
-                {results.length} {results.length === 1 ? noun : plural}
-              </span>
-            </div>
-            <div
-              ref={resultsRef}
-              className="min-h-0 overflow-y-auto px-2 pb-2"
-              onKeyDown={(event) => {
-                if (
-                  !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)
-                )
-                  return;
-                const buttons = Array.from(
-                  event.currentTarget.querySelectorAll<HTMLButtonElement>(
-                    "button",
-                  ),
-                );
-                const index = buttons.indexOf(
-                  event.target as HTMLButtonElement,
-                );
-                if (index < 0) return;
-                event.preventDefault();
-                if (event.key === "ArrowUp" && index === 0) {
-                  inputRef.current?.focus();
-                  return;
-                }
-                const next =
-                  event.key === "Home"
-                    ? 0
-                    : event.key === "End"
-                      ? buttons.length - 1
-                      : (index +
-                          (event.key === "ArrowDown" ? 1 : -1) +
-                          buttons.length) %
-                        buttons.length;
-                buttons[next]?.focus();
-              }}
-            >
-              {results.map((book) => (
-                <button
-                  key={book.id}
-                  type="button"
-                  className="group flex min-h-[76px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left outline-none hover:bg-secondary focus-visible:bg-secondary focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
-                  onClick={() => setSelected(book)}
-                  aria-label={`View ${book.title} by ${book.author}`}
-                >
-                  <span className="block w-9 shrink-0">
-                    <BookCover book={book} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium leading-5">
-                      {book.title}
-                    </span>
-                    <span className="mt-1 block truncate text-xs leading-[18px] text-muted-foreground">
-                      {book.author}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className="size-4 shrink-0 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
-              {!results.length && (
-                <div className="px-6 py-10 text-center">
-                  <Search className="mx-auto mb-3 size-5 text-muted-foreground" />
-                  <p className="text-sm font-medium">No {plural} found</p>
-                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                    Try another title, author, or genre.
-                  </p>
-                </div>
-              )}
-            </div>
-            <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-3 text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <ArrowUp className="size-3" />
-                <ArrowDown className="size-3" />
-                Navigate<span className="ml-2">↵ View {noun}</span>
-              </span>
-              <span>Esc to close</span>
-            </footer>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+        <CommandMenu items={items}>
+          <CommandMenuInput placeholder="Find by title, author or genre…" aria-label={`Search ${plural}`} />
+          <CommandMenuList
+            renderItem={(item) => {
+              const book = byValue.get(item.value);
+              return book ? <BookRow value={item.value} book={book} /> : <CommandMenuItem value={item.value} />;
+            }}
+          >
+            <CommandMenuEmpty>No {plural} or pages match.</CommandMenuEmpty>
+          </CommandMenuList>
+          <CommandMenuFooter />
+        </CommandMenu>
+      </CommandMenuDialog>
+  );
+}
+
+/** A title in the search: its cover, title over author, and how far you've read. */
+function BookRow({ value, book }: { value: string; book: SampleBook }) {
+  return (
+    <CommandMenuItem value={value} className="h-auto gap-3 py-1.5">
+      <span className="w-7 shrink-0 [&_.book-cover]:rounded-[3px] [&_.book-cover]:shadow-[0_1px_3px_rgb(0_0_0/0.25)] [&_.cover-credit]:hidden [&_.cover-type]:hidden">
+        <BookCover book={book} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate font-medium text-foreground">{book.title}</span>
+        <span className="truncate text-xs text-muted-foreground">{book.author}</span>
+      </span>
+      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{readingStatus(book.progress)}</span>
+    </CommandMenuItem>
   );
 }

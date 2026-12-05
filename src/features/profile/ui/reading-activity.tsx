@@ -19,7 +19,7 @@ import { BookCover } from "@/features/home/ui/book-cover";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -152,13 +152,13 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
                 </div>
                 <div className="grid grid-flow-col grid-rows-[repeat(7,12px)] auto-cols-[12px] gap-1">
                   {chartDays.map((d) => (
-                    <TooltipHint key={d.date} content={`${d.date}: ${d.minutes ?? 0} minutes read`}><button
+                    <Tooltip key={d.date} content={`${d.date}: ${d.minutes ?? 0} minutes read`}><button
                       className={`aspect-square rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring ${day === d.date ? "ring-1 ring-foreground ring-offset-1 ring-offset-card" : ""} ${d.minutes === null ? "invisible" : d.minutes === 0 ? "bg-control" : d.minutes < 20 ? "bg-activity-1" : d.minutes < 35 ? "bg-activity-2" : d.minutes < 50 ? "bg-activity-3" : "bg-activity-4"}`}
                       aria-label={`${d.date}: ${d.minutes ?? 0} minutes read`}
                       aria-pressed={day === d.date}
                       disabled={d.minutes === null}
                       onClick={() => selectDay(new Date(`${d.date}T12:00:00Z`))}
-                    /></TooltipHint>
+                    /></Tooltip>
                   ))}
                 </div>
               </div>
@@ -342,7 +342,7 @@ export function ReadingActivity({ embedded = false }: { embedded?: boolean }) {
             </label>
           </form>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
+            <DialogClose render={<Button variant="tertiary" />}>
               Cancel
             </DialogClose>
             <Button type="submit" form="goal-form">

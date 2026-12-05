@@ -12,7 +12,7 @@ import {
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "@/shared/ui/button"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select"
+import {Select, SelectContent, SelectItem, SelectTrigger} from "@/shared/ui/select"
 import { ChevronLeftIcon as IconChevronLeft, ChevronRightIcon as IconChevronRight, ChevronDownIcon as IconChevronDown } from "lucide-react"
 
 function Calendar({
@@ -204,30 +204,27 @@ function CalendarDropdown({
 }: DropdownProps & { unit: "month" | "year" }) {
   const { goToMonth, months } = useDayPicker()
   return (
+    // Fluid's select works in strings; the day picker's months and years are numbers.
     <Select
-      items={options.map(({ value, label }) => ({ value, label }))}
-      value={Number(value)}
+      value={String(value)}
       disabled={disabled}
       name={name}
       onValueChange={(next) => {
-        if (next === null) return
+        const number = Number(next)
+        if (!next || Number.isNaN(number)) return
         const month = months[0].date
         goToMonth(unit === "month"
-          ? new Date(month.getFullYear(), next, 1)
-          : new Date(next, month.getMonth(), 1))
+          ? new Date(month.getFullYear(), number, 1)
+          : new Date(number, month.getMonth(), 1))
       }}
     >
-      <SelectTrigger id={id} aria-label={ariaLabel} size="sm" className="rounded-md bg-transparent px-2 text-xs">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent alignItemWithTrigger={false} className="max-h-60 min-w-24 rounded-lg">
-        <SelectGroup>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value} disabled={option.disabled} className="rounded-md text-xs">
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
+      <SelectTrigger id={id} aria-label={ariaLabel} size="compact" className="bg-transparent px-2" />
+      <SelectContent className="max-h-60 min-w-24">
+        {options.map((option, index) => (
+          <SelectItem key={option.value} index={index} value={String(option.value)} disabled={option.disabled}>
+            {option.label}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   )

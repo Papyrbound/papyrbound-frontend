@@ -9,7 +9,7 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Collapsible, CollapsibleContent } from "@/shared/ui/collapsible";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { comicPageNumber, comicPreviewPages, readingTime } from "../model/comic-preview-pages";
 import type { ReaderArchive } from "../model/reader-archive";
 
@@ -38,23 +38,25 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
   }
   return <section aria-label="Comic page previews" className="border-t border-soft-border bg-tray px-3 pb-2.5 pt-3 sm:px-5">
     <div className="flex items-center justify-center gap-1 sm:gap-3">
-      <TooltipHint content="Previous page"><Button size="icon-sm" variant="ghost" aria-label="Previous preview page" disabled={index === 0} onClick={() => select(index - 1)}>{rtl ? <ArrowRight /> : <ArrowLeft />}</Button></TooltipHint>
+      <Tooltip content="Previous page"><Button size="icon-sm" variant="ghost" aria-label="Previous preview page" disabled={index === 0} onClick={() => select(index - 1)}>{rtl ? <ArrowRight /> : <ArrowLeft />}</Button></Tooltip>
       <nav aria-label="Page thumbnails" dir={rtl ? "rtl" : "ltr"} className="relative flex min-w-0 items-end justify-center gap-1.5 overflow-x-auto px-1 py-1 sm:gap-2.5">
         <AnimatePresence initial={false} mode="popLayout">
           {comicPreviewPages(index, total).map(position => <m.div key={archive.entries[position].path} layout={reduced ? false : "position"}
             initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, scale: reduced || position === index ? 1 : 0.9 }} exit={{ opacity: 0, y: reduced ? 0 : 8 }} transition={transition} className="min-w-0 shrink">
-            <Button variant="ghost" aria-label={`Read page ${position + 1}`} aria-current={position === index ? "page" : undefined}
-              className={`relative h-auto min-w-0 flex-col gap-1 rounded-control p-1 transition-opacity hover:bg-transparent motion-reduce:transition-none ${position === index ? "" : "opacity-60 hover:opacity-100 focus-visible:opacity-100"}`} style={reduced ? { transitionDuration: "0s" } : undefined} onClick={() => select(position)}>
+            {/* A thumbnail, not a button-shaped control: the page, its number
+                centred underneath, and no hover fill. */}
+            <button type="button" aria-label={`Read page ${position + 1}`} aria-current={position === index ? "page" : undefined}
+              className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-control p-1 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${position === index ? "" : "opacity-60 hover:opacity-100 focus-visible:opacity-100"}`} style={reduced ? { transitionDuration: "0s" } : undefined} onClick={() => select(position)}>
               <span className="relative block">
                 {position === index && <m.span aria-hidden="true" layoutId={reduced ? undefined : selectionId} initial={false} transition={transition} className="absolute -inset-[3px] rounded-[7px] ring-2 ring-foreground/85" />}
                 <img src={archive.resource(archive.entries[position].path)} alt="" draggable={false} className="relative block h-[clamp(3.5rem,11dvh,6.5rem)] w-[clamp(2.25rem,7vw,4.5rem)] rounded-[4px] bg-shade-1 object-cover shadow-sm" />
               </span>
               <span className={`relative text-[11px] tabular-nums ${position === index ? "font-medium text-foreground" : "text-muted-foreground"}`}>{position + 1}</span>
-            </Button>
+            </button>
           </m.div>)}
         </AnimatePresence>
       </nav>
-      <TooltipHint content="Next page"><Button size="icon-sm" variant="ghost" aria-label="Next preview page" disabled={index === total - 1} onClick={() => select(index + 1)}>{rtl ? <ArrowLeft /> : <ArrowRight />}</Button></TooltipHint>
+      <Tooltip content="Next page"><Button size="icon-sm" variant="ghost" aria-label="Next preview page" disabled={index === total - 1} onClick={() => select(index + 1)}>{rtl ? <ArrowLeft /> : <ArrowRight />}</Button></Tooltip>
     </div>
     <div className="mt-2 flex items-center gap-3 text-[11px] tabular-nums text-muted-foreground">
       <span className="hidden shrink-0 sm:inline">Time reading {readingTime(readingSeconds)}</span>
@@ -72,7 +74,7 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
         <span>of {total}</span>
         <button type="submit" className="sr-only">Go to page</button>
       </form>
-      <TooltipHint content="Close previews (S or Esc)"><Button size="icon-xs" variant="ghost" aria-label="Close page previews" onClick={onClose}><X /></Button></TooltipHint>
+      <Tooltip content="Close previews (S or Esc)"><Button size="icon-compact" variant="ghost" aria-label="Close page previews" onClick={onClose}><X /></Button></Tooltip>
     </div>
     {invalid && <p id="comic-page-error" role="alert" className="mt-1 text-right text-[11px] text-destructive">Enter a page from 1 to {total}.</p>}
   </section>;

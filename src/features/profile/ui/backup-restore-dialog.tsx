@@ -69,7 +69,7 @@ export function BackupRestoreDialog({ onClose }: { onClose: () => void }) {
           <DialogDescription>Keep a copy of your library, or move it to another device.</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <Card size="sm" className="rounded-xl border border-border shadow-none ring-0"><CardContent>
+          <Card size="compact" className="rounded-xl border border-border shadow-none ring-0"><CardContent>
             <h2 className="flex items-center gap-2 text-sm font-medium"><DownloadIcon className="size-4 text-muted-foreground" />Back up your library</h2>
             <p className="mb-3 mt-2 text-xs leading-5 text-muted-foreground">Includes books and comics, original files, shelves, collections, annotations, your profile, and preferences.</p>
             <Button size="sm" disabled={!!busy || !ready} onClick={download}>
@@ -77,14 +77,14 @@ export function BackupRestoreDialog({ onClose }: { onClose: () => void }) {
               {busy === "export" ? "Creating backup…" : "Download backup"}
             </Button>
           </CardContent></Card>
-          <Card size="sm" className="rounded-xl border border-border shadow-none ring-0"><CardContent>
+          <Card size="compact" className="rounded-xl border border-border shadow-none ring-0"><CardContent>
             <h2 className="flex items-center gap-2 text-sm font-medium"><ArchiveRestoreIcon className="size-4 text-muted-foreground" />Restore a backup</h2>
             <p className="mb-3 mt-2 text-xs leading-5 text-muted-foreground">Choose a Papyrbound backup to review before restoring.</p>
             <input ref={input} type="file" accept=".zip,application/zip" className="hidden" aria-label="Choose a Papyrbound backup" onChange={(event) => {
               const file = event.target.files?.[0]; event.target.value = "";
               if (file) void choose(file);
             }} />
-            <Button variant="outline" size="sm" disabled={!!busy || !ready} onClick={() => input.current?.click()}>
+            <Button variant="tertiary" size="sm" disabled={!!busy || !ready} onClick={() => input.current?.click()}>
               {busy === "read" ? <LoaderCircleIcon className="animate-spin" /> : <UploadIcon />}
               {busy === "read" ? "Checking backup…" : preview ? "Choose another backup" : "Choose backup"}
             </Button>

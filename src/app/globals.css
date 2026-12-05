@@ -28,6 +28,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
+  --color-control-border: var(--control-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -59,34 +60,36 @@
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --radius-2xl: 16px;
-  --radius-3xl: 24px;
-  --radius-4xl: 32px;
-  --radius-menu: 16px;
-  --radius-selection: 12px;
-  --radius-section: 16px;
-  --radius-control: 12px;
-  --radius-button: 12px;
-  --radius-dialog: 24px;
+  /* Radii read the corner-shape setting through --corner-* (set on <html data-shape>);
+     the fallbacks are the rounded defaults. */
+  --radius-lg: var(--corner-lg, 8px);
+  --radius-xl: var(--corner-xl, 12px);
+  --radius-2xl: var(--corner-2xl, 16px);
+  --radius-3xl: var(--corner-3xl, 24px);
+  --radius-4xl: var(--corner-4xl, 32px);
+  --radius-menu: var(--corner-menu, 12px);
+  --radius-selection: var(--corner-selection, 8px);
+  --radius-section: var(--corner-section, 12px);
+  --radius-control: var(--corner-control, 8px);
+  --radius-button: var(--corner-button, 8px);
+  --radius-dialog: var(--corner-dialog, 16px);
   --radius-cover: 6px;
   --spacing-control: 2.25rem;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-raised: var(--raised-shadow);
   --shadow-selection: 0 0 0 1px var(--border);
   --shadow-menu: 0 8px 28px -8px rgb(0 0 0 / 20%), 0 2px 6px rgb(0 0 0 / 5%);
-  --text-ui-title: 1.5rem;
-  --text-ui-title--line-height: 2rem;
+  --text-ui-title: 1.75rem;
+  --text-ui-title--line-height: 2.125rem;
   --text-ui-title--font-weight: 600;
   --text-ui-title--letter-spacing: -0.025em;
-  --text-ui-section: 1.125rem;
-  --text-ui-section--line-height: 1.5rem;
+  --text-ui-section: 1rem;
+  --text-ui-section--line-height: 1.375rem;
   --text-ui-section--font-weight: 600;
   --text-ui-label: 0.8125rem;
   --text-ui-label--line-height: 1.25rem;
   --text-ui-meta: 0.75rem;
-  --text-ui-meta--line-height: 1.125rem;
+  --text-ui-meta--line-height: 1rem;
   --color-selected: var(--selected);
   --color-soft-border: var(--soft-border);
   --color-hover: var(--hover);
@@ -120,56 +123,196 @@
   --color-activity-3: var(--activity-3);
   --color-activity-4: var(--activity-4);
   --font-size-body: 14px;
+  --color-active: var(--active);
+  --color-destructive-light: var(--destructive-light);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-surface-5: var(--surface-5);
+  --color-surface-6: var(--surface-6);
+  --color-surface-7: var(--surface-7);
+  --color-surface-8: var(--surface-8);
+  --shadow-surface-1: var(--shadow-1);
+  --shadow-surface-2: var(--shadow-2);
+  --shadow-surface-3: var(--shadow-3);
+  --shadow-surface-4: var(--shadow-4);
+  --shadow-surface-5: var(--shadow-5);
+  --shadow-surface-6: var(--shadow-6);
+  --shadow-surface-7: var(--shadow-7);
+  --shadow-surface-8: var(--shadow-8);
+  --text-display: var(--fs-display);
+  --text-display--line-height: var(--lh-display);
+  --text-title: var(--fs-title);
+  --text-title--line-height: var(--lh-title);
+  --text-subtitle: var(--fs-subtitle);
+  --text-subtitle--line-height: var(--lh-subtitle);
+  --text-body: var(--fs-body);
+  --text-body--line-height: var(--lh-body);
+  --text-caption: var(--fs-caption);
+  --text-caption--line-height: var(--lh-caption);
+  --text-micro: var(--fs-micro);
+  --text-micro--line-height: var(--lh-micro);
+  --color-dm-drop: var(--dm-drop);
+  --color-dm-ring-high: var(--dm-ring-high);
+  --color-dm-ring-mid: var(--dm-ring-mid);
+  --color-dm-ring-base: var(--dm-ring-base);
+  --color-dm-hi-peak: var(--dm-hi-peak);
+  --color-dm-hi-high: var(--dm-hi-high);
+  --color-dm-hi-mid: var(--dm-hi-mid);
+  --color-dm-hi-base: var(--dm-hi-base);
+  --lh-micro-compact: var(--lh-micro-compact);
+  --fs-micro-compact: var(--fs-micro-compact);
+  --lh-micro: var(--lh-micro);
+  --fs-micro: var(--fs-micro);
+  --lh-caption-compact: var(--lh-caption-compact);
+  --fs-caption-compact: var(--fs-caption-compact);
+  --lh-caption: var(--lh-caption);
+  --fs-caption: var(--fs-caption);
+  --lh-body-compact: var(--lh-body-compact);
+  --fs-body-compact: var(--fs-body-compact);
+  --lh-body: var(--lh-body);
+  --fs-body: var(--fs-body);
+  --lh-subtitle-compact: var(--lh-subtitle-compact);
+  --fs-subtitle-compact: var(--fs-subtitle-compact);
+  --lh-subtitle: var(--lh-subtitle);
+  --fs-subtitle: var(--fs-subtitle);
+  --lh-title-compact: var(--lh-title-compact);
+  --fs-title-compact: var(--fs-title-compact);
+  --lh-title: var(--lh-title);
+  --fs-title: var(--fs-title);
+  --lh-display-compact: var(--lh-display-compact);
+  --fs-display-compact: var(--fs-display-compact);
+  --lh-display: var(--lh-display);
+  --fs-display: var(--fs-display);
+  --shadow-8: var(--shadow-8);
+  --shadow-7: var(--shadow-7);
+  --shadow-6: var(--shadow-6);
+  --shadow-5: var(--shadow-5);
+  --shadow-4: var(--shadow-4);
+  --shadow-3: var(--shadow-3);
+  --shadow-2: var(--shadow-2);
+  --shadow-1: var(--shadow-1);
+  --color-shadow-color: var(--shadow-color);
+  --z-tooltip: var(--z-tooltip);
+  --z-popover: var(--z-popover);
+  --z-modal: var(--z-modal);
+  --z-overlay: var(--z-overlay);
+  --z-sticky: var(--z-sticky);
+  --color-tint-hover: var(--tint-hover);
+  --color-tint: var(--tint);
+  --focus-ring: var(--focus-ring);
+  --color-fluid-accent: var(--fluid-accent);
+  --overlay: var(--overlay);
+  --color-checker-b: var(--checker-b);
+  --color-checker-a: var(--checker-a);
+  @keyframes sf-reveal-start {
+  from {
+    --sf-start: 1;
+    }
+  to {
+    --sf-start: 0;
+    }
+  }
+  @keyframes sf-reveal-end {
+  from {
+    --sf-end: 0;
+    }
+  to {
+    --sf-end: 1;
+    }
+  }
+  @keyframes sf-divider-start {
+  from {
+    opacity: 0;
+    }
+  to {
+    opacity: 1;
+    }
+  }
+  @keyframes sf-divider-end {
+  from {
+    opacity: 1;
+    }
+  to {
+    opacity: 0;
+    }
+  }
+  @keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+    }
+  }
+  @keyframes spinner-breathe {
+  0%, 100% {
+    stroke-dasharray: 0.01 49.99;
+    stroke-dashoffset: -25;
+    }
+  50% {
+    stroke-dasharray: 26 24;
+    stroke-dashoffset: -12;
+    }
+  }
 }
 
 :root {
   color-scheme: light;
-  --canvas-base: #F2F2F1;
+  --canvas-base: #FAFAFA;
   --background: #FFFFFF;
-  --card: #FAFAFA;
+  --card: #FFFFFF;
   --popover: #FFFFFF;
   --surface-raised: #FFFFFF;
   --foreground: #171717;
   --primary: #171717;
-  --primary-hover: #3A3A39;
+  --primary-hover: #2E2E2E;
   --primary-foreground: #FFFFFF;
-  --secondary: #EFEFEE;
-  --muted: #EFEFEE;
-  --muted-foreground: #656563;
-  --accent: #EBEBEA;
-  --border: #E6E6E4;
-  --input: #E0E0DE;
-  --ring: #2F6FE4;
-  --destructive: #C0283A;
-  --sidebar-accent: #E7E7E6;
-  --selected: #EBEBEA;
-  --soft-border: #E6E6E4;
-  --hover: #F2F2F1;
-  --scrollbar-thumb: #C4C4C2;
-  --row-hover: #F4F4F3;
-  --row-active: #EBEBEA;
+  /* Primary buttons: a Notion-like blue with white text, in both themes. */
+  /* Notion's blue, one step deeper so white labels clear 4.5:1 (#2383E2 is 3.9:1). */
+  --button-primary: #0077D4;
+  --button-primary-hover: #0067B8;
+  --button-primary-active: #005AA3;
+  --button-primary-foreground: #FFFFFF;
+  --secondary: #F4F4F5;
+  --muted: #F4F4F5;
+  --muted-foreground: #666666; /* 5.3:1 on the #F7F7F7 panels; #737373 fell to 4.4:1 */
+  --accent: #E5E5E5;
+  --border: color-mix(in oklab, #171717 12%, transparent);
+  /* The edge of a field (input, textarea, outlined select): strong enough to
+     find the control at 3:1, where --border is a soft divider at ~1.3:1. */
+  --control-border: color-mix(in oklab, #171717 48%, transparent);
+  --input: #E5E5E5;
+  /* Focus outlines use Fluid's accent, as Fluid's own components do. */
+  --ring: var(--fluid-accent);
+  --destructive: #DC2626; /* 4.8:1 on white; #EF4444 was 3.8:1 */
+  --sidebar-accent: rgb(0 0 0 / 0.04);
+  --selected: #D4D4D4;
+  --soft-border: color-mix(in oklab, #171717 8%, transparent);
+  --hover: rgb(0 0 0 / 0.04);
+  --scrollbar-thumb: #D4D4D4;
+  --row-hover: rgb(0 0 0 / 0.04);
+  --row-active: rgb(0 0 0 / 0.07);
   --radius: 12px;
   --content-lilac: #ded4ed;
   --content-sage: #dbe5cd;
   --content-peach: #f2dacb;
   --content-ink: #30312f;
-  --shell: #F2F2F1;
-  --tray: #F6F6F5;
-  --control: #EFEFEE;
+  --shell: #FAFAFA;
+  --tray: #F4F4F5;
+  --control: #F4F4F5;
   --field: #FFFFFF;
-  --text-secondary: #4F4F4E;
-  --text-disabled: #A1A1A0;
-  --link: #1F63D8;
-  --selected-strong: #E3E3E2;
-  --activity-1: #E3E3E2;
-  --activity-2: #BDBDBB;
-  --activity-3: #858583;
-  --activity-4: #4F4F4E;
-  --shade-1: #E8E8E7;
-  --shade-2: #C9C9C7;
-  --shade-3: #A1A1A0;
-  --border-control: #DCDCDA;
-  --border-strong: #A1A1A0;
+  --text-secondary: #525252;
+  --text-disabled: #A3A3A3;
+  --link: #2563EB;
+  --selected-strong: #D4D4D4;
+  --activity-1: #E5E5E5;
+  --activity-2: #A3A3A3;
+  --activity-3: #737373;
+  --activity-4: #404040;
+  --shade-1: #F4F4F5;
+  --shade-2: #D4D4D4;
+  --shade-3: #A3A3A3;
+  --border-control: #E5E5E5;
+  --border-strong: #A3A3A3;
   --success-bg: #DDF3DE;
   --success-border: #B3E0B8;
   --success-text: #1C6B32;
@@ -195,55 +338,113 @@
   --identity-text: #6A3DBE;
   --identity-solid: #A174EE;
   /* Elevation is for interactive layers only (canvas, current sidebar item); the shadow carries the edge. */
-  --raised-shadow: 0 1px 3px rgb(23 23 23 / 6%), 0 0 0 1px rgb(23 23 23 / 6%);
+  --raised-shadow: var(--shadow-2);
+  --active: rgb(0 0 0 / 0.07);
+  --destructive-light: #FEF2F2;
+  --overlay: 0 0 0;
+  /* One blue across the app: switches, checkboxes and focus rings use the
+     primary button blue, which also clears 3:1 against white (#6B97FF was 2.9:1). */
+  --fluid-accent: var(--button-primary);
+  --focus-ring: var(--fluid-accent);
+  --tint: rgb(0 0 0 / 0.08);
+  --tint-hover: rgb(0 0 0 / 0.065);
+  --z-sticky: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-popover: 60;
+  --z-tooltip: 70;
+  --surface-1: #FAFAFA;
+  --surface-2: #FCFCFC;
+  --surface-3: #FFFFFF;
+  --surface-4: #FFFFFF;
+  --surface-5: #FFFFFF;
+  --surface-6: #FFFFFF;
+  --surface-7: #FFFFFF;
+  --surface-8: #FFFFFF;
+  --shadow-color: rgb(0 0 0 / 0.06);
+  --shadow-1: 0 0 0 1px var(--shadow-color);
+  --shadow-2: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color);
+  --shadow-3: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color);
+  --shadow-4: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color);
+  --shadow-5: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color);
+  --shadow-6: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color);
+  --shadow-7: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color);
+  --shadow-8: 0 0 0 1px var(--shadow-color), 0 1px 1px -0.5px var(--shadow-color), 0 3px 3px -1.5px var(--shadow-color), 0 6px 6px -3px var(--shadow-color), 0 12px 12px -6px var(--shadow-color), 0 24px 24px -12px var(--shadow-color), 0 48px 48px -24px var(--shadow-color), 0 96px 96px -48px var(--shadow-color);
+  --fs-display: 28px;
+  --lh-display: 34px;
+  --fs-display-compact: 24px;
+  --lh-display-compact: 30px;
+  --fs-title: 16px;
+  --lh-title: 22px;
+  --fs-title-compact: 15px;
+  --lh-title-compact: 20px;
+  --fs-subtitle: 14px;
+  --lh-subtitle: 20px;
+  --fs-subtitle-compact: 13px;
+  --lh-subtitle-compact: 18px;
+  --fs-body: 13px;
+  --lh-body: 20px;
+  --fs-body-compact: 12px;
+  --lh-body-compact: 18px;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fs-caption-compact: 11px;
+  --lh-caption-compact: 14px;
+  --fs-micro: 11px;
+  --lh-micro: 14px;
+  --fs-micro-compact: 10px;
+  --lh-micro-compact: 12px;
+  --checker-a: #bbbbbb;
+  --checker-b: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas-base: #131211;
-  --background: #1A1918;
-  --card: #141312;
-  --popover: #1F1E1C;
-  --surface-raised: #1F1E1C;
-  --foreground: #F2F1EE;
-  --primary: #F2F1EE;
-  --primary-hover: #DEDDD8;
-  --primary-foreground: #1A1918;
-  --secondary: #252422;
-  --muted: #252422;
-  --muted-foreground: #9C9B96;
-  --accent: #262523;
-  --border: #2A2927;
-  --input: #33322F;
-  --ring: #B5B4AF;
-  --destructive: #F29AA6;
-  --sidebar-accent: #2A2927;
-  --selected: #262523;
-  --soft-border: #2A2927;
-  --hover: #252422;
-  --scrollbar-thumb: #52514C;
+  --canvas-base: #171717;
+  --background: #1E1E1E;
+  --card: #252525;
+  --popover: #2C2C2C;
+  --surface-raised: #252525;
+  --foreground: #F5F5F5;
+  --primary: #F5F5F5;
+  --primary-hover: #E5E5E5;
+  --primary-foreground: #171717;
+  --secondary: #252525;
+  --muted: #1E1E1E;
+  --muted-foreground: #A3A3A3;
+  --accent: #525252;
+  --border: color-mix(in oklab, #F5F5F5 12%, transparent);
+  --control-border: color-mix(in oklab, #F5F5F5 45%, transparent);
+  --input: #404040;
+  --ring: var(--fluid-accent);
+  --destructive: #FCA5A5;
+  --sidebar-accent: rgb(255 255 255 / 0.06);
+  --selected: #525252;
+  --soft-border: color-mix(in oklab, #F5F5F5 8%, transparent);
+  --hover: rgb(255 255 255 / 0.06);
+  --scrollbar-thumb: #525252;
   --dot-color: rgb(255 255 255 / 12%);
   --panel-glass: color-mix(in srgb, var(--card) 82%, transparent);
   --panel-filter: blur(18px) saturate(160%) brightness(1.08);
-  --row-hover: #252422;
-  --row-active: #2A2927;
-  --shell: #131211;
-  --tray: #141312;
-  --control: #252422;
-  --field: #232220;
-  --text-secondary: #B5B4AF;
-  --text-disabled: #6E6D69;
-  --link: #7FB2F5;
-  --selected-strong: #2A2927;
-  --activity-1: #302F2C;
-  --activity-2: #403F3B;
-  --activity-3: #52514C;
-  --activity-4: #B5B4AF;
-  --shade-1: #302F2C;
-  --shade-2: #403F3B;
-  --shade-3: #52514C;
-  --border-control: #33322F;
-  --border-strong: #45443F;
+  --row-hover: rgb(255 255 255 / 0.06);
+  --row-active: rgb(255 255 255 / 0.1);
+  --shell: #171717;
+  --tray: #1E1E1E;
+  --control: #252525;
+  --field: #1E1E1E;
+  --text-secondary: #D4D4D4;
+  --text-disabled: #737373;
+  --link: #6B97FF;
+  --selected-strong: #525252;
+  --activity-1: #2C2C2C;
+  --activity-2: #525252;
+  --activity-3: #737373;
+  --activity-4: #D4D4D4;
+  --shade-1: #2C2C2C;
+  --shade-2: #404040;
+  --shade-3: #525252;
+  --border-control: #404040;
+  --border-strong: #737373;
   --success-bg: #16261B;
   --success-border: #213A29;
   --success-text: #7FD69A;
@@ -268,7 +469,39 @@
   --identity-border: #3A2549;
   --identity-text: #C99BF0;
   --identity-solid: #B98AE8;
-  --raised-shadow: 0 0 0 1px rgb(255 255 255 / 5%);
+  --raised-shadow: var(--shadow-2);
+  --active: rgb(255 255 255 / 0.1);
+  --destructive-light: #450A0A;
+  --overlay: 255 255 255;
+  --tint: rgb(255 255 255 / 0.25);
+  --tint-hover: rgb(255 255 255 / 0.2);
+  --surface-1: #171717;
+  --surface-2: #1E1E1E;
+  --surface-3: #252525;
+  --surface-4: #2C2C2C;
+  --surface-5: #333333;
+  --surface-6: #3A3A3A;
+  --surface-7: #414141;
+  --surface-8: #484848;
+  --dm-hi-base: rgba(255,255,255,0.01);
+  --dm-hi-mid: rgba(255,255,255,0.02);
+  --dm-hi-high: rgba(255,255,255,0.04);
+  --dm-hi-peak: rgba(255,255,255,0.06);
+  --dm-ring-base: rgba(255,255,255,0.02);
+  --dm-ring-mid: rgba(255,255,255,0.04);
+  --dm-ring-high: rgba(255,255,255,0.06);
+  --dm-drop: rgba(0,0,0,0.18);
+  --shadow-1: inset 0 0 0 1px var(--dm-ring-base);
+  --shadow-2: inset 0 1px 0 0 var(--dm-hi-base), inset 0 0 0 1px var(--dm-ring-base), 0 1px 1px -0.5px var(--dm-drop);
+  --shadow-3: inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-base), 0 0 0 1px rgba(0,0,0,0.12), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop);
+  --shadow-4: inset 0 1px 0 0 var(--dm-hi-mid), inset 0 0 0 1px var(--dm-ring-mid), 0 0 0 1px rgba(0,0,0,0.14), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop);
+  --shadow-5: inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-mid), 0 0 0 1px rgba(0,0,0,0.16), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop);
+  --shadow-6: inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.18), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop);
+  --shadow-7: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.20), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop);
+  --shadow-8: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.22), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop), 0 96px 96px -48px var(--dm-drop);
+  --fluid-accent: var(--button-primary);
+  --checker-a: #1f1f1f;
+  --checker-b: #2a2a2a;
 }
 
 @layer base {
@@ -283,8 +516,8 @@
     @apply text-foreground;
     background: var(--canvas-base);
     font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 1.35;
+    font-size: 13px;
+    line-height: 20px;
     font-synthesis: none;
   }
   h1,
@@ -298,15 +531,24 @@
   input {
     -webkit-tap-highlight-color: transparent;
   }
+  ::selection {
+    background-color: color-mix(in oklab, var(--fluid-accent, #6B97FF) 25%, transparent);
+  }
+  .dark ::selection {
+    background-color: color-mix(in oklab, var(--fluid-accent, #6B97FF) 40%, transparent);
+  }
+  :focus-visible {
+    outline: 1px solid var(--focus-ring, #6B97FF);
+    outline-offset: 2px;
+    border-radius: var(--shape-input-radius, 8px);
+  }
+  a:focus-visible {
+    border-radius: 2px;
+  }
 }
 :root {
-  /* Page height below the sticky header; the raised canvas keeps an 8px bottom margin on wider windows. */
-  --content-height: calc(100dvh - 3.5rem);
-}
-@media (min-width: 48rem) {
-  :root {
-    --content-height: calc(100dvh - 4rem);
-  }
+  /* Page height below the top bar. */
+  --content-height: calc(100svh - 3.5rem);
 }
 :root {
   --motion-reading-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -398,7 +640,7 @@
   .reader-title-medal svg {
     width: 22px;
     height: 22px;
-    stroke-width: 1.5;
+    stroke-width: 1.75;
   }
   .reader-title-card h2 {
     font-size: 18px;
@@ -929,6 +1171,333 @@
       transform: none !important;
       opacity: 1 !important;
     }
+  :where(.typeset ul[data-type="taskList"] > li > div > :not(ul, ol)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    transition-property: color;
+    }
+  }
+  :where(.typeset) {
+    --typeset-display: var(--fs-display, 28px);
+    --typeset-display-leading: var(--lh-display, 34px);
+    --typeset-title: var(--fs-title, 16px);
+    --typeset-title-leading: var(--lh-title, 22px);
+    --typeset-subtitle: var(--fs-subtitle, 14px);
+    --typeset-subtitle-leading: var(--lh-subtitle, 20px);
+    --typeset-body: var(--fs-body, 13px);
+    --typeset-body-leading: var(--lh-body, 20px);
+    --typeset-caption: var(--fs-caption, 12px);
+    --typeset-caption-leading: var(--lh-caption, 16px);
+    --typeset-space-block: 12px;
+    --typeset-space-heading: 8px;
+    --typeset-space-section: 24px;
+    --typeset-space-subsection: 20px;
+    --typeset-space-rule: 24px;
+    --typeset-space-item: 4px;
+    --typeset-check: 16px;
+    --typeset-check-radius: 5px;
+    --typeset-check-gap: 8px;
+    --typeset-check-press: 0.875;
+    --typeset-indent: 24px;
+    --typeset-sub-indent: 20px;
+    font-size: var(--typeset-body);
+    line-height: var(--typeset-body-leading);
+    color: var(--muted-foreground, color-mix(in oklab, currentColor 65%, transparent));
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+  :where(.typeset.typeset-compact) {
+    --typeset-display: var(--fs-display-compact, 24px);
+    --typeset-display-leading: var(--lh-display-compact, 30px);
+    --typeset-title: var(--fs-title-compact, 15px);
+    --typeset-title-leading: var(--lh-title-compact, 20px);
+    --typeset-subtitle: var(--fs-subtitle-compact, 13px);
+    --typeset-subtitle-leading: var(--lh-subtitle-compact, 18px);
+    --typeset-body: var(--fs-body-compact, 12px);
+    --typeset-body-leading: var(--lh-body-compact, 18px);
+    --typeset-caption: var(--fs-caption-compact, 11px);
+    --typeset-caption-leading: var(--lh-caption-compact, 14px);
+    --typeset-space-block: 8px;
+    --typeset-space-heading: 4px;
+    --typeset-space-section: 16px;
+    --typeset-space-subsection: 12px;
+    --typeset-space-rule: 16px;
+    --typeset-space-item: 4px;
+    --typeset-check: 14px;
+    --typeset-check-radius: 4px;
+    --typeset-check-gap: 4px;
+    --typeset-check-press: 0.8571;
+    --typeset-indent: 18px;
+    --typeset-sub-indent: 16px;
+  }
+  :where(.typeset p, .typeset ul, .typeset ol, .typeset pre, .typeset blockquote, .typeset figure, .typeset table, .typeset .typeset-scroll, .typeset .tableWrapper, .typeset img, .typeset video, .typeset h1, .typeset h2, .typeset h3, .typeset h4, .typeset h5, .typeset h6, .typeset li):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin: 0;
+  }
+  :where(.typeset p, .typeset li, .typeset h1, .typeset h2, .typeset h3, .typeset h4, .typeset h5, .typeset h6):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    text-wrap-style: auto;
+  }
+  :where(.typeset * + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .tableWrapper, img, video, .not-typeset)):not(:where(.typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-block);
+  }
+  :where(.typeset * + :is(h1, h2)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-section);
+  }
+  :where(.typeset * + :is(h3, h4, h5, h6)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-subsection);
+  }
+  :where(.typeset :is(h1, h2, h3, h4, h5, h6) + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .tableWrapper, img, video, .not-typeset, h1, h2, h3, h4, h5, h6, hr, div, section, aside, dl, details, nav, header, footer, form)):not(:where(.typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-heading);
+  }
+  :where(.typeset hr):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    border: 0;
+    border-top: 1px solid var(--border, color-mix(in oklab, currentColor 14%, transparent));
+    margin-top: var(--typeset-space-rule);
+  }
+  :where(.typeset hr + :is(p, ul, ol, pre, blockquote, figure, table, .typeset-scroll, .tableWrapper, img, video, .not-typeset, h1, h2, h3, h4, h5, h6, hr, div, section, aside, dl, details, nav, header, footer, form)):not(:where(.typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-rule);
+  }
+  :where(.typeset h1, .typeset h2, .typeset h3, .typeset h4, .typeset h5, .typeset h6):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    color: var(--foreground, currentColor);
+    font-variation-settings: 'wght' 550, 'opsz' 18;
+  }
+  :where(.typeset h1):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: var(--typeset-display);
+    line-height: var(--typeset-display-leading);
+    font-variation-settings: 'wght' 700, 'opsz' 25;
+  }
+  :where(.typeset h2):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: var(--typeset-title);
+    line-height: var(--typeset-title-leading);
+  }
+  :where(.typeset h3, .typeset h4, .typeset h5, .typeset h6):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: var(--typeset-subtitle);
+    line-height: var(--typeset-subtitle-leading);
+  }
+  :where(.typeset strong, .typeset b):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-variation-settings: 'wght' 550, 'opsz' 18;
+  }
+  :where(.typeset a):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    color: var(--foreground, currentColor);
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 80ms ease-out;
+  }
+  :where(.typeset a:hover):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    text-decoration-color: currentColor;
+  }
+  :where(.typeset ul, .typeset ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: calc(var(--typeset-indent) - 4px);
+  }
+  :where(.typeset li ul, .typeset li ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: calc(var(--typeset-sub-indent) - 4px);
+  }
+  :where(.typeset li):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: 4px;
+  }
+  :where(.typeset ul):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: disc;
+  }
+  :where(.typeset ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: decimal;
+  }
+  :where(.typeset ol ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: lower-alpha;
+  }
+  :where(.typeset ol ol ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: lower-roman;
+  }
+  :where(.typeset ol ol ol ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: decimal;
+  }
+  :where(.typeset ol ol ol ol ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: lower-alpha;
+  }
+  :where(.typeset ol ol ol ol ol ol):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: lower-roman;
+  }
+  :where(.typeset ul ul):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: circle;
+  }
+  :where(.typeset li):not(:where(.typeset .not-typeset, .typeset .not-typeset *))::marker {
+    color: var(--muted-foreground, color-mix(in oklab, currentColor 65%, transparent));
+  }
+  :where(.typeset li + li, .typeset li > ul, .typeset li > ol, .typeset li > p + p, .typeset li > div > ul, .typeset li > div > ol, .typeset li > div > p + p):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-item);
+  }
+  :where(.typeset .contains-task-list, .typeset ul[data-type="taskList"]):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    list-style-type: none;
+    padding-left: 0;
+  }
+  :where(.typeset .contains-task-list > li, .typeset ul[data-type="taskList"] > li):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: 0;
+  }
+  :where(.typeset .contains-task-list .contains-task-list):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: var(--typeset-sub-indent);
+  }
+  :where(.typeset ul[data-type="taskList"] > li > div > ul[data-type="taskList"]):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin-left: calc(var(--typeset-sub-indent) - var(--typeset-indent));
+  }
+  :where(.typeset .task-list-item > :is(ul, ol):not(.contains-task-list)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: calc(var(--typeset-indent) + var(--typeset-sub-indent) - 4px);
+  }
+  :where(.typeset input[type=checkbox]):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    appearance: none;
+    position: relative;
+    margin: 0;
+    width: var(--typeset-check);
+    height: var(--typeset-check);
+    border: 1.5px solid var(--border, color-mix(in oklab, currentColor 14%, transparent));
+    border-radius: var(--typeset-check-radius);
+    background: none;
+    cursor: pointer;
+    transition: border-color 80ms ease-out, scale 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  :where(.typeset input[type=checkbox]:not(:disabled):hover):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    border-color: color-mix(in oklab, var(--foreground, currentColor) 40%, transparent);
+  }
+  :where(.typeset input[type=checkbox]:not(:disabled):active):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    scale: var(--typeset-check-press);
+    transition-duration: 80ms, 80ms;
+  }
+  :where(.typeset input[type=checkbox]:checked):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    border-color: transparent;
+  }
+  :where(.typeset input[type=checkbox]:checked:not(:disabled):hover):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    border-color: color-mix(in oklab, var(--foreground, currentColor) 40%, transparent);
+  }
+  :where(.typeset input[type=checkbox]:disabled):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    cursor: default;
+  }
+  :where(.typeset input[type=checkbox]:checked):not(:where(.typeset .not-typeset, .typeset .not-typeset *))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--foreground, currentColor);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12L10 16L18 8'/%3E%3C/svg%3E") center / calc(var(--typeset-check) + 2px) no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12L10 16L18 8'/%3E%3C/svg%3E") center / calc(var(--typeset-check) + 2px) no-repeat;
+    transition: scale 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  :where(.typeset input[type=checkbox]:checked:not(:disabled):active):not(:where(.typeset .not-typeset, .typeset .not-typeset *))::before {
+    scale: calc(1 / var(--typeset-check-press));
+    transition-duration: 80ms;
+  }
+  :where(.typeset .task-list-item input[type=checkbox]):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    vertical-align: -0.25em;
+    margin-right: calc(var(--typeset-check-gap) - 4px);
+  }
+  :where(.typeset ul[data-type="taskList"] > li):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    display: flex;
+    gap: var(--typeset-check-gap);
+    align-items: flex-start;
+  }
+  :where(.typeset ul[data-type="taskList"] > li > label):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    flex: none;
+    display: flex;
+    align-items: center;
+    height: var(--typeset-body-leading);
+    user-select: none;
+  }
+  :where(.typeset ul[data-type="taskList"] > li > div):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  :where(.typeset ul[data-type="taskList"] > li[data-checked="true"] > div > :not(ul, ol)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    color: var(--muted-foreground, color-mix(in oklab, currentColor 65%, transparent));
+    text-decoration-line: line-through;
+    transition: color 80ms ease-out, background-size 80ms ease-out;
+  }
+  :where(.typeset ul[data-type="taskList"] > li > div > p:first-child):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    display: inline;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 0.641em;
+    background-size: 0% max(1px, 0.0684em);
+  }
+  :where(.typeset ul[data-type="taskList"] > li[data-checked="true"] > div > p:first-child):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    text-decoration-line: none;
+    background-size: 100% max(1px, 0.0684em);
+  }
+  :where(.typeset blockquote):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: 1em;
+    border-left: 2px solid var(--border, color-mix(in oklab, currentColor 14%, transparent));
+    color: var(--muted-foreground, color-mix(in oklab, currentColor 65%, transparent));
+  }
+  :where(.typeset code):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    color: var(--foreground, currentColor);
+    font-size: var(--typeset-caption);
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  :where(.typeset :not(pre) > code):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    background-color: color-mix(in oklab, currentColor 7%, transparent);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+  }
+  :where(.typeset pre):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: var(--typeset-caption);
+    line-height: var(--typeset-caption-leading);
+    background-color: color-mix(in oklab, currentColor 7%, transparent);
+    border-radius: 8px;
+    padding: 0.75em 1em;
+    overflow-x: auto;
+  }
+  :where(.typeset pre code):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: 1em;
+    background: none;
+    padding: 0;
+  }
+  :where(.typeset kbd):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-family: inherit;
+    font-size: var(--typeset-caption);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    border: 1px solid var(--border, color-mix(in oklab, currentColor 14%, transparent));
+    box-shadow: 0 1px 0 var(--border, color-mix(in oklab, currentColor 14%, transparent));
+  }
+  :where(.typeset :is(h1, h2, h3, h4, h5, h6) :is(code, kbd)):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    font-size: round(nearest, 0.875em, 1px);
+  }
+  :where(.typeset table):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.typeset th, .typeset td):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.5em 0.75em;
+    border-bottom: 1px solid var(--border, color-mix(in oklab, currentColor 14%, transparent));
+  }
+  :where(.typeset th:first-child, .typeset td:first-child):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    padding-left: 0;
+  }
+  :where(.typeset th):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    color: var(--foreground, currentColor);
+    font-variation-settings: 'wght' 550, 'opsz' 18;
+  }
+  :where(.typeset .typeset-scroll, .typeset .tableWrapper):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    overflow-x: auto;
+  }
+  :where(.typeset .typeset-scroll > table, .typeset .tableWrapper > table):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    min-width: max-content;
+  }
+  :where(.typeset img, .typeset video):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+  :where(.typeset figcaption):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    margin-top: var(--typeset-space-heading);
+    font-size: var(--typeset-caption);
+    line-height: var(--typeset-caption-leading);
+    color: var(--muted-foreground, color-mix(in oklab, currentColor 65%, transparent));
+  }
+
+@media (forced-colors: active) {
+  :where(.typeset input[type=checkbox]):not(:where(.typeset .not-typeset, .typeset .not-typeset *)) {
+    appearance: auto;
+    }
+  :where(.typeset input[type=checkbox]:checked):not(:where(.typeset .not-typeset, .typeset .not-typeset *))::before {
+    display: none;
+    }
   }
 }
 html[data-reduce-motion="true"] *,
@@ -948,10 +1517,26 @@ html[data-reduce-motion="true"] *::after {
   }
 }
 
-/* Quiet, discoverable scrolling for desktop panels and overflow content. */
+/* Corner shape (Settings → Appearance), matching Fluid's shape system: sharp keeps a 1px
+   radius so corners still anti-alias; pill rounds controls and rows, not panels. */
+html[data-shape="sharp"] {
+  --corner-lg: 1px; --corner-xl: 1px; --corner-2xl: 1px; --corner-3xl: 1px; --corner-4xl: 1px;
+  --corner-menu: 1px; --corner-selection: 1px; --corner-section: 1px; --corner-control: 1px;
+  --corner-button: 1px; --corner-dialog: 1px;
+}
+html[data-shape="pill"] {
+  --corner-selection: 20px; --corner-control: 20px; --corner-button: 20px;
+}
+
+/* Quiet, discoverable scrolling for overflow content the Fluid ScrollArea doesn't wrap
+   (dialogs, popovers, reader panels): the thumb shows only while the pointer is over the
+   scroller, like the ScrollArea's own, and stays out of the way otherwise. */
 @layer utilities {
   * {
     scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  *:hover, *:focus-within {
     scrollbar-color: var(--scrollbar-thumb) transparent;
   }
   *::-webkit-scrollbar {
@@ -991,4 +1576,159 @@ html[data-reduce-motion="true"] *::after {
     --soft-border: #6E6D69;
     --raised-shadow: 0 0 0 1px #8A8985;
   }
+}
+/* The reader's controls (its toolbar menus and every select, slider and list
+   opened from them) sit over a book page, so while the reader is open they
+   take the increased-contrast values above: stronger labels, edges, fills and
+   hovers. Scoped to the whole document because menus portal out of the
+   reader; the rest of the app is behind the reader while it's open. */
+:root:not(.dark):has([data-reader-open="true"]) {
+  --muted-foreground: #4A4A48;
+  --text-secondary: #333332;
+  --border: #A1A1A0;
+  --soft-border: #BDBDBB;
+  --selected: #BDBDBB;
+  --hover: rgb(0 0 0 / 0.07);
+}
+.dark:has([data-reader-open="true"]) {
+  --muted-foreground: #D4D4D0;
+  --text-secondary: #E5E5E1;
+  --border: #77766F;
+  --soft-border: #5C5B57;
+  --accent: #6B6B67;
+  --selected: #4F4E4B; /* text on it stays above 4.5:1 */
+  --hover: rgb(255 255 255 / 0.1);
+}
+  html.transitioning *, html.transitioning *::before, html.transitioning *::after {
+    transition: border-radius 180ms ease-in-out, background-color 180ms ease-in-out, color 180ms ease-in-out, border-color 180ms ease-in-out, fill 180ms ease-in-out, stroke 180ms ease-in-out !important;
+}
+  @property --sf-start {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+  @property --sf-end {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+  .scroll-fade, .scroll-fade-x {
+    --scroll-fade-size: 48px;
+}
+
+@supports (timeline-scope: --sf) {
+  .scroll-divider {
+    position: relative;
+    timeline-scope: --sf-scroller;
+    --scroll-divider-size: 48px;
+  }
+  .scroll-divider .scroll-fade {
+    scroll-timeline-name: --sf-scroller;
+  }
+  .scroll-divider::before, .scroll-divider::after {
+    content: "";
+    position: absolute;
+    left: var(--scroll-divider-inset, 0px);
+    right: var(--scroll-divider-inset, 0px);
+    height: 1px;
+    background-color: var(--border);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+  }
+  .scroll-divider::before {
+    top: 0;
+    animation: sf-divider-start both linear;
+    animation-timeline: --sf-scroller;
+    animation-range: 0 var(--scroll-divider-size);
+  }
+  .scroll-divider:first-child::before {
+    content: none;
+  }
+  .scroll-divider::after {
+    bottom: 0;
+    animation: sf-divider-end both linear;
+    animation-timeline: --sf-scroller;
+    animation-range: calc(100% - var(--scroll-divider-size)) 100%;
+  }
+  .scroll-divider:last-child::after {
+    content: none;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-fade {
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%);
+    animation: sf-reveal-start both linear, sf-reveal-end both linear;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
+    animation-range-end: var(--scroll-fade-size), 100%;
+  }
+  .scroll-fade-x {
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%);
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%);
+    animation: sf-reveal-start both linear, sf-reveal-end both linear;
+    animation-timeline: scroll(self inline), scroll(self inline);
+    animation-range-start: 0, calc(100% - var(--scroll-fade-size));
+    animation-range-end: var(--scroll-fade-size), 100%;
+  }
+}
+
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--overlay) / 0.08) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--overlay) / 0.08);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:vertical {
+    border-left-width: 1px;
+    border-right-width: 5px;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-top-width: 1px;
+    border-bottom-width: 5px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--overlay) / 0.12);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(var(--overlay) / 0.16);
+  }
+}
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+  @property --sf-start {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+  @property --sf-end {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+}
+/* Secondary text on a selected surface. The selection tint is a mid grey in
+   both themes, so the usual muted grey falls under 4.5:1 on it (about 3:1).
+   Anything sitting on the tint takes a muted tone mixed mostly from the
+   foreground instead, which clears AA in light, dark and the reading themes. */
+[class*="bg-selected"] {
+  --muted-foreground: color-mix(in srgb, var(--foreground) 85%, var(--selected));
 }

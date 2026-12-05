@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, Suspense, useEffect } from "react";
+import { WindowControls } from "./window-controls";
+import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -11,9 +12,10 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useWorkspace } from "./workspace-store";
-import { SidebarTrigger } from "@/shared/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/shared/ui/sidebar";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
 import { LibraryFilter } from "@/features/library/ui/library-filter";
 import { SelectionToggle } from "@/features/library/ui/bulk-selection-toolbar";
@@ -26,7 +28,6 @@ import {
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
-  BreadcrumbSeparator,
 } from "@/shared/ui/breadcrumb";
 import { useVisibleCollections as useCollections } from "@/features/collections/stores/use-visible-collections";
 import { DemoIndicator } from "@/features/library/ui/demo-indicator";
@@ -86,27 +87,24 @@ function RouteBreadcrumbs({ pathname }: { pathname: string }) {
     <Breadcrumb className="min-w-0 flex-1">
       <BreadcrumbList className="flex-nowrap overflow-hidden text-sm">
         {items.map((item, index) => (
-          <Fragment key={item.href}>
-            {index > 0 && <BreadcrumbSeparator className="shrink-0" />}
-            <BreadcrumbItem className="min-w-0">
+            <BreadcrumbItem key={item.href} className="min-w-0">
               {index === items.length - 1 ? (
-                <TooltipHint content={item.label}>
+                <Tooltip content={item.label}>
                 <BreadcrumbPage className="truncate" tabIndex={0}>
                   {item.label}
                 </BreadcrumbPage>
-                </TooltipHint>
+                </Tooltip>
               ) : (
-                <TooltipHint content={item.label}>
+                <Tooltip content={item.label}>
                 <BreadcrumbLink
                   render={<Link href={item.href} />}
                   className="truncate"
                 >
                   {item.label}
                 </BreadcrumbLink>
-                </TooltipHint>
+                </Tooltip>
               )}
             </BreadcrumbItem>
-          </Fragment>
         ))}
       </BreadcrumbList>
     </Breadcrumb>
@@ -117,6 +115,7 @@ export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const compact = useIsCompactWindow();
+  const { open: sidebarOpen } = useSidebar();
   useEffect(() => { useWorkspace.setState({ dialog: null }); }, [pathname]);
   const { view, setView, panelOpen, setPanelOpen } = useWorkspace();
   const gallery =
@@ -125,25 +124,37 @@ export function AppHeader() {
     pathname === "/collections";
   const hasPanel = gallery;
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4 md:border-b-0">
-      <SidebarTrigger className="mr-3 text-muted-foreground md:hidden" />
-      <div className="mr-3 hidden items-center gap-1 md:flex">
-        <TooltipHint content="Go back"><Button
+    // The desktop window has no native title bar: this bar is it. Its empty
+    // space drags the window (double-click maximises) and the window's
+    // buttons sit at its right edge.
+    <header data-tauri-drag-region className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4">
+      {/* Sits over the sidebar while it's open (as wide as it, less the bar's
+          padding), so the breadcrumbs start where the page does. */}
+      <div
+        className={cn(
+          "mr-3 flex shrink-0 items-center gap-1 transition-[width] duration-160 ease-out md:mr-0",
+          sidebarOpen ? "md:w-[calc(var(--sidebar-width)-1rem)]" : "md:w-auto md:pr-3",
+        )}
+      >
+      <SidebarTrigger size="icon-sm" className="text-muted-foreground [&_svg]:size-[17px]" />
+      <div className="hidden items-center gap-1 md:flex">
+        <Tooltip content="Go back"><Button
           size="icon-sm"
           variant="ghost"
           aria-label="Go back"
           onClick={() => router.back()}
         >
           <ChevronLeft className="size-[17px] text-muted-foreground" />
-        </Button></TooltipHint>
-        <TooltipHint content="Go forward"><Button
+        </Button></Tooltip>
+        <Tooltip content="Go forward"><Button
           size="icon-sm"
           variant="ghost"
           aria-label="Go forward"
           onClick={() => router.forward()}
         >
           <ChevronRight className="size-[17px] text-muted-foreground" />
-        </Button></TooltipHint>
+        </Button></Tooltip>
+      </div>
       </div>
       <Suspense fallback={<span className="flex-1 text-sm">Papyrbound</span>}>
         <RouteBreadcrumbs pathname={pathname} />
@@ -152,7 +163,7 @@ export function AppHeader() {
         <DemoIndicator />
         <Suspense><SelectionToggle /></Suspense>
         {pathname === "/annotations" && <AnnotationsToolbar />}
-        {(pathname === "/library" || pathname === "/reading-lists") && (
+        {pathname === "/reading-lists" && (
           <LibraryFilter iconOnly />
         )}
         {pathname === "/collections" && (
@@ -168,7 +179,7 @@ export function AppHeader() {
             aria-label="Library view"
           >
             {(["grid", "list"] as const).map((v) => (
-              <TooltipHint key={v} content={v === "grid" ? "Grid view" : "List view"}><Button
+              <Tooltip key={v} content={v === "grid" ? "Grid view" : "List view"}><Button
                 key={v}
                 variant="ghost"
                 size="icon-sm"
@@ -182,12 +193,12 @@ export function AppHeader() {
                 onClick={() => setView(v)}
               >
                 {v === "grid" ? <LayoutGridIcon /> : <ListIcon />}
-              </Button></TooltipHint>
+              </Button></Tooltip>
             ))}
           </div>
         )}
         {hasPanel && (
-          <TooltipHint content={panelOpen ? "Hide details panel" : "Show details panel"}><Button
+          <Tooltip content={panelOpen ? "Hide details panel" : "Show details panel"}><Button
             variant={panelOpen ? "secondary" : "ghost"}
             size="icon-sm"
             aria-label={panelOpen ? "Hide details panel" : "Show details panel"}
@@ -195,9 +206,10 @@ export function AppHeader() {
             onClick={() => setPanelOpen(!panelOpen)}
           >
             <PanelRightIcon />
-          </Button></TooltipHint>
+          </Button></Tooltip>
         )}
       </div>
+      <WindowControls className="-mr-4 ml-3 self-stretch" />
     </header>
   );
 }

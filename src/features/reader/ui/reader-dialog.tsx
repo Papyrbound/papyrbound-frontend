@@ -4,12 +4,13 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties } f
 import { Minus, Plus, X, GalleryHorizontalEnd, LoaderCircle, Maximize2, Minimize2 } from "lucide-react";
 import type { SampleBook } from "@/features/home/model/sample-books";
 import { getImportedFile } from "@/features/library/model/import-storage";
+import { demoFile } from "@/features/library/model/demo-data";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/shared/ui/dialog";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { readerSurface } from "../model/reader-preferences";
 import { readerViewport, scrollReaderOffset, measureReaderSpread, revealReaderNode } from "../model/reader-viewport";
 import { readerChapterHtml } from "../model/reader-document";
@@ -39,15 +40,22 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
   const page = useSettingsUI(state => state.page);
   const preferences = useSettingsUI(state => state.reader);
   const surface = readerSurface(kind === "books" ? page : "Dark", preferences);
-  const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
+  const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--muted-foreground": surface.muted, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const id = book.id;
-  const imported = !!book.sourceId;
+  const sample = demoFile(book);
+  const imported = !!book.sourceId || !!sample;
   useEffect(() => {
     if (!imported) return;
     let active = true;
     let owned: ReaderArchive | undefined;
     void (async () => {
-      owned = kind === "comics" ? await openStoredComic(id) : undefined;
+      // A demo title reads its bundled sample file.
+      if (sample) {
+        const response = await fetch(sample);
+        if (!response.ok) throw new Error("The demo file could not be loaded.");
+        owned = await openReaderArchive(new File([await response.blob()], sample.split("/").pop()!), kind);
+      }
+      if (!owned && kind === "comics") owned = await openStoredComic(id);
       if (!owned) {
         const file = await getImportedFile(id);
         if (!file) throw new Error("The original file is unavailable on this device. Restore a backup containing this title to read it again.");
@@ -56,16 +64,16 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
       if (active) setArchive(owned); else owned.destroy();
     })().catch((cause) => { if (active) setError(cause instanceof Error ? cause.message : "This file could not be opened."); });
     return () => { active = false; owned?.destroy(); };
-  }, [id, imported, kind, setArchive, setError]);
+  }, [id, imported, sample, kind, setArchive, setError]);
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent showCloseButton={false} className={`grid min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden border-0 p-0 transition-[width,height,border-radius] duration-200 sm:max-w-none ${fullView ? "h-dvh w-dvw rounded-none" : "h-[min(90dvh,960px)] w-[min(94dvw,1500px)] rounded-dialog ring-1 ring-soft-border"}`} data-reader-open="true" data-reader-full-view={fullView ? "true" : "false"} style={{ backgroundColor: chromeStyle.backgroundColor }}>
       <div className="absolute right-2 top-1 z-10 flex gap-1 rounded-control" style={chromeStyle}>
-        {archive && <TooltipHint content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
-        <TooltipHint content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></TooltipHint>
+        {archive && <Tooltip content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></Tooltip>}
+        <Tooltip content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></Tooltip>
       </div>
       <DialogHeader className="sr-only"><DialogTitle>{book.title}</DialogTitle><DialogDescription>{book.author} · {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription></DialogHeader>
-      {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="outline" onClick={onClose}>Back to library</Button></div>
-        : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={onClose}>Close reader</Button></div>
+      {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="tertiary" onClick={onClose}>Back to library</Button></div>
+        : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="tertiary" onClick={onClose}>Close reader</Button></div>
           : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleFullView} />
             : <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Opening your file…</p>}
     </DialogContent>
@@ -75,11 +83,15 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
 function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: { book: SampleBook; archive: ReaderArchive; onClose: () => void; controlsHidden: boolean; toggleControls: () => void }) {
   const ui = useSettingsUI();
   const surface = readerSurface(archive.kind === "books" ? ui.page : "Dark", ui.reader);
-  const chromeStyle = { backgroundColor: archive.kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
+  const chromeStyle = { backgroundColor: archive.kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--muted-foreground": surface.muted, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const annotations = useAnnotations((state) => state.annotations);
   const [initialLocation] = useLocalUIState(() => useWorkspace.getState().readerLocation);
   const pendingPassage = useRef(initialLocation);
   const [selection, setSelection] = useLocalUIState<{ start: number; end: number; quote: string }>();
+  const [selectionAnchor, setSelectionAnchor] = useLocalUIState<DOMRect>();
+  /** Saved highlights or notes under the click, selection or right-click. */
+  const [markedIds, setMarkedIds] = useLocalUIState<string[]>([]);
+  const marked = annotations.filter((item) => markedIds.includes(item.id));
   const storageError = useReadingLists((state) => state.storageError);
   const readingSeconds = useReadingLists((state) => state.reading.sessions.reduce((sum, session) => session.bookId === book.id ? sum + session.seconds : sum, 0));
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
@@ -140,8 +152,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   }, [archive, persist, setProgress, setOffset, spread]);
   const navigate = useCallback((position: number, offset = 0, fragment = "") => {
     if (position < 0 || position >= archive.entries.length) return;
-    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
-  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setOffset, touch]);
+    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setSelectionAnchor(undefined); setMarkedIds([]); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
+  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setSelectionAnchor, setMarkedIds, setOffset, touch]);
   useEffect(() => () => { cleanFrame.current?.(); persist(); }, [persist]);
   useEffect(() => {
     if (archive.kind === "comics") return;
@@ -302,6 +314,49 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     if (document.documentElement.getAttribute("data-reader-path") !== entry.path) return;
     applyAnnotations(document);
     const captureSelection = () => setSelection(selectionLocation(document.body, window.getSelection()));
+    // A rect inside the frame, in the parent's coordinates (the frame can be scaled).
+    const toParent = (rect: DOMRect) => {
+      const node = frame.current!;
+      const box = node.getBoundingClientRect();
+      const scale = box.width / node.clientWidth;
+      return new DOMRect(box.left + rect.left * scale, box.top + rect.top * scale, rect.width * scale, rect.height * scale);
+    };
+    // The saved highlight a press landed on, if any.
+    const markAt = (target: EventTarget | null) =>
+      (target as Element | null)?.closest?.("mark[data-annotation-id]")?.getAttribute("data-annotation-id") ?? undefined;
+    // Saved highlights and notes that share any text with a selection.
+    const overlapping = (start: number, end: number) => useAnnotations.getState().annotations
+      .filter((item) => item.bookId === book.id && !item.bookmark && item.location?.path === entry.path &&
+        item.location.start !== undefined && item.location.end !== undefined && item.location.start < end && item.location.end > start)
+      .map((item) => item.id);
+    let pressedMark: string | undefined;
+    // The selection bar sits over the selected text. With nothing selected, a
+    // click on a saved highlight shows the bar over that highlight instead, to
+    // remove it; anywhere else hides the bar.
+    const placeSelectionBar = () => {
+      const selected = window.getSelection();
+      if (!frame.current) return;
+      if (!selected?.rangeCount || selected.isCollapsed || !selected.toString().trim()) {
+        const pieces = pressedMark ? [...document.querySelectorAll<HTMLElement>(`mark[data-annotation-id="${CSS.escape(pressedMark)}"]`)] : [];
+        if (!pieces.length) { setSelectionAnchor(undefined); setMarkedIds([]); return; }
+        const rects = pieces.map((piece) => piece.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left)), top = Math.min(...rects.map((r) => r.top));
+        setMarkedIds([pressedMark!]);
+        setSelectionAnchor(toParent(new DOMRect(left, top, Math.max(...rects.map((r) => r.right)) - left, Math.max(...rects.map((r) => r.bottom)) - top)));
+        return;
+      }
+      const location = selectionLocation(document.body, selected);
+      setMarkedIds(location ? overlapping(location.start, location.end) : []);
+      setSelectionAnchor(toParent(selected.getRangeAt(0).getBoundingClientRect()));
+    };
+    // After the press ends, once the browser has settled the selection
+    // (a click on selected text collapses it only after mouseup).
+    const selectionEnded = (event: MouseEvent | KeyboardEvent) => {
+      if ("button" in event ? event.button !== 0 : !event.shiftKey) return;
+      pressedMark = "button" in event ? markAt(event.target) : undefined;
+      setTimeout(placeSelectionBar, 0);
+    };
+    const hideSelectionBar = () => setSelectionAnchor(undefined);
     // Native events stop at the iframe boundary. Forward presses onto the frame
     // element so shared menus/popovers receive their normal outside-press events.
     const bridgePress = (event: MouseEvent) => {
@@ -322,7 +377,11 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     // Translate its pointer position into the parent viewport for shadcn's menu.
     const contextMenu = (event: MouseEvent | KeyboardEvent) => {
       event.preventDefault();
-      captureSelection(); touch();
+      captureSelection(); touch(); hideSelectionBar();
+      // Right-clicking a saved highlight, or selected text over one, offers to remove it.
+      const pressed = markAt(event.target);
+      const location = selectionLocation(document.body, window.getSelection());
+      setMarkedIds(pressed ? [pressed] : location ? overlapping(location.start, location.end) : []);
       const rect = frame.current?.getBoundingClientRect();
       if (!rect || !contextTrigger.current) return;
       const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).getBoundingClientRect() : undefined;
@@ -346,7 +405,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     };
     const offset = restoreOffset.current;
     const scroll = () => {
-      touch();
+      touch(); hideSelectionBar();
       const view = readerViewport(document, window);
       setChapterPages({ page: (view.page - 1) * view.columns + 1, end: Math.min(view.physicalTotal, view.page * view.columns), total: view.physicalTotal });
       observe(index, view.offset);
@@ -391,6 +450,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     document.addEventListener("click", click); document.addEventListener("keydown", frameKeyboard);
     document.addEventListener("contextmenu", contextMenu);
     document.addEventListener("mouseup", captureSelection); document.addEventListener("keyup", captureSelection);
+    document.addEventListener("mouseup", selectionEnded); document.addEventListener("keyup", selectionEnded);
+    document.addEventListener("pointerdown", hideSelectionBar);
     for (const event of ["pointerdown", "pointermove", "wheel", "touchstart"] as const) document.addEventListener(event, touch, { passive: true });
     cleanFrame.current = () => {
       alive = false; resize.disconnect();
@@ -400,6 +461,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       window.removeEventListener("scroll", scroll); document.removeEventListener("click", click); document.removeEventListener("keydown", frameKeyboard);
       document.removeEventListener("contextmenu", contextMenu);
       document.removeEventListener("mouseup", captureSelection); document.removeEventListener("keyup", captureSelection);
+      document.removeEventListener("mouseup", selectionEnded); document.removeEventListener("keyup", selectionEnded);
+      document.removeEventListener("pointerdown", hideSelectionBar);
       for (const event of ["pointerdown", "pointermove", "wheel", "touchstart"] as const) document.removeEventListener(event, touch);
     };
   }
@@ -427,12 +490,12 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       <div className="ml-auto flex shrink-0 items-center gap-1" role="group" aria-label="Reading tools">
         {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} open={tool === "search"} onOpenChange={open => setTool(open ? "search" : null)} />}
         <ReaderAppearance comic={archive.kind === "comics"} open={tool === "appearance"} onOpenChange={open => setTool(open ? "appearance" : null)} />
-        {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><TooltipHint content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></TooltipHint><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><TooltipHint content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></TooltipHint></div>}
-        {archive.kind === "comics" && <TooltipHint content="Page previews (S)"><Button ref={previewsTrigger} size="icon-sm" variant="ghost" aria-label="Page previews" aria-expanded={previewsOpen} aria-controls="comic-page-previews" onClick={() => action("previews")}><GalleryHorizontalEnd /></Button></TooltipHint>}
+        {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><Tooltip content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></Tooltip><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><Tooltip content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></Tooltip></div>}
+        {archive.kind === "comics" && <Tooltip content="Page previews (S)"><Button ref={previewsTrigger} size="icon-sm" variant="ghost" aria-label="Page previews" aria-expanded={previewsOpen} aria-controls="comic-page-previews" onClick={() => action("previews")}><GalleryHorizontalEnd /></Button></Tooltip>}
         <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>
-    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection}>
+    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} selectionAnchor={selectionAnchor} marked={marked} onSelectionDone={() => setSelectionAnchor(undefined)}>
     {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: surface.background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
       : <ComicCanvas key={group.pages.join(":")} archive={archive} pages={group.pages} preferences={ui.reader} scroller={scroller} offset={offset} onScroll={() => {
         touch(); const node = scroller.current; if (node && ready) observe(index, node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight));
@@ -443,7 +506,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     {archive.kind === "comics" && <ComicPageDrawer archive={archive} index={index} rtl={ui.reader.direction === "rtl"} open={previewsOpen && !controlsHidden} readingSeconds={readingSeconds} navigate={navigate} onClose={closePreviews} />}
     {(archive.kind === "comics" || ui.reader.footer !== "none") && <div className="grid shrink-0 grid-cols-[1fr_minmax(0,3fr)_1fr] items-center gap-3 px-5 py-2 text-[11px] tabular-nums" style={{ backgroundColor: chromeStyle.backgroundColor, color: surface.muted }} aria-label="Reading position">
       <span>{ui.reader.footer === "title-book" && archive.kind === "books" ? "" : ui.reader.footer === "book-title-progress" && archive.kind === "books" ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : archive.kind === "comics" ? `${index + 1} / ${archive.entries.length}` : `${chapterPages.page} / ${chapterPages.total}`}</span>
-      <span className="truncate text-center">{archive.kind === "books" ? chapterLabel : entry.label}</span>
+      <span className="truncate text-center">{/* A comic page is only ever "Page N", which the counter beside it already says; the comic's title is more use. */}{archive.kind === "books" ? chapterLabel : book.title}</span>
       <span className="text-right">{archive.kind === "books" && ["chapter-title-book", "title-book"].includes(ui.reader.footer ?? "") ? `≈ ${Math.max(1, Math.ceil(progress / 100 * archive.totalPages))} / ${archive.totalPages}` : `${Math.round(progress)}%`}</span>
     </div>}
     {storageError && <p role="status" className="sr-only">Position kept for this session. {storageError}</p>}

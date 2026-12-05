@@ -327,3 +327,15 @@ before the next heading, as in Panels and the issue-tracker reference.
 - Controls and states look different from each other. The current page is raised (a white pill with a
   soft shadow). Text fields are recessed (a grey field, no shadow). Switchers are plain labels with a
   chevron that only highlight on hover. Nothing else in the sidebar should look like the current page.
+
+## Fluid Functionalism foundation
+
+Shared primitives come from Fluid Functionalism's Base UI registry (`@fluid` in `components.json`, MIT): button, dialog, select, tabs, switch, slider, tooltip, context menu, dropdown, checkbox, input, textarea, card and breadcrumb. Install or refresh one with `npx shadcn@latest add @fluid/base/<name>`, then move it into `src/shared/ui`. The remaining shadcn pieces (sheet, popover, alert dialog, sidebar, calendar) take the same radius and colour tokens.
+
+- **Shape.** `FluidProvider shape="rounded"` in the root layout: controls and rows 8px, menus and sections 12px, dialogs 16px.
+- **Size.** Two control heights: default 36px, compact 28px for dense rows and toolbars.
+- **Type.** Display 28/34, section 16/22, body 13/20, caption 12/16.
+- **Colour.** Fluid's neutral palette, with four values darkened to meet WCAG AA: muted text, selected rows, the focus ring and destructive text.
+- **Buttons.** Primary is reserved for the one main action on a screen. Use tertiary (outlined) for secondary actions and ghost inside toolbars and rows.
+- **Settings pattern.** A section nav on the left (group labels, icon items, a filled pill for the current section). On the right, a section title and description over label/description rows, each with its control on the right, split by hairlines. Use it wherever a screen groups many preferences.
+- **Motion.** Fluid renders full `motion` elements, so `LazyMotion` is not strict.

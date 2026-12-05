@@ -7,7 +7,7 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { Button } from "@/shared/ui/button";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { useActiveLibrary } from "../model/use-active-library";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
@@ -89,7 +89,7 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
           void importFiles(files);
         }}
       />
-      <TooltipHint content={busy ? "Importing files…" : label}>
+      <Tooltip content={busy ? "Importing files…" : label}>
       <span className="inline-flex" tabIndex={busy || !importsReady ? 0 : undefined} aria-label={busy || !importsReady ? label : undefined}>
       <Button
         size="sm"
@@ -105,12 +105,12 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
         {!compact && <span>{busy ? "Importing…" : label}</span>}
       </Button>
       </span>
-      </TooltipHint>
+      </Tooltip>
       {storageError && <Popover>
         <span role="alert" className="sr-only">{storageError}</span>
-        <TooltipHint content="Changes could not be saved on this device">
+        <Tooltip content="Changes could not be saved on this device">
           <PopoverTrigger aria-label="Device storage problem" render={<Button variant="destructive" size="icon-sm" />}><AlertCircle /></PopoverTrigger>
-        </TooltipHint>
+        </Tooltip>
         <PopoverContent align="end" className="w-72">
           <PopoverTitle>Device storage</PopoverTitle>
           <p className="text-sm leading-6 text-muted-foreground">{storageError}</p>

@@ -1,4 +1,7 @@
 "use client";
+
+import { SurfaceProvider } from "@/shared/lib/surface-context";
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import { removeCollection } from "@/features/library/model/undo-actions";
 import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 
@@ -58,6 +61,7 @@ import { orderBooks } from "@/features/library/model/book-order";
 import { Button } from "@/shared/ui/button";
 
 import { Input } from "@/shared/ui/input";
+import { Field, FieldLabel } from "@/shared/ui/field";
 import { Card, CardContent } from "@/shared/ui/card";
 
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -73,18 +77,11 @@ import {
   DialogClose,
 } from "@/shared/ui/dialog";
 
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-} from "@/shared/ui/dropdown-menu";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, DropdownSeparator } from "@/shared/ui/dropdown";
+import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
+import { MenuItem } from "@/shared/ui/menu-item";
 
-const useCollectionUI = create<{
+export const useCollectionUI = create<{
   selected: string | null;
   editor: Collection | "new" | null;
   deleting: Collection | null;
@@ -143,6 +140,12 @@ function date(value?: string) {
     : "Nothing added yet";
 }
 
+const collectionSorts = [
+  ["added", "Last book added", Clock],
+  ["name", "Collection name", Languages],
+  ["created", "Date created", Calendar],
+] as const;
+
 export function CollectionToolbar() {
   const ui = useCollectionUI();
   const search = useSearchParams();
@@ -168,7 +171,7 @@ export function CollectionToolbar() {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger
+        <DropdownTrigger
           aria-label="Filter collections"
           render={
             <Button
@@ -178,68 +181,27 @@ export function CollectionToolbar() {
           }
         >
           <ListFilter />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Show</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.pinned ? "pinned" : "all"}
-              onValueChange={(value) =>
-                ui.patch({ pinned: value === "pinned" })
-              }
-            >
-              <DropdownMenuRadioItem value="all">
-                <Folder aria-hidden="true" className="text-muted-foreground" />
-                All collections
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="pinned">
-                <Pin aria-hidden="true" className="text-muted-foreground" />
-                Pinned only
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.sort}
-              onValueChange={(sort) => ui.patch({ sort })}
-            >
-              {(
-                [
-                  ["added", "Last book added", Clock],
-                  ["name", "Collection name", Languages],
-                  ["created", "Date created", Calendar],
-                ] as const
-              ).map(([v, l, Icon]) => (
-                <DropdownMenuRadioItem key={v} value={v}>
-                  <Icon aria-hidden="true" className="text-muted-foreground" />
-                  {l}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Order</DropdownMenuLabel>
-            <DropdownMenuRadioGroup
-              value={ui.order}
-              onValueChange={(order) => ui.patch({ order })}
-            >
-              <DropdownMenuRadioItem value="asc">
-                <ArrowUp aria-hidden="true" className="text-muted-foreground" />
-                Ascending
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="desc">
-                <ArrowDown
-                  aria-hidden="true"
-                  className="text-muted-foreground"
-                />
-                Descending
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
+        </DropdownTrigger>
+        <DropdownContent align="end">
+          <DropdownLabel>Show</DropdownLabel>
+          <DropdownRadioGroup value={ui.pinned ? 1 : 0}>
+            <MenuItem index={0} icon={Folder} label="All collections" checked={!ui.pinned} onSelect={() => ui.patch({ pinned: false })} />
+            <MenuItem index={1} icon={Pin} label="Pinned only" checked={ui.pinned} onSelect={() => ui.patch({ pinned: true })} />
+          </DropdownRadioGroup>
+          <DropdownSeparator />
+          <DropdownLabel>Sort by</DropdownLabel>
+          <DropdownRadioGroup value={2 + collectionSorts.findIndex(([v]) => v === ui.sort)}>
+            {collectionSorts.map(([v, l, Icon], index) => (
+              <MenuItem key={v} index={2 + index} icon={Icon} label={l} checked={ui.sort === v} onSelect={() => ui.patch({ sort: v })} />
+            ))}
+          </DropdownRadioGroup>
+          <DropdownSeparator />
+          <DropdownLabel>Order</DropdownLabel>
+          <DropdownRadioGroup value={ui.order === "asc" ? 5 : 6}>
+            <MenuItem index={5} icon={ArrowUp} label="Ascending" checked={ui.order === "asc"} onSelect={() => ui.patch({ order: "asc" })} />
+            <MenuItem index={6} icon={ArrowDown} label="Descending" checked={ui.order === "desc"} onSelect={() => ui.patch({ order: "desc" })} />
+          </DropdownRadioGroup>
+        </DropdownContent>
       </DropdownMenu>
       <Button
         size="sm"
@@ -308,13 +270,16 @@ export function CollectionsPage() {
   const router = useRouter();
   const search = useSearchParams();
   const opened = collections.find((c) => c.id === search.get("collection"));
-  const editorBooks = books.filter((book) => {
-    const query = ui.editorQuery.trim().toLocaleLowerCase();
-    return (
-      !query ||
-      `${book.title} ${book.author}`.toLocaleLowerCase().includes(query)
-    );
-  });
+  // Title order, counting numbers as numbers, so a series reads Vol. 1, 2 … 10.
+  const editorBooks = books
+    .filter((book) => {
+      const query = ui.editorQuery.trim().toLocaleLowerCase();
+      return (
+        !query ||
+        `${book.title} ${book.author}`.toLocaleLowerCase().includes(query)
+      );
+    })
+    .toSorted((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
   const visible = collections
     .filter((c) => !ui.pinned || c.pinned)
     .toSorted((a, b) => {
@@ -406,9 +371,9 @@ export function CollectionsPage() {
 
   return (
     <>
-      <div className="flex h-(--content-height) min-h-0">
+      <div className="flex h-(--content-height) min-h-0 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+          <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
             {opened ? (
               <>
                 <BookGallery
@@ -528,7 +493,7 @@ export function CollectionsPage() {
                 )}
               </>
             )}
-          </div>
+          </ScrollArea>
           <ShelfStatusBar
             label={
               opened
@@ -551,7 +516,11 @@ export function CollectionsPage() {
         ) : (
           panelOpen &&
           selected && (
-            <aside className="hidden w-80 shrink-0 overflow-y-auto bg-card px-6 pb-10 pt-8 lg:block">
+            <SurfaceProvider value={3}>
+              {/* The panel is Fluid's surface 3 (the card colour); saying so lets
+                  its menus rise two steps above it instead of matching it. */}
+              <aside className="hidden w-80 shrink-0 bg-surface-3 lg:block">
+              <ScrollArea className="h-full" viewportClassName="[&>div]:min-w-0! px-6 pb-10 pt-8">
               <div className="mx-auto w-fit">
                 <CollectionStack collection={selected} panel />
               </div>
@@ -580,7 +549,9 @@ export function CollectionsPage() {
               </dl>
               <h3 className={detailPanelHeadingClassName}>Actions</h3>
               {actions}
+              </ScrollArea>
             </aside>
+            </SurfaceProvider>
           )
         )}
       </div>
@@ -591,8 +562,10 @@ export function CollectionsPage() {
           if (!o) ui.patch({ editor: null });
         }}
       >
-        <DialogContent className="grid h-[min(88dvh,760px)] w-[min(94vw,1040px)] max-w-none grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-none">
-          <DialogHeader className="px-6 pb-4 pt-6">
+        {/* Sized to its content (up to 760px tall): the name, a toolbar for
+            the books, then the books, which scroll on their own. */}
+        <DialogContent className="flex max-h-[min(88dvh,760px)] w-[min(94vw,920px)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-w-none">
+          <DialogHeader className="shrink-0 px-6 pb-4 pt-6">
             <DialogTitle>
               {ui.editor === "new" ? "New collection" : "Edit collection"}
             </DialogTitle>
@@ -602,7 +575,7 @@ export function CollectionsPage() {
             <form
               key={ui.editor === "new" ? "new" : ui.editor.id}
               id="collection-form"
-              className="grid min-h-0 grid-rows-[auto_auto_minmax(0,1fr)] gap-4 px-6 pb-6"
+              className="flex min-h-0 flex-1 flex-col gap-5 px-6 pb-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 const name = ui.editorName.trim(),
@@ -643,75 +616,80 @@ export function CollectionsPage() {
                 ui.patch({ editor: null });
               }}
             >
-              <label className="block space-y-2">
-                <span className="text-sm font-medium">Name</span>
+              <Field className="shrink-0">
+                <FieldLabel htmlFor="collection-name">Name</FieldLabel>
                 <Input
+                  id="collection-name"
                   name="name"
                   value={ui.editorName}
                   onChange={(event) =>
                     ui.patch({ editorName: event.target.value })
                   }
+                  placeholder="e.g. Summer reads"
+                  autoComplete="off"
                   required
                   maxLength={80}
                 />
-              </label>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-sm font-medium">{label}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {ui.editorBookIds.length} selected
-                  </p>
-                </div>
-                <div className="flex w-full items-center gap-2 sm:max-w-md">
-                  <label className="relative min-w-0 flex-1">
-                    <span className="sr-only">Search {plural}</span>
-                    <Search
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                    />
-                    <Input
-                      type="search"
-                      value={ui.editorQuery}
-                      onChange={(event) =>
-                        ui.patch({ editorQuery: event.target.value })
-                      }
-                      placeholder={`Search ${plural}`}
-                      className="pl-9"
-                    />
-                  </label>
-                  <ToggleGroup
-                    value={[ui.editorView]}
-                    onValueChange={(value) => {
-                      if (value[0] === "grid" || value[0] === "list")
-                        ui.patch({ editorView: value[0] });
-                    }}
-                    variant="outline"
-                    spacing={0}
-                    aria-label="Collection editor view"
-                    className="rounded-control bg-control p-0.5 shadow-xs"
+              </Field>
+              <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2">
+                <p className="mr-auto flex items-baseline gap-2">
+                  <span className="text-sm font-medium">{label}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {ui.editorBookIds.length ? `${ui.editorBookIds.length} selected` : "None selected"}
+                  </span>
+                </p>
+                <label className="relative w-full min-w-0 sm:w-64">
+                  <span className="sr-only">Search {plural}</span>
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    type="search"
+                    size="compact"
+                    value={ui.editorQuery}
+                    onChange={(event) =>
+                      ui.patch({ editorQuery: event.target.value })
+                    }
+                    placeholder={`Search ${plural}`}
+                    className="pl-8"
+                  />
+                </label>
+                <ToggleGroup
+                  value={[ui.editorView]}
+                  onValueChange={(value) => {
+                    if (value[0] === "grid" || value[0] === "list")
+                      ui.patch({ editorView: value[0] });
+                  }}
+                  variant="outline"
+                  spacing={0}
+                  aria-label="Collection editor view"
+                  className="h-7 rounded-control bg-control p-0.5"
+                >
+                  <ToggleGroupItem
+                    value="grid"
+                    size="sm"
+                    aria-label="Grid view"
+                    title="Grid view"
+                    className="size-6 px-0 [&_svg]:size-3.5"
                   >
-                    <ToggleGroupItem
-                      value="grid"
-                      size="sm"
-                      aria-label="Grid view"
-                      title="Grid view"
-                      className="size-8 px-0"
-                    >
-                      <Grid2X2 aria-hidden="true" />
-                    </ToggleGroupItem>
-                    <ToggleGroupItem
-                      value="list"
-                      size="sm"
-                      aria-label="List view"
-                      title="List view"
-                      className="size-8 px-0"
-                    >
-                      <List aria-hidden="true" />
-                    </ToggleGroupItem>
-                  </ToggleGroup>
-                </div>
+                    <Grid2X2 aria-hidden="true" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem
+                    value="list"
+                    size="sm"
+                    aria-label="List view"
+                    title="List view"
+                    className="size-6 px-0 [&_svg]:size-3.5"
+                  >
+                    <List aria-hidden="true" />
+                  </ToggleGroupItem>
+                </ToggleGroup>
               </div>
-              <fieldset className="-mx-3 min-h-0 overflow-y-auto px-3 py-1">
+              {/* The books scroll on their own under the quiet Fluid scrollbar;
+                  the rest of the dialog stays put. */}
+              <ScrollArea className="-mx-2 min-h-0 flex-1" viewportClassName="[&>div]:min-w-0!">
+              <fieldset className="min-w-0 px-2 pb-2">
                 <legend className="sr-only">Choose {plural}</legend>
                 {editorBooks.length ? (
                   <EditorBookGrid books={editorBooks} />
@@ -731,10 +709,11 @@ export function CollectionsPage() {
                   </div>
                 )}
               </fieldset>
+              </ScrollArea>
             </form>
           )}
-          <DialogFooter className="border-t border-soft-border bg-popover px-6 py-4">
-            <DialogClose render={<Button variant="outline" />}>
+          <DialogFooter className="shrink-0 border-t border-soft-border px-6 py-4">
+            <DialogClose render={<Button variant="tertiary" />}>
               Cancel
             </DialogClose>
             <Button
@@ -763,7 +742,7 @@ export function CollectionsPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
+            <DialogClose render={<Button variant="tertiary" />}>
               Cancel
             </DialogClose>
             <Button
@@ -792,71 +771,78 @@ export function CollectionsPage() {
 function EditorBookGrid({ books }: { books: SampleBook[] }) {
   const ui = useCollectionUI();
   const { ref: gridRef, start, end, style } = useWindowedItems<HTMLDivElement>(books.length);
+  const grid = ui.editorView === "grid";
   return (
     <div
       ref={gridRef}
       style={style}
       className={
-        ui.editorView === "grid"
-          ? "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
-          : "grid gap-1"
+        grid
+          ? "grid grid-cols-[repeat(auto-fill,minmax(128px,1fr))] gap-x-2 gap-y-3"
+          : "grid gap-0.5"
       }
     >
-      {books.slice(start, end).map((b) => (
-        <label
-          key={b.id}
-          data-window-item=""
-          className={`group relative min-w-0 cursor-pointer outline-none transition-colors hover:bg-hover has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50 ${ui.editorView === "grid" ? "rounded-selection p-2.5" : "flex min-h-20 items-center gap-4 rounded-menu-item px-3 py-2"} ${ui.editorBookIds.includes(b.id) ? "bg-selected shadow-selection ring-2 ring-primary/60" : ""}`}
-        >
+      {books.slice(start, end).map((b) => {
+        const checked = ui.editorBookIds.includes(b.id);
+        const box = (
           <Checkbox
             name="books"
             value={b.id}
-            checked={ui.editorBookIds.includes(b.id)}
-            onCheckedChange={(checked) =>
+            checked={checked}
+            onCheckedChange={(next) =>
               ui.patch({
-                editorBookIds: checked
+                editorBookIds: next
                   ? [...new Set([...ui.editorBookIds, b.id])]
                   : ui.editorBookIds.filter((id) => id !== b.id),
               })
             }
-            aria-label={`${ui.editorBookIds.includes(b.id) ? "Remove" : "Add"} ${b.title}`}
-            className={
-              ui.editorView === "grid"
-                ? "absolute right-3 top-3 z-10 bg-card shadow-sm"
-                : "order-3 ml-auto shrink-0 bg-card"
-            }
+            aria-label={`${checked ? "Remove" : "Add"} ${b.title}`}
+            // Over cover art the box needs its own ground: card-filled when
+            // empty, the app blue with a white tick when chosen.
+            className={grid ? "absolute right-1.5 top-1.5 z-10 bg-card shadow-sm data-checked:bg-fluid-accent data-checked:[&_svg]:text-white" : "shrink-0"}
           />
-          <span
-            className={
-              ui.editorView === "grid"
-                ? "mx-auto block w-full max-w-32"
-                : "block w-12 shrink-0"
-            }
-          >
-            <BookCover book={b} />
+        );
+        // Titles take two lines so volumes of one series stay distinct; an
+        // unknown author (a file with no metadata) is left out, not shown.
+        const author = b.author && b.author !== "Unknown author" ? b.author : "";
+        const text = (
+          <span className="block min-w-0 flex-1">
+            <span className="line-clamp-2 text-sm font-medium leading-5 break-words" title={b.title}>{b.title}</span>
+            {author && <span className="mt-0.5 block truncate text-xs text-muted-foreground" title={author}>{author}</span>}
           </span>
-          <span
-            className={
-              ui.editorView === "grid"
-                ? "mt-2 block min-w-0"
-                : "block min-w-0 flex-1"
-            }
+        );
+        return grid ? (
+          // A tile: the cover (tick box in its corner, an accent outline
+          // when chosen), then title and author, all on one column.
+          <label
+            key={b.id}
+            data-window-item=""
+            className="group flex min-w-0 cursor-pointer flex-col gap-2 rounded-selection p-2 outline-none transition-colors duration-80 hover:bg-hover has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50"
           >
-            <span
-              className="block truncate text-sm font-medium"
-              title={b.title}
-            >
-              {b.title}
+            <span className="relative block">
+              <span
+                className={`block rounded-[var(--radius-cover)] outline-2 outline-offset-2 transition-[outline-color] duration-80 ${checked ? "outline-(--fluid-accent)" : "outline-transparent"}`}
+              >
+                <BookCover book={b} />
+              </span>
+              {box}
             </span>
-            <span
-              className="mt-0.5 block truncate text-xs text-muted-foreground"
-              title={b.author}
-            >
-              {b.author}
+            {text}
+          </label>
+        ) : (
+          <label
+            key={b.id}
+            data-window-item=""
+            className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-selection px-2 py-1.5 outline-none transition-colors duration-80 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50 ${checked ? "bg-selected/60" : "hover:bg-hover"}`}
+          >
+            <span className="block w-9 shrink-0 [&_.book-cover]:rounded-[3px] [&_.book-cover]:shadow-none [&_.cover-credit]:hidden [&_.cover-type]:hidden">
+              <BookCover book={b} />
             </span>
-          </span>
-        </label>
-      ))}
+            {text}
+            {box}
+          </label>
+        );
+      })}
     </div>
   );
 }

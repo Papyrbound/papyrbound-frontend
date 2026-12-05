@@ -1,5 +1,6 @@
 "use client";
 
+import { ScrollArea } from "@/shared/ui/scroll-area";
 import { useSearchParams } from "next/navigation";
 
 import Link from "next/link";
@@ -32,12 +33,12 @@ export function ReadingListsPage() {
     ), sort);
 
   return (
-    <div className="flex h-(--content-height) min-h-0">
+    <div className="flex h-(--content-height) min-h-0 overflow-hidden">
       <section
         className="flex min-w-0 flex-1 flex-col"
         aria-label={selectedList?.name ?? "Reading lists"}
       >
-        <div className="@container min-h-0 flex-1 overflow-y-auto px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
           {selectedList ? (
             <BookGallery
               books={listBooks}
@@ -72,7 +73,7 @@ export function ReadingListsPage() {
               ))}
             </div>
           )}
-        </div>
+        </ScrollArea>
         <ShelfStatusBar
           label={selectedList ? `Reading lists / ${selectedList.name}` : "Reading lists / All shelves"}
           count={selectedList ? listBooks.length : lists.length}
