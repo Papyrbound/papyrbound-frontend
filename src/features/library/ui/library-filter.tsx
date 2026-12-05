@@ -9,6 +9,7 @@ import {
   Clock,
   ArrowDownAZ,
   ArrowUpAZ,
+  ChevronDown,
 } from "lucide-react";
 
 import { useWorkspace } from "@/app-shell/workspace-store";
@@ -21,7 +22,9 @@ import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, Dropdown
 import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
 import { MenuItem } from "@/shared/ui/menu-item";
 
-export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
+/** The library's Show / Sort by menu. With `count`, the trigger reads as the
+ *  annotations page's: the filter icon, what is shown, how many, a chevron. */
+export function LibraryFilter({ iconOnly = false, count }: { iconOnly?: boolean; count?: number }) {
   const { filter, setFilter, sort, setSort, libraryKind } = useWorkspace();
   const { plural } = libraryCopy[libraryKind];
   const active = filter !== "all" || sort !== "recent";
@@ -36,9 +39,18 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
     ["az", "Title: A–Z", ArrowDownAZ],
     ["za", "Title: Z–A", ArrowUpAZ],
   ] as const;
+  const shown = filters.find(([v]) => v === filter)?.[1] ?? filters[0][1];
+  const trigger = count === undefined ? null : (
+    <DropdownTrigger render={<Button variant="ghost" size="compact" className="-ml-2 gap-1.5 font-medium" aria-label={`Showing ${shown.toLowerCase()}, ${count}`} />}>
+      <ListFilter />
+      {shown}
+      <span className="tabular-nums text-muted-foreground">{count}</span>
+      <ChevronDown className="text-muted-foreground" />
+    </DropdownTrigger>
+  );
   return (
     <DropdownMenu>
-      <Tooltip content={`Filter ${plural}`}><DropdownTrigger
+      {trigger ?? <Tooltip content={`Filter ${plural}`}><DropdownTrigger
         render={
           <Button
             variant={active ? "secondary" : "ghost"}
@@ -50,8 +62,8 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
       >
         <ListFilter />
         {!iconOnly && "Filter"}
-      </DropdownTrigger></Tooltip>
-      <DropdownContent align="end">
+      </DropdownTrigger></Tooltip>}
+      <DropdownContent align={trigger ? "start" : "end"}>
         <DropdownLabel>Show</DropdownLabel>
         <DropdownRadioGroup value={filters.findIndex(([v]) => v === filter)}>
           {filters.map(([v, l, Icon], index) => (

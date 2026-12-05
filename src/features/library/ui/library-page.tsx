@@ -8,6 +8,7 @@ import { ShelfStatusBar } from "./shelf-status-bar";
 import { orderBooks } from "../model/book-order";
 import { AddBookDialog } from "./add-book-dialog";
 import { Button } from "@/shared/ui/button";
+import { LibraryFilter } from "./library-filter";
 export function LibraryPage() {
   const { books, plural, noun } = useActiveLibrary();
   const { filter, sort, setFilter } = useWorkspace();
@@ -24,7 +25,8 @@ export function LibraryPage() {
   return (
     <div className="flex h-(--content-height) min-h-0 overflow-hidden">
       <main className="flex min-w-0 flex-1 flex-col" aria-label="Library">
-        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-3 pb-8 md:pl-9 md:pr-7">
+          <div className="mb-4"><LibraryFilter count={visible.length} /></div>
           <BookGallery
             books={visible}
             emptyMessage={books.length ? `Try another filter to find your ${plural}.` : `Import your first ${noun} to keep your reading in one place.`}

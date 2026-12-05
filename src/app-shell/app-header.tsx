@@ -148,7 +148,7 @@ export function AppHeader() {
         <DemoIndicator />
         <Suspense><SelectionToggle /></Suspense>
         {pathname === "/annotations" && <AnnotationsToolbar />}
-        {(pathname === "/library" || pathname === "/reading-lists") && (
+        {pathname === "/reading-lists" && (
           <LibraryFilter iconOnly />
         )}
         {pathname === "/collections" && (
