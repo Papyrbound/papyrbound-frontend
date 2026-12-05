@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { isRecord, readDeviceValue, subscribeDeviceState } from "@/shared/lib/device-storage";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
 import { defaultReaderPreferences, validReaderPreferences, type ReaderPreferences } from "@/features/reader/model/reader-preferences";
+export type SettingsSection = "appearance" | "reading" | "library" | "keyboard" | "profile";
 export const useSettingsUI = create<{
   showDemo: boolean;
   reader: ReaderPreferences;
@@ -13,6 +14,9 @@ export const useSettingsUI = create<{
   labels: boolean;
   resume: boolean;
   editing: boolean;
+  /** The settings dialog, and the section it shows. */
+  open: boolean;
+  section: SettingsSection;
   patch: (
     v: Partial<{
       showDemo: boolean;
@@ -24,6 +28,8 @@ export const useSettingsUI = create<{
       labels: boolean;
       resume: boolean;
       editing: boolean;
+      open: boolean;
+      section: SettingsSection;
     }>,
   ) => void;
 }>((set) => ({
@@ -36,6 +42,8 @@ export const useSettingsUI = create<{
   labels: true,
   resume: true,
   editing: false,
+  open: false,
+  section: "appearance",
   patch: (v) => set(v),
 }));
 

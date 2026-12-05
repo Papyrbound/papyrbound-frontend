@@ -14,6 +14,8 @@ const navigation = [
   { label: "Move between controls", keys: ["Tab"] },
   { label: "Close a menu or dialog", keys: ["Esc"] },
 ];
+/** The app-wide shortcuts, shared with the Keyboard section of Settings. */
+export const shortcutGroups = [{ title: "Anywhere", rows: shortcuts }, { title: "Navigation", rows: navigation }];
 
 
 export function KeyboardShortcutsDialog({ onClose }: { onClose: () => void }) {
@@ -24,7 +26,7 @@ export function KeyboardShortcutsDialog({ onClose }: { onClose: () => void }) {
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>A quicker way around your library.</DialogDescription>
         </DialogHeader>
-        {[{ title: "Anywhere", rows: shortcuts }, { title: "Navigation", rows: navigation }, { title: "While reading", rows: readerShortcutHints }].map(({ title, rows }) => (
+        {[...shortcutGroups, { title: "While reading", rows: readerShortcutHints }].map(({ title, rows }) => (
           <section key={title} aria-label={title}>
             <h2 className="mb-2 text-xs font-medium text-muted-foreground">{title}</h2>
             <dl className="divide-y divide-border">

@@ -9,6 +9,7 @@ import { useReadingTitles } from "@/features/profile/model/reading-titles";
 import { ReaderAvatar } from "./reader-avatar";
 import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownSeparator } from "@/shared/ui/dropdown";
 import { MenuItem } from "@/shared/ui/menu-item";
+import { useSettingsUI } from "../stores/settings-ui-store";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -76,7 +77,7 @@ export function NavProfile() {
               <MenuItem index={1} icon={TrophyIcon} label="Reading titles" onSelect={() => navigate("/reading-titles")} />
               <MenuItem index={2} icon={ArchiveRestoreIcon} label="Back up & restore" onSelect={() => setBackupOpen(true)} />
               <MenuItem index={3} icon={KeyboardIcon} label="Keyboard shortcuts" onSelect={() => setShortcutsOpen(true)} />
-              <MenuItem index={4} icon={SettingsIcon} label="Settings" onSelect={() => navigate("/settings")} />
+              <MenuItem index={4} icon={SettingsIcon} label="Settings" onSelect={() => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); }} />
             </DropdownContent>
           </DropdownMenu>
         </SidebarMenuItem>
