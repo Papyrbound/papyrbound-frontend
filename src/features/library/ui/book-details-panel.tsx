@@ -3,21 +3,13 @@
 import type { ReactNode } from "react";
 import { fileLocation } from "../model/file-location";
 import { demoFile } from "../model/demo-data";
-import Link from "next/link";
 
-import {
-  BookOpen,
-  Heart,
-  FolderPlus,
-  Library,
-  Pencil,
-  Trash2,
-  List,
-  Bookmark,
-  Highlighter,
-  Check,
-  ChevronRight,
-} from "lucide-react";
+import { BookOpen, Heart, FolderPlus, Pencil, Trash2, Bookmark, Check, Copy, MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
+import { useAnnotations } from "@/features/annotations/stores/annotations-store";
+import { Badge } from "@/shared/ui/badge";
+import { duration, fileSize, readingTotals, relativeDay, shortDate } from "../model/book-facts";
+import { useFileSize } from "../model/use-file-size";
 
 import { useWorkspace } from "@/app-shell/workspace-store";
 
@@ -30,10 +22,9 @@ import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 
 import { BookCover } from "@/features/home/ui/book-cover";
-import { readingStatus } from "../model/reading-status";
 
 import { Button } from "@/shared/ui/button";
-import { detailPanelActionClassName, detailPanelActionsClassName, detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
+import { detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
 import { Tooltip } from "@/shared/ui/tooltip";
 
 import {
@@ -57,7 +48,7 @@ import {
   AlertDialogAction,
 } from "@/shared/ui/alert-dialog";
 
-import { DropdownMenu, DropdownTrigger, DropdownContent } from "@/shared/ui/dropdown";
+import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownSeparator } from "@/shared/ui/dropdown";
 import { MenuItem } from "@/shared/ui/menu-item";
 
 import { Input } from "@/shared/ui/input";
@@ -74,11 +65,9 @@ import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
 import type { SampleBook } from "@/features/home/model/sample-books";
 
 export function BookDetailsPanel({
-  reading = false,
   fallback,
   scope,
 }: {
-  reading?: boolean;
   fallback?: SampleBook;
   scope?: SampleBook[];
 }) {
@@ -92,6 +81,7 @@ export function BookDetailsPanel({
     noun, kind,
     reading: readingData,
   } = useActiveLibrary();
+  const annotations = useAnnotations((state) => state.annotations);
 
   const { collections, setCollections } = useCollections();
   const [deleting, setDeleting] = useLocalUIState(false);
@@ -106,194 +96,123 @@ export function BookDetailsPanel({
   const itemLabel = kind === "comics" ? "Comic" : "Book";
   const activeCollections = collections.filter((collection) => (collection.kind ?? "books") === kind);
 
+  const size = useFileSize(book);
   if (!book) return null;
 
   const favourite = lists
     .find((l) => l.id === "favourites")
     ?.bookIds?.includes(book.id);
 
-  const menuActionClass = detailPanelActionClassName;
-
-  const position = book ? readingData.positions[book.id] : undefined;
-  const lastRead = book?.lastReadAt ?? position?.updatedAt;
-  const lastReadLabel = lastRead ? new Date(lastRead).toLocaleDateString() : book && book.progress > 0 ? "Not recorded" : "Not opened";
-  const hasFile = !!(book?.sourcePath || book?.sourceName);
+  const position = readingData.positions[book.id];
+  const lastRead = book.lastReadAt ?? position?.updatedAt;
+  const totals = readingTotals(readingData.sessions, book.id);
+  const notes = annotations.filter((item) => item.bookId === book.id);
+  const highlightCount = notes.filter((item) => item.kind === "highlight").length;
+  const noteCount = notes.filter((item) => item.note.trim()).length;
+  const sample = demoFile(book);
+  const hasFile = !!(book.sourcePath || book.sourceName);
+  const shelves = [
+    ...lists.filter((list) => list.bookIds?.includes(book.id)).map((list) => ({ id: list.id, name: list.id === "favourites" ? "Favourite" : list.name })),
+    ...activeCollections.filter((collection) => collection.bookIds.includes(book.id)).map((collection) => ({ id: collection.id, name: collection.name })),
+  ];
+  const where = position ? `${kind === "comics" ? "Page" : "Ch."} ${position.index + 1} of ${position.total}` : undefined;
+  const rows = (items: [string, ReactNode][]) => (
+    <dl className={detailPanelListClassName}>
+      {items.map(([label, value]) => (
+        <div key={label} className={detailPanelRowClassName}>
+          <dt className="shrink-0 text-muted-foreground">{label}</dt>
+          <dd className="min-w-0 text-right font-medium">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 
   const body = (
     <>
-      <div className="mx-auto w-32 shrink-0">
+      <div className="mx-auto w-40 shrink-0">
         <BookCover book={book} />
       </div>
-      <div className="mt-6">
-        <p className="h-5 text-xs leading-5 text-muted-foreground">
-          {reading ? (book.progress >= 100 ? "Finished reading" : "Currently reading") : itemLabel}
-        </p>
-        <h2
-          className="mt-2 break-words text-xl font-semibold leading-7"
-        >
-          {book.title}
-        </h2>
-        <p className="mt-1.5 text-sm leading-5 text-muted-foreground">
-          {book.author}
-        </p>
-      </div>
+      <h2 className="mt-6 break-words text-lg font-semibold leading-6">{book.title}</h2>
+      <p className="mt-0.5 text-[13px] leading-5 text-muted-foreground">{book.author}</p>
 
-      <h3 className={detailPanelHeadingClassName}>
-        {reading ? "Your progress" : "Information"}
-      </h3>
-      <dl className={detailPanelListClassName}>
-        {((reading
-          ? [
-              [
-                kind === "comics" ? "Current page" : "Current chapter",
-                position ? `${position.index + 1} of ${position.total}` : "Not recorded",
-              ],
-              [
-                "Pages read",
-                book.pages > 0 ? `${Math.round((book.pages * book.progress) / 100)} of ${book.pages}` : "Not available",
-              ],
-              ["Last read", lastReadLabel],
-            ]
-          : [
-              ["File format", book.format ?? "EPUB"],
-              ["Length", book.pages ? `${book.pages} pages` : "Not available"],
-              ["Progress", readingStatus(book.progress)],
-              ["Last opened", lastReadLabel],
-            ]) as [string, ReactNode][]
-        ).map(([k, v]) => (
-          <div key={k} className={detailPanelRowClassName}>
-            <dt className="shrink-0 text-muted-foreground">{k}</dt>
-            <dd className="min-w-0 break-all text-right">{v}</dd>
-          </div>
-        ))}
-      </dl>
-      {!reading && (
-        <dl className={`mt-3 ${detailPanelListClassName}`}>
-          <div className="space-y-0.5 py-1">
-          <dt className="text-muted-foreground">File location</dt>
-          <dd className="min-w-0">
-            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : demoFile(book) ? "Demo file, included" : "Demo title, no file"}</span> : <Tooltip content={fileLocation(book)}>
-              <span tabIndex={0} className="block rounded-sm font-mono text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                {fileLocation(book)}
-              </span>
-            </Tooltip>}
-          </dd>
-          </div>
-        </dl>
-      )}
-      {reading && (
-        <div className="mt-[13px]">
-          <div className="h-1 overflow-hidden rounded-full bg-border">
-            <div
-              className="h-full bg-muted-foreground"
-              style={{ width: `${book.progress}%` }}
-            />
-          </div>
-          <p className="mt-3 text-xs leading-[18px] text-muted-foreground">
-            {book.progress}% complete
-          </p>
-        </div>
-      )}
-
-      <h3 className={detailPanelHeadingClassName}>
-        {reading ? "Reading actions" : "Actions"}
-      </h3>
-      <div className={`${detailPanelActionsClassName} text-foreground`}>
-        <Button
-          variant="ghost"
-          className={menuActionClass}
-          onClick={() => openReader(book.id)}
-        >
+      <div className="mt-4 flex gap-2">
+        <Button className="flex-1" onClick={() => openReader(book.id)}>
           <BookOpen />
-          {book.progress ? "Continue reading" : "Start reading"}
+          {book.progress >= 100 ? "Read again" : book.progress ? "Continue reading" : "Start reading"}
         </Button>
-        {reading ? (
-          <>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              onClick={() => openReader(book.id)}
-            >
-              <List />
-              {kind === "comics" ? "View pages" : "View chapters"}
-            </Button>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              onClick={() => openReader(book.id)}
-            >
-              <Bookmark />
-              Bookmarks
-            </Button>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              nativeButton={false}
-              render={<Link href="/annotations" onClick={() => setDialog(null)} />}
-            >
-              <Highlighter />
-              Annotations
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              onClick={() => toggleBook("favourites", book.id)}
-            >
-              <Heart className={favourite ? "fill-current" : ""} />
-              {favourite ? "Remove from favourites" : "Add to favourites"}
-            </Button>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              onClick={() => setDialog("collections")}
-            >
-              <FolderPlus />
-              Add to collection
-            </Button>
-            <DropdownMenu>
-              <DropdownTrigger
-                render={<Button variant="ghost" className={menuActionClass} />}
-              >
-                <Library />
-                Move to shelf
-                <ChevronRight className="ml-auto" />
-              </DropdownTrigger>
-              <DropdownContent>
-                <MenuItem index={0} icon={Bookmark} label="Want to Read" onSelect={() => toggleBook("want-to-read", book.id)} />
-                <MenuItem
-                  index={1}
-                  icon={Check}
-                  label={book.progress >= 100 ? "Mark as unread" : "Finished"}
-                  onSelect={() => book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id)}
-                />
-              </DropdownContent>
-            </DropdownMenu>
-            <Button
-              variant="ghost"
-              className={menuActionClass}
-              onClick={() => setDialog("edit")}
-            >
-              <Pencil />
-              Edit {noun} details
-            </Button>
-            <div
-              role="separator"
-              className="mx-2.5 my-2 h-px bg-border/60"
-            />
-            <Button
-              variant="ghost"
-              className={`${menuActionClass} text-destructive hover:text-destructive`}
-              onClick={() => setDialog("delete")}
-            >
-              <Trash2 />
-              Delete {noun}
-            </Button>
-          </>
-        )}
+        <DropdownMenu>
+          <Tooltip content="More actions">
+            <DropdownTrigger render={<Button variant="tertiary" size="icon" aria-label={`More actions for ${book.title}`} />}>
+              <MoreHorizontal />
+            </DropdownTrigger>
+          </Tooltip>
+          <DropdownContent align="end">
+            <MenuItem index={0} icon={Heart} label={favourite ? "Remove from favourites" : "Add to favourites"} onSelect={() => toggleBook("favourites", book.id)} />
+            <MenuItem index={1} icon={FolderPlus} label="Add to collection" onSelect={() => setDialog("collections")} />
+            <MenuItem index={2} icon={Bookmark} label={lists.find((list) => list.id === "want-to-read")?.bookIds?.includes(book.id) ? "Remove from Want to Read" : "Want to Read"} onSelect={() => toggleBook("want-to-read", book.id)} />
+            <MenuItem index={3} icon={Check} label={book.progress >= 100 ? "Mark as unread" : "Mark as finished"} onSelect={() => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id))} />
+            <MenuItem index={4} icon={Pencil} label={`Edit ${noun} details`} onSelect={() => setDialog("edit")} />
+            <DropdownSeparator />
+            <MenuItem index={5} icon={Trash2} label={`Delete ${noun}`} destructive onSelect={() => setDialog("delete")} />
+          </DropdownContent>
+        </DropdownMenu>
       </div>
+
+      <div className="mt-3 flex items-center gap-3">
+        <div role="progressbar" aria-label="Reading progress" aria-valuenow={book.progress} aria-valuemin={0} aria-valuemax={100} className="h-1 flex-1 overflow-hidden rounded-full bg-accent">
+          <div className="h-full rounded-full bg-muted-foreground" style={{ width: `${Math.min(100, book.progress)}%` }} />
+        </div>
+        <p className="shrink-0 text-xs leading-4 tabular-nums text-muted-foreground">
+          {book.progress >= 100 ? "Finished" : book.progress ? `${book.progress}%` : "New"}
+          {where && book.progress < 100 ? ` · ${where}` : ""}
+        </p>
+      </div>
+
+      <h3 className={detailPanelHeadingClassName}>Reading</h3>
+      {rows([
+        ["Last read", lastRead ? relativeDay(lastRead) : "Not opened"],
+        ["Time spent", totals.seconds ? duration(totals.seconds) : "—"],
+        ["Started", totals.started ? shortDate(totals.started) : "—"],
+        [kind === "comics" ? "Bookmarks" : "Highlights", highlightCount || noteCount ? `${highlightCount}${noteCount ? ` · ${noteCount} note${noteCount === 1 ? "" : "s"}` : ""}` : "None"],
+      ])}
+
+      <h3 className={detailPanelHeadingClassName}>File</h3>
+      {rows([
+        ["Format", book.format ?? (kind === "comics" ? "CBZ" : "EPUB")],
+        ["Size", size ? fileSize(size) : "—"],
+        ["Pages", book.pages ? book.pages.toLocaleString() : "—"],
+        ["Added", book.addedAt ? shortDate(book.addedAt) : "—"],
+        ["Location", hasFile ? (
+          <span className="flex min-w-0 items-center justify-end gap-1">
+            <Tooltip content={fileLocation(book)}>
+              <span tabIndex={0} className="truncate rounded-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">{fileLocation(book)}</span>
+            </Tooltip>
+            <Tooltip content="Copy location">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="size-6 shrink-0 text-muted-foreground"
+                aria-label="Copy file location"
+                onClick={async () => {
+                  try { await navigator.clipboard.writeText(fileLocation(book)); toast.success("File location copied"); }
+                  catch { toast.error("The location could not be copied."); }
+                }}
+              >
+                <Copy className="size-3.5" />
+              </Button>
+            </Tooltip>
+          </span>
+        ) : book.sourceId ? "Not available" : sample ? "Demo file" : "No file"],
+      ])}
+
+      <h3 className={detailPanelHeadingClassName}>Shelves &amp; collections</h3>
+      {shelves.length ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {shelves.map((shelf) => <li key={shelf.id} className="min-w-0"><Badge variant="dot" size="compact">{shelf.name}</Badge></li>)}
+        </ul>
+      ) : (
+        <p className="text-[13px] leading-5 text-muted-foreground">Not on a shelf yet.</p>
+      )}
     </>
   );
 
@@ -301,8 +220,8 @@ export function BookDetailsPanel({
     <>
       {panelOpen && (
         <aside
-          aria-label={reading ? "Reading panel" : `${itemLabel} details`}
-          className="hidden w-80 shrink-0 self-stretch overflow-y-auto bg-card px-6 py-8 lg:block"
+          aria-label={`${itemLabel} details`}
+          className="hidden w-80 shrink-0 self-stretch overflow-y-auto bg-card px-6 pb-8 pt-10 lg:block"
         >
           <div>{body}</div>
         </aside>
@@ -315,7 +234,7 @@ export function BookDetailsPanel({
         <SheetContent className="overflow-y-auto bg-card">
           <SheetHeader>
             <SheetTitle>
-              {reading ? "Reading panel" : `${itemLabel} details`}
+              {`${itemLabel} details`}
             </SheetTitle>
           </SheetHeader>
           <div className="px-6 pb-8">{body}</div>
