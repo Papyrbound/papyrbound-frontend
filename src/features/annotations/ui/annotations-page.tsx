@@ -37,7 +37,7 @@ import { useWorkspace } from "@/app-shell/workspace-store";
 import { BookCover } from "@/features/home/ui/book-cover";
 
 import { Button } from "@/shared/ui/button";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTrigger, PopoverTitle } from "@/shared/ui/popover";
@@ -138,13 +138,13 @@ export function AnnotationsToolbar() {
         </PopoverContent>
       </Popover>
         <DropdownMenu>
-          <TooltipHint content={`Show annotations from one ${noun}`}><DropdownMenuTrigger
+          <Tooltip content={`Show annotations from one ${noun}`}><DropdownMenuTrigger
             aria-label={`Filter annotations by ${noun}`}
             render={<Button variant="secondary" size="sm" className="max-xl:size-8 max-xl:px-0 xl:max-w-44" />}
           >
             <BookOpen />
             <span className="truncate max-xl:sr-only">{books.find((b) => b.id === selectedBook)?.title ?? `All ${plural}`}</span>
-          </DropdownMenuTrigger></TooltipHint>
+          </DropdownMenuTrigger></Tooltip>
           <DropdownMenuContent align="end" className="w-[272px]">
             <DropdownMenuRadioGroup
               value={selectedBook}
@@ -164,11 +164,11 @@ export function AnnotationsToolbar() {
           </DropdownMenuContent>
         </DropdownMenu>
         <DropdownMenu>
-          <TooltipHint content="Sort, group and export"><DropdownMenuTrigger
+          <Tooltip content="Sort, group and export"><DropdownMenuTrigger
             render={<Button variant="secondary" size="icon-sm" aria-label="Annotation view and export options" />}
           >
             <ListFilter />
-          </DropdownMenuTrigger></TooltipHint>
+          </DropdownMenuTrigger></Tooltip>
           <DropdownMenuContent align="end" className="w-52">
             <DropdownMenuGroup>
               <DropdownMenuLabel>Sort by</DropdownMenuLabel>
@@ -197,7 +197,7 @@ export function AnnotationsToolbar() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <TooltipHint content="New note"><Button
+        <Tooltip content="New note"><Button
           variant="secondary"
           size="icon-sm"
           aria-label="New note"
@@ -205,7 +205,7 @@ export function AnnotationsToolbar() {
           onClick={() => ui.patch({ editing: "new" })}
         >
           <NotebookPen />
-        </Button></TooltipHint>
+        </Button></Tooltip>
     </>
   );
 }

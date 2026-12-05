@@ -14,7 +14,7 @@ import { Switch } from "@/shared/ui/switch";
 
 import { useId, type ReactNode } from "react";
 
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/shared/ui/select";
 
 function Choice({
   label,
@@ -28,11 +28,12 @@ function Choice({
   onChange: (value: string) => void;
 }) {
   return (
-    <Select items={options.map((option) => ({ label: option, value: option }))} value={value} onValueChange={(next) => { if (next) onChange(next); }}>
-      <SelectTrigger aria-label={label} className="w-40 text-[13px] sm:w-60"><SelectValue /></SelectTrigger>
-      <SelectContent alignItemWithTrigger={false}><SelectGroup>
-        {options.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
-      </SelectGroup></SelectContent>
+    // Fluid's trigger shows the chosen item's label on its own.
+    <Select value={value} onValueChange={(next) => { if (next) onChange(next); }}>
+      <SelectTrigger aria-label={label} className="w-40 sm:w-60" />
+      <SelectContent>
+        {options.map((option, index) => <SelectItem key={option} index={index} value={option}>{option}</SelectItem>)}
+      </SelectContent>
     </Select>
   );
 }
@@ -88,7 +89,7 @@ export function SettingsPage() {
             Make Papyrbound feel like your own.
           </p>
         </div>
-        <Button variant="outline" onClick={() => ui.patch({ editing: true })}>
+        <Button variant="tertiary" onClick={() => ui.patch({ editing: true })}>
           Edit profile
         </Button>
       </header>
@@ -134,10 +135,12 @@ export function SettingsPage() {
               label="Show sidebar labels"
               className="min-h-18 border-0"
             >
+              {/* The row shows the label, so the switch keeps it for its accessible name only. */}
               <Switch
-                aria-label="Show sidebar labels"
+                label="Show sidebar labels"
+                className="[&>span:last-child]:sr-only"
                 checked={ui.labels}
-                onCheckedChange={(labels) => ui.patch({ labels })}
+                onToggle={() => ui.patch({ labels: !ui.labels })}
               />
             </SettingsRow>
           </SettingsGroup>
@@ -194,9 +197,10 @@ export function SettingsPage() {
               className="min-h-18 border-0"
             >
               <Switch
-                aria-label="Resume where you left off"
+                label="Resume where you left off"
+                className="[&>span:last-child]:sr-only"
                 checked={ui.resume}
-                onCheckedChange={(resume) => ui.patch({ resume })}
+                onToggle={() => ui.patch({ resume: !ui.resume })}
               />
             </SettingsRow>
             <p className="pb-4 text-xs leading-5 text-text-secondary">
@@ -204,7 +208,7 @@ export function SettingsPage() {
             </p>
           </SettingsGroup>
           <SettingsGroup title="Library">
-            <SettingsRow label="Show demo content" description="Explore fictional books and sample collections. These do not unlock reading titles."><Switch aria-label="Show demo content" checked={ui.showDemo} onCheckedChange={(showDemo) => ui.patch({ showDemo })} /></SettingsRow>
+            <SettingsRow label="Show demo content" description="Explore fictional books and sample collections. These do not unlock reading titles."><Switch label="Show demo content" className="[&>span:last-child]:sr-only" checked={ui.showDemo} onToggle={() => ui.patch({ showDemo: !ui.showDemo })} /></SettingsRow>
           </SettingsGroup>
           <SettingsGroup title="Dictionary">
             <div className="py-4">
@@ -214,7 +218,7 @@ export function SettingsPage() {
           </SettingsGroup>
           <SettingsGroup title="Accessibility">
             <SettingsRow label="Reduce animations" description="Use less motion throughout the interface.">
-              <Switch aria-label="Reduce animations" checked={preferences.reduceMotion} onCheckedChange={(reduceMotion) => updatePreferences({ reduceMotion })} />
+              <Switch label="Reduce animations" className="[&>span:last-child]:sr-only" checked={preferences.reduceMotion} onToggle={() => updatePreferences({ reduceMotion: !preferences.reduceMotion })} />
             </SettingsRow>
           </SettingsGroup>
           <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">

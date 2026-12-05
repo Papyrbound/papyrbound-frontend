@@ -21,7 +21,7 @@ import type { SampleBook } from "@/features/home/model/sample-books";
 
 import { Button } from "@/shared/ui/button";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
-import { memo, useEffect, type CSSProperties, type ReactNode } from "react";
+import { Fragment, memo, useEffect, type CSSProperties, type ReactNode } from "react";
 import { Card, CardContent } from "@/shared/ui/card";
 import { useWindowedItems } from "@/shared/hooks/use-windowed-items";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -32,9 +32,9 @@ import {
   ContextMenu,
   ContextMenuTrigger,
   ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
 } from "@/shared/ui/context-menu";
+import { DropdownSeparator } from "@/shared/ui/dropdown";
+import { MenuItem } from "@/shared/ui/menu-item";
 
 export function BookGallery({
   books,
@@ -172,63 +172,21 @@ const BookTile = memo(function BookTile({ book, view, selectionMode, checked, ac
         </button>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-56 max-w-[calc(100vw-1rem)]">
-        <ContextMenuItem
-          onClick={() => {
-            selectBook(book.id);
-            openReader(book.id);
-          }}
-        >
-          <BookOpen />
-          {book.progress ? "Continue reading" : "Start reading"}
-        </ContextMenuItem>
-        <ContextMenuItem onClick={() => toggleBook("favourites", book.id)}>
-          <Heart />
-          Toggle favourite
-        </ContextMenuItem>
-        <ContextMenuItem
-          onClick={() => {
-            selectBook(book.id);
-            setDialog("collections");
-          }}
-        >
-          <FolderPlus />
-          Add to collection
-        </ContextMenuItem>
-        <ContextMenuItem
-          onClick={() =>
-            book.progress >= 100
-              ? markAsUnread(book.id)
-              : markAsRead(book.id)
-          }
-        >
-          <Check />
-          {book.progress >= 100 ? "Mark as unread" : "Mark as finished"}
-        </ContextMenuItem>
-        <ContextMenuItem
-          onClick={() => {
-            selectBook(book.id);
-            setDialog("edit");
-          }}
-        >
-          <Pencil />
-          Edit {noun} details
-        </ContextMenuItem>
-        {listId && listId !== "completed" && (
-          <ContextMenuItem onClick={() => toggleBook(listId, book.id)}>
-            Remove from shelf
-          </ContextMenuItem>
-        )}
-        <ContextMenuSeparator />
-        <ContextMenuItem
-          variant="destructive"
-          onClick={() => {
-            selectBook(book.id);
-            setDialog("delete");
-          }}
-        >
-          <Trash2 />
-          Delete {noun}
-        </ContextMenuItem>
+        {/* Fluid menus number their items in order for keyboard navigation. */}
+        {[
+          { label: book.progress ? "Continue reading" : "Start reading", icon: BookOpen, onSelect: () => { selectBook(book.id); openReader(book.id); } },
+          { label: "Toggle favourite", icon: Heart, onSelect: () => toggleBook("favourites", book.id) },
+          { label: "Add to collection", icon: FolderPlus, onSelect: () => { selectBook(book.id); setDialog("collections"); } },
+          { label: book.progress >= 100 ? "Mark as unread" : "Mark as finished", icon: Check, onSelect: () => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id)) },
+          { label: `Edit ${noun} details`, icon: Pencil, onSelect: () => { selectBook(book.id); setDialog("edit"); } },
+          ...(listId && listId !== "completed" ? [{ label: "Remove from shelf", icon: undefined, onSelect: () => toggleBook(listId, book.id) }] : []),
+          { label: `Delete ${noun}`, icon: Trash2, destructive: true, onSelect: () => { selectBook(book.id); setDialog("delete"); } },
+        ].map((item, index, items) => (
+          <Fragment key={item.label}>
+            {index === items.length - 1 && <DropdownSeparator />}
+            <MenuItem index={index} label={item.label} icon={item.icon} destructive={"destructive" in item} onSelect={item.onSelect} />
+          </Fragment>
+        ))}
       </ContextMenuContent>
     </ContextMenu>
   );

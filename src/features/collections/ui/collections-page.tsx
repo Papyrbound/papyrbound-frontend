@@ -734,7 +734,7 @@ export function CollectionsPage() {
             </form>
           )}
           <DialogFooter className="border-t border-soft-border bg-popover px-6 py-4">
-            <DialogClose render={<Button variant="outline" />}>
+            <DialogClose render={<Button variant="tertiary" />}>
               Cancel
             </DialogClose>
             <Button
@@ -763,7 +763,7 @@ export function CollectionsPage() {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
+            <DialogClose render={<Button variant="tertiary" />}>
               Cancel
             </DialogClose>
             <Button

@@ -11,6 +11,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
+import { useInitialFocus } from "@/shared/hooks/use-dialog-lifecycle";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -36,6 +37,7 @@ export function BookSearchDialog() {
   const inputRef = useRef<HTMLInputElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
+  useInitialFocus(inputRef, open);
   const normalizedQuery = query.trim().toLowerCase();
   const results = books.filter((book) =>
     `${book.title} ${book.author} ${book.genre}`
@@ -77,7 +79,7 @@ export function BookSearchDialog() {
         ref={triggerRef}
         render={
           <Button
-            variant="secondary"
+            variant="ghost"
             className="h-9 w-full justify-start gap-2 rounded-lg border-0 bg-shade-1 px-3 text-xs text-muted-foreground shadow-none hover:bg-shade-1 hover:text-foreground"
           />
         }
@@ -93,8 +95,6 @@ export function BookSearchDialog() {
         </KbdGroup>
       </DialogTrigger>
       <DialogContent
-        initialFocus={inputRef}
-        finalFocus={triggerRef}
         className="top-[min(12vh,120px)] flex max-h-[80dvh] -translate-y-0 flex-col gap-0 overflow-hidden bg-popover p-0 sm:max-w-[560px]"
       >
         <header className="shrink-0 px-5 pb-4 pt-5">

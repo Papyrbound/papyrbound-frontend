@@ -9,7 +9,7 @@ import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from "@/shared/ui/dialog";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { readerSurface } from "../model/reader-preferences";
 import { readerViewport, scrollReaderOffset, measureReaderSpread, revealReaderNode } from "../model/reader-viewport";
 import { readerChapterHtml } from "../model/reader-document";
@@ -60,12 +60,12 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
   return <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
     <DialogContent showCloseButton={false} className={`grid min-w-0 max-w-none grid-rows-[minmax(0,1fr)] gap-0 overflow-hidden border-0 p-0 transition-[width,height,border-radius] duration-200 sm:max-w-none ${fullView ? "h-dvh w-dvw rounded-none" : "h-[min(90dvh,960px)] w-[min(94dvw,1500px)] rounded-dialog ring-1 ring-soft-border"}`} data-reader-open="true" data-reader-full-view={fullView ? "true" : "false"} style={{ backgroundColor: chromeStyle.backgroundColor }}>
       <div className="absolute right-2 top-1 z-10 flex gap-1 rounded-control" style={chromeStyle}>
-        {archive && <TooltipHint content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></TooltipHint>}
-        <TooltipHint content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></TooltipHint>
+        {archive && <Tooltip content={`${fullView ? "Exit" : "Enter"} full view (Ctrl+Shift+F)`}><Button size="icon-sm" variant="ghost" aria-label={fullView ? "Exit full view" : "Enter full view"} aria-pressed={fullView} onClick={toggleFullView}>{fullView ? <Minimize2 /> : <Maximize2 />}</Button></Tooltip>}
+        <Tooltip content="Close reader (Esc)"><DialogClose render={<Button size="icon-sm" variant="ghost" aria-label="Close" />}><X /></DialogClose></Tooltip>
       </div>
       <DialogHeader className="sr-only"><DialogTitle>{book.title}</DialogTitle><DialogDescription>{book.author} · {book.format ?? (kind === "comics" ? "CBZ" : "EPUB")}</DialogDescription></DialogHeader>
-      {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="outline" onClick={onClose}>Back to library</Button></div>
-        : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="outline" onClick={onClose}>Close reader</Button></div>
+      {!imported ? <div className="flex flex-col items-center justify-center gap-4 p-8 text-center"><h2 className="font-medium">Import a file to start reading</h2><p className="max-w-sm text-sm text-muted-foreground">This sample title has no reading file. Import your own EPUB books or CBZ comics from the library.</p><Button variant="tertiary" onClick={onClose}>Back to library</Button></div>
+        : error ? <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="max-w-md text-sm text-muted-foreground">{error}</p><Button variant="tertiary" onClick={onClose}>Close reader</Button></div>
           : archive ? <ReaderView book={book} archive={archive} onClose={onClose} controlsHidden={controlsHidden} toggleControls={toggleFullView} />
             : <p role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="size-4 animate-spin" />Opening your file…</p>}
     </DialogContent>
@@ -427,8 +427,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       <div className="ml-auto flex shrink-0 items-center gap-1" role="group" aria-label="Reading tools">
         {archive.kind === "books" && <ReaderSearch archive={archive} jump={jump} open={tool === "search"} onOpenChange={open => setTool(open ? "search" : null)} />}
         <ReaderAppearance comic={archive.kind === "comics"} open={tool === "appearance"} onOpenChange={open => setTool(open ? "appearance" : null)} />
-        {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><TooltipHint content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></TooltipHint><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><TooltipHint content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></TooltipHint></div>}
-        {archive.kind === "comics" && <TooltipHint content="Page previews (S)"><Button ref={previewsTrigger} size="icon-sm" variant="ghost" aria-label="Page previews" aria-expanded={previewsOpen} aria-controls="comic-page-previews" onClick={() => action("previews")}><GalleryHorizontalEnd /></Button></TooltipHint>}
+        {archive.kind === "comics" && <div className="flex items-center border-l border-soft-border pl-1"><Tooltip content="Zoom out (−)"><Button size="icon-sm" variant="ghost" aria-label="Zoom out" disabled={zoom <= 0.5} onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}><Minus /></Button></Tooltip><Button size="sm" variant="ghost" className="w-14 px-1 text-xs tabular-nums" aria-label="Reset zoom" onClick={() => setZoom(1)}>{Math.round(zoom * 100)}%</Button><Tooltip content="Zoom in (+)"><Button size="icon-sm" variant="ghost" aria-label="Zoom in" disabled={zoom >= 2} onClick={() => setZoom(Math.min(2, zoom + 0.25))}><Plus /></Button></Tooltip></div>}
+        {archive.kind === "comics" && <Tooltip content="Page previews (S)"><Button ref={previewsTrigger} size="icon-sm" variant="ghost" aria-label="Page previews" aria-expanded={previewsOpen} aria-controls="comic-page-previews" onClick={() => action("previews")}><GalleryHorizontalEnd /></Button></Tooltip>}
         <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>

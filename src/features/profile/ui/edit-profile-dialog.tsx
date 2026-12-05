@@ -3,6 +3,7 @@
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 
 import { useRef } from "react";
+import { useAfterDialogClose, useInitialFocus } from "@/shared/hooks/use-dialog-lifecycle";
 import Image from "next/image";
 import Link from "next/link";
 import { Camera, CheckIcon, ChevronsUpDownIcon, Trash2 } from "lucide-react";
@@ -54,17 +55,15 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
   const [open, setOpen] = useLocalUIState(true);
   const nameRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useLocalUIState("");
+  useInitialFocus(nameRef);
+  useAfterDialogClose(open, onClose);
   return (
     <Dialog
       open={open}
       onOpenChange={setOpen}
-      onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) onClose();
-      }}
     >
       <DialogContent
         className="reader-profile-dialog min-h-[min(760px,calc(100dvh-2rem))] max-h-none max-w-[calc(100%-2rem)] grid-rows-[auto_1fr] gap-5 overflow-visible p-6 sm:max-w-[720px] [@media(max-height:740px)]:gap-3 [@media(max-height:740px)]:p-4"
-        initialFocus={nameRef}
       >
         <DialogHeader>
           <DialogTitle>Edit profile</DialogTitle>
@@ -136,11 +135,11 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
             <div className="min-w-0 self-end sm:self-center">
               <p className="truncate text-base font-medium">{name.trim() || "Your name"}</p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Button type="button" variant="secondary" size="xs" className="gap-1.5 px-3 py-0 leading-none" disabled={processingPhoto} onClick={() => photoInput.current?.click()}>
+                <Button type="button" variant="secondary" size="compact" className="gap-1.5 px-3 py-0 leading-none" disabled={processingPhoto} onClick={() => photoInput.current?.click()}>
                   <Camera className="size-3.5" />
                   <span>{processingPhoto ? "Preparing photo" : avatarUrl ? "Change photo" : "Upload photo"}</span>
                 </Button>
-                {avatarUrl && <Button type="button" variant="ghost" size="xs" disabled={processingPhoto} onClick={() => { setAvatarUrl(undefined); setPhotoError(""); }}>Remove photo</Button>}
+                {avatarUrl && <Button type="button" variant="ghost" size="compact" disabled={processingPhoto} onClick={() => { setAvatarUrl(undefined); setPhotoError(""); }}>Remove photo</Button>}
               </div>
             </div>
             <div className="col-start-2 grid min-w-0 gap-1.5 justify-self-start self-start sm:col-start-3 sm:justify-self-end sm:self-center">
@@ -156,7 +155,7 @@ export function EditProfileDialog({ onClose }: { onClose: () => void }) {
                   render={
                     <Button
                       type="button"
-                      variant="outline"
+                      variant="tertiary"
                       className="h-8 max-w-full gap-2 px-3 font-normal"
                     />
                   }

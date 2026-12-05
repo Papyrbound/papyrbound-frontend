@@ -5,11 +5,11 @@ import { ArrowDownUp, Bookmark, Highlighter, MessageSquare, NotebookPen, Plus, S
 import { annotationColors, type Annotation } from "@/features/annotations/model/annotation";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import { Popover, PopoverTrigger, PopoverTitle, PopoverContent } from "@/shared/ui/popover";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem } from "@/shared/ui/select";
+import {Select, SelectTrigger, SelectContent, SelectItem} from "@/shared/ui/select";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/shared/ui/collapsible";
 import { offerUndo } from "@/shared/lib/undo-toast";
 import { removeAnnotation } from "@/features/library/model/undo-actions";
@@ -36,14 +36,14 @@ export function ReaderAnnotations({ bookId, chapter, location, selection, jump, 
     setNote(""); setMessage(bookmark ? "Bookmark saved" : "Annotation saved");
   }
   return <Popover open={open} onOpenChange={onOpenChange}>
-    <TooltipHint content={`${title} (${bookmarks ? "B" : "N"})`}><PopoverTrigger aria-label={title} render={<Button size="icon-sm" variant="ghost" />}>{bookmarks ? <Bookmark /> : <NotebookPen />}</PopoverTrigger></TooltipHint>
+    <Tooltip content={`${title} (${bookmarks ? "B" : "N"})`}><PopoverTrigger aria-label={title} render={<Button size="icon-sm" variant="ghost" />}>{bookmarks ? <Bookmark /> : <NotebookPen />}</PopoverTrigger></Tooltip>
     <PopoverContent align="end" className="w-96 max-w-[calc(100vw-2rem)] gap-3 p-3">
       <PopoverTitle>{title}</PopoverTitle>
       <div className="flex items-center gap-1">
-        <Select items={options} value={filter} onValueChange={(value) => { if (value) setFilter(value as typeof filter); }}><SelectTrigger aria-label={`Filter ${title.toLowerCase()}`} className="min-w-0 flex-1"><SelectValue /></SelectTrigger><SelectContent alignItemWithTrigger={false}><SelectGroup>{options.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectGroup></SelectContent></Select>
-        <TooltipHint content="Starred only"><Button size="icon-sm" variant={starred ? "secondary" : "ghost"} aria-label="Starred only" aria-pressed={starred} onClick={() => setStarred(!starred)}><Star className={starred ? "fill-current" : ""} /></Button></TooltipHint>
-        <TooltipHint content={oldest ? "Oldest first" : "Newest first"}><Button size="icon-sm" variant="ghost" aria-label={oldest ? "Sort newest first" : "Sort oldest first"} onClick={() => setOldest(!oldest)}><ArrowDownUp /></Button></TooltipHint>
-        {bookmarks && <TooltipHint content="Bookmark this position"><Button size="icon-sm" variant="secondary" aria-label="Add bookmark" onClick={() => save(true)}><Plus /></Button></TooltipHint>}
+        <Select value={filter} onValueChange={(value) => { if (value) setFilter(value as typeof filter); }}><SelectTrigger aria-label={`Filter ${title.toLowerCase()}`} className="min-w-0 flex-1" /><SelectContent>{options.map((item, index) => <SelectItem index={index} key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select>
+        <Tooltip content="Starred only"><Button size="icon-sm" variant={starred ? "secondary" : "ghost"} aria-label="Starred only" aria-pressed={starred} onClick={() => setStarred(!starred)}><Star className={starred ? "fill-current" : ""} /></Button></Tooltip>
+        <Tooltip content={oldest ? "Oldest first" : "Newest first"}><Button size="icon-sm" variant="ghost" aria-label={oldest ? "Sort newest first" : "Sort oldest first"} onClick={() => setOldest(!oldest)}><ArrowDownUp /></Button></Tooltip>
+        {bookmarks && <Tooltip content="Bookmark this position"><Button size="icon-sm" variant="secondary" aria-label="Add bookmark" onClick={() => save(true)}><Plus /></Button></Tooltip>}
       </div>
       <div className="max-h-[min(23rem,45dvh)] space-y-1 overflow-auto">
         {!items.length && <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-muted-foreground">{bookmarks ? <Bookmark className="size-8" /> : <NotebookPen className="size-8" />}<p className="text-sm">{starred || filter !== "all" ? "Nothing matches this filter." : bookmarks ? "Your bookmarks will appear here." : "Your highlights and notes will appear here."}</p></div>}
@@ -53,8 +53,8 @@ export function ReaderAnnotations({ bookId, chapter, location, selection, jump, 
             <span className="min-w-0 flex-1"><span className="line-clamp-2 text-xs font-medium">{item.content}</span>{item.note && <span className="mt-1 line-clamp-2 block text-xs text-muted-foreground">{item.note}</span>}<span className="mt-1 block truncate text-[11px] text-muted-foreground">{item.chapter ?? "Saved passage"} · {new Date(item.createdAt).toLocaleDateString()}</span></span>
           </Button>
           <div className="flex shrink-0 flex-col py-2">
-            <Button size="icon-xs" variant="ghost" aria-label={item.starred ? "Unstar saved passage" : "Star saved passage"} aria-pressed={item.starred} onClick={() => useAnnotations.getState().setAnnotations((items) => items.map((entry) => entry.id === item.id ? { ...entry, starred: !entry.starred } : entry))}><Star className={item.starred ? "fill-current" : "text-muted-foreground"} /></Button>
-            <Button size="icon-xs" variant="ghost" aria-label={`Delete ${bookmarks ? "bookmark" : "annotation"}`} onClick={() => offerUndo(removeAnnotation(item.id))}><Trash2 className="text-muted-foreground" /></Button>
+            <Button size="icon-compact" variant="ghost" aria-label={item.starred ? "Unstar saved passage" : "Star saved passage"} aria-pressed={item.starred} onClick={() => useAnnotations.getState().setAnnotations((items) => items.map((entry) => entry.id === item.id ? { ...entry, starred: !entry.starred } : entry))}><Star className={item.starred ? "fill-current" : "text-muted-foreground"} /></Button>
+            <Button size="icon-compact" variant="ghost" aria-label={`Delete ${bookmarks ? "bookmark" : "annotation"}`} onClick={() => offerUndo(removeAnnotation(item.id))}><Trash2 className="text-muted-foreground" /></Button>
           </div>
         </div>)}
       </div>

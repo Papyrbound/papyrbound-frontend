@@ -5,14 +5,14 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import type { ReaderEntry } from "../model/reader-archive";
 
 export function ReaderContents({ entries, index, navigate, open, onOpenChange, comic }: { entries: ReaderEntry[]; index: number; navigate: (index: number) => void; open: boolean; onOpenChange: (open: boolean) => void; comic: boolean }) {
   const [query, setQuery] = useLocalUIState("");
   const items = entries.map((entry, i) => ({ ...entry, index: i })).filter((entry) => entry.label.toLowerCase().includes(query.trim().toLowerCase()));
   return <Popover open={open} onOpenChange={onOpenChange}>
-    <TooltipHint content={`${comic ? "Go to page" : "Contents"} (G)`}><PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={comic ? "Go to page" : "Table of contents"} />}><List /></PopoverTrigger></TooltipHint>
+    <Tooltip content={`${comic ? "Go to page" : "Contents"} (G)`}><PopoverTrigger render={<Button variant="ghost" size="icon-sm" aria-label={comic ? "Go to page" : "Table of contents"} />}><List /></PopoverTrigger></Tooltip>
     <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)] gap-3 p-3">
       <PopoverTitle>{comic ? "Pages" : "Contents"}</PopoverTitle>
       <Input aria-label={comic ? "Find a page" : "Find a chapter"} placeholder={comic ? "Find a page…" : "Find a chapter…"} value={query} onChange={(event) => setQuery(event.target.value)} />

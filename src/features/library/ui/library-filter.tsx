@@ -14,7 +14,7 @@ import {
 import { useWorkspace } from "@/app-shell/workspace-store";
 
 import { Button } from "@/shared/ui/button";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { libraryCopy } from "../model/library-kind";
 
 import {
@@ -34,7 +34,7 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
   const active = filter !== "all" || sort !== "recent";
   return (
     <DropdownMenu>
-      <TooltipHint content={`Filter ${plural}`}><DropdownMenuTrigger
+      <Tooltip content={`Filter ${plural}`}><DropdownMenuTrigger
         render={
           <Button
             variant={active ? "secondary" : "ghost"}
@@ -46,7 +46,7 @@ export function LibraryFilter({ iconOnly = false }: { iconOnly?: boolean }) {
       >
         <ListFilter />
         {!iconOnly && "Filter"}
-      </DropdownMenuTrigger></TooltipHint>
+      </DropdownMenuTrigger></Tooltip>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Show</DropdownMenuLabel>

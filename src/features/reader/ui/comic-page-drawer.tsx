@@ -9,7 +9,7 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Collapsible, CollapsibleContent } from "@/shared/ui/collapsible";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 import { comicPageNumber, comicPreviewPages, readingTime } from "../model/comic-preview-pages";
 import type { ReaderArchive } from "../model/reader-archive";
 
@@ -38,7 +38,7 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
   }
   return <section aria-label="Comic page previews" className="border-t border-soft-border bg-tray px-3 pb-2.5 pt-3 sm:px-5">
     <div className="flex items-center justify-center gap-1 sm:gap-3">
-      <TooltipHint content="Previous page"><Button size="icon-sm" variant="ghost" aria-label="Previous preview page" disabled={index === 0} onClick={() => select(index - 1)}>{rtl ? <ArrowRight /> : <ArrowLeft />}</Button></TooltipHint>
+      <Tooltip content="Previous page"><Button size="icon-sm" variant="ghost" aria-label="Previous preview page" disabled={index === 0} onClick={() => select(index - 1)}>{rtl ? <ArrowRight /> : <ArrowLeft />}</Button></Tooltip>
       <nav aria-label="Page thumbnails" dir={rtl ? "rtl" : "ltr"} className="relative flex min-w-0 items-end justify-center gap-1.5 overflow-x-auto px-1 py-1 sm:gap-2.5">
         <AnimatePresence initial={false} mode="popLayout">
           {comicPreviewPages(index, total).map(position => <m.div key={archive.entries[position].path} layout={reduced ? false : "position"}
@@ -54,7 +54,7 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
           </m.div>)}
         </AnimatePresence>
       </nav>
-      <TooltipHint content="Next page"><Button size="icon-sm" variant="ghost" aria-label="Next preview page" disabled={index === total - 1} onClick={() => select(index + 1)}>{rtl ? <ArrowLeft /> : <ArrowRight />}</Button></TooltipHint>
+      <Tooltip content="Next page"><Button size="icon-sm" variant="ghost" aria-label="Next preview page" disabled={index === total - 1} onClick={() => select(index + 1)}>{rtl ? <ArrowLeft /> : <ArrowRight />}</Button></Tooltip>
     </div>
     <div className="mt-2 flex items-center gap-3 text-[11px] tabular-nums text-muted-foreground">
       <span className="hidden shrink-0 sm:inline">Time reading {readingTime(readingSeconds)}</span>
@@ -72,7 +72,7 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
         <span>of {total}</span>
         <button type="submit" className="sr-only">Go to page</button>
       </form>
-      <TooltipHint content="Close previews (S or Esc)"><Button size="icon-xs" variant="ghost" aria-label="Close page previews" onClick={onClose}><X /></Button></TooltipHint>
+      <Tooltip content="Close previews (S or Esc)"><Button size="icon-compact" variant="ghost" aria-label="Close page previews" onClick={onClose}><X /></Button></Tooltip>
     </div>
     {invalid && <p id="comic-page-error" role="alert" className="mt-1 text-right text-[11px] text-destructive">Enter a page from 1 to {total}.</p>}
   </section>;

@@ -18,7 +18,7 @@ import { BookCover } from "@/features/home/ui/book-cover";
 import { isDemoBook, isDemoCollection } from "@/features/library/model/demo-data";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardTitle } from "@/shared/ui/card";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/shared/ui/tabs";
+import { Tabs, TabsItem, TabsPanel } from "@/shared/ui/tabs";
 
 const sections = ["Reading", "Highlights", "Reading activity"] as const;
 
@@ -30,6 +30,7 @@ export function ProfilePage() {
   const { collections } = useCollections();
   const selectBook = useWorkspace((state) => state.revealBook);
   const [editing, setEditing] = useLocalUIState(false);
+  const [section, setSection] = useLocalUIState(0);
   const router = useRouter();
   // The profile describes the person's own reading, so demo titles stay out of its counts and lists alike.
   const personal = books.filter((book) => !isDemoBook(book));
@@ -64,7 +65,7 @@ export function ProfilePage() {
             <div className="relative -mt-12 rounded-full ring-[6px] ring-card">
               <ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={96} />
             </div>
-            <Button variant="outline" className="mt-4 px-4" onClick={() => setEditing(true)}>
+            <Button variant="tertiary" className="mt-4 px-4" onClick={() => setEditing(true)}>
               <Pencil />
               Edit profile
             </Button>
@@ -78,7 +79,7 @@ export function ProfilePage() {
           {profile.bio ? (
             <p className="mt-4 max-w-xl whitespace-pre-wrap break-words text-sm leading-6">{profile.bio}</p>
           ) : (
-            <div className="mt-4"><Button variant="link" className="h-auto justify-start p-0 text-sm text-muted-foreground" onClick={() => setEditing(true)}>
+            <div className="mt-4"><Button variant="ghost" className="h-auto justify-start p-0 text-sm text-muted-foreground" onClick={() => setEditing(true)}>
               Add a little about yourself
             </Button></div>
           )}
@@ -92,15 +93,13 @@ export function ProfilePage() {
           </div>
         </CardContent>
 
-        <Tabs defaultValue="Reading" className="gap-0">
-          <TabsList variant="line" aria-label="Profile sections" className="grid w-full grid-cols-3 gap-0 border-y border-border/70 p-0 group-data-horizontal/tabs:h-auto">
-            {sections.map((item) => (
-              <TabsTrigger key={item} value={item} className="h-12 rounded-none text-xs font-normal sm:text-sm data-active:font-medium group-data-horizontal/tabs:after:bottom-0">
-                {item}
-              </TabsTrigger>
+        <div>
+          <Tabs selectedIndex={section} onSelect={setSection} idPrefix="profile-sections" aria-label="Profile sections" className="border-y border-border/70 px-3 py-2 sm:px-5">
+            {sections.map((item, index) => (
+              <TabsItem key={item} index={index} label={item} />
             ))}
-          </TabsList>
-          <TabsContent value="Reading" className="min-h-48 px-5 py-5 sm:px-7">
+          </Tabs>
+          <TabsPanel index={0} selectedIndex={section} idPrefix="profile-sections" className="min-h-48 px-5 py-5 sm:px-7">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-sm font-medium">Currently reading</h2>
             </div>
@@ -130,8 +129,8 @@ export function ProfilePage() {
                 <Link href="/library" className="mt-2 inline-block text-foreground underline underline-offset-4">Find your next read</Link>
               </div>
             )}
-          </TabsContent>
-          <TabsContent value="Highlights" className="min-h-48 px-5 py-5 sm:px-7">
+          </TabsPanel>
+          <TabsPanel index={1} selectedIndex={section} idPrefix="profile-sections" className="min-h-48 px-5 py-5 sm:px-7">
             {highlights.length ? (
               <div className="divide-y divide-border/60">
                 {highlights.map((note) => (
@@ -144,11 +143,11 @@ export function ProfilePage() {
             ) : (
               <p className="py-6 text-sm text-muted-foreground">Your saved highlights will appear here.</p>
             )}
-          </TabsContent>
-          <TabsContent value="Reading activity" className="min-w-0 min-h-48 px-5 py-5 sm:px-7">
+          </TabsPanel>
+          <TabsPanel index={2} selectedIndex={section} idPrefix="profile-sections" className="min-w-0 min-h-48 px-5 py-5 sm:px-7">
             <ReadingActivity embedded />
-          </TabsContent>
-        </Tabs>
+          </TabsPanel>
+        </div>
       </Card>
       {editing && <EditProfileDialog onClose={() => setEditing(false)} />}
     </main>

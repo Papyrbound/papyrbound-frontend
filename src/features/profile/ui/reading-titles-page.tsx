@@ -8,7 +8,7 @@ import { useAccount, updateAccount } from "@/features/profile/stores/account-sto
 import { ReaderAvatar } from "./reader-avatar";
 import { Button } from "@/shared/ui/button";
 import { Progress } from "@/shared/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
+import { Tabs, TabsItem, TabsPanel } from "@/shared/ui/tabs";
 import { cn } from "@/shared/lib/utils";
 
 const titleIcons = [BookOpen, Sparkles, Highlighter, Library, BookCheck, Trophy];
@@ -17,6 +17,7 @@ export function ReadingTitlesPage() {
   const { titles, activeTitle } = useReadingTitles();
   const { profile } = useAccount();
   const [message, setMessage] = useLocalUIState("");
+  const [filter, setFilter] = useLocalUIState(0);
   const available = titles.filter((title) => title.available);
   const locked = titles.filter((title) => !title.available);
   const nextTitle = locked.toSorted((a, b) => b.current / b.target - a.current / a.target)[0];
@@ -52,16 +53,14 @@ export function ReadingTitlesPage() {
           </div>
         </section>
       </div>
-      <Tabs defaultValue="all" className="gap-5">
+      <div className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="Filter reading titles">
-            {groups.map((group) => <TabsTrigger key={group.value} value={group.value} className="gap-2 px-3 text-xs sm:text-sm">
-              {group.label}<span className="text-[11px] tabular-nums text-muted-foreground">{group.items.length}</span>
-            </TabsTrigger>)}
-          </TabsList>
+          <Tabs selectedIndex={filter} onSelect={setFilter} idPrefix="reading-titles" aria-label="Filter reading titles">
+            {groups.map((group, index) => <TabsItem key={group.value} index={index} label={`${group.label} · ${group.items.length}`} />)}
+          </Tabs>
           <p className="text-xs text-muted-foreground">Progress across your books, comics, notes, and collections.</p>
         </div>
-        {groups.map((group) => <TabsContent key={group.value} value={group.value}>
+        {groups.map((group, index) => <TabsPanel key={group.value} index={index} selectedIndex={filter} idPrefix="reading-titles">
           {group.items.length ? <div className="divide-y divide-border/60">
             {group.items.map((title) => {
               const Icon = titleIcons[titles.indexOf(title)] ?? Trophy;
@@ -79,7 +78,7 @@ export function ReadingTitlesPage() {
                     <Progress value={Math.min(100, title.current / title.target * 100)} aria-label={`${title.name} progress`} className="h-1" />
                   </div>}
                 </div>
-                {title.available && <Button variant={selected ? "secondary" : "outline"} size="sm" disabled={selected} onClick={() => {
+                {title.available && <Button variant={selected ? "secondary" : "tertiary"} size="sm" disabled={selected} onClick={() => {
                   const saved = updateAccount((current) => ({ ...current, profile: { ...current.profile, title: title.name } }));
                   setMessage(saved ? `${title.name} selected.` : "Title selected for this session. Device storage is unavailable.");
                 }}>{selected ? <><CheckIcon />Current title</> : "Use title"}</Button>}
@@ -91,8 +90,8 @@ export function ReadingTitlesPage() {
             <p className="max-w-sm text-sm leading-6 text-muted-foreground">Visit Available to choose the title that feels like you.</p>
           </div>}
 
-        </TabsContent>)}
-      </Tabs>
+        </TabsPanel>)}
+      </div>
       <p className="mt-5 text-xs leading-5 text-muted-foreground">Titles reflect what is currently in your library.</p>
       <p role="status" aria-live="polite" className="mt-3 text-sm text-muted-foreground">{message}</p>
     </main>

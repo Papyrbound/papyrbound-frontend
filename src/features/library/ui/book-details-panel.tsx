@@ -33,7 +33,7 @@ import { readingStatus } from "../model/reading-status";
 
 import { Button } from "@/shared/ui/button";
 import { detailPanelActionClassName, detailPanelActionsClassName, detailPanelHeadingClassName, detailPanelListClassName, detailPanelRowClassName } from "@/shared/ui/detail-panel-styles";
-import { TooltipHint } from "@/shared/ui/tooltip";
+import { Tooltip } from "@/shared/ui/tooltip";
 
 import {
   Dialog,
@@ -175,11 +175,11 @@ export function BookDetailsPanel({
           <div className="space-y-0.5 py-1">
           <dt className="text-muted-foreground">File location</dt>
           <dd className="min-w-0">
-            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <TooltipHint content={fileLocation(book)}>
+            {!hasFile ? <span className="text-muted-foreground">{book.sourceId ? "Not available" : "Demo title, no file"}</span> : <Tooltip content={fileLocation(book)}>
               <span tabIndex={0} className="block rounded-sm font-mono text-xs leading-5 [overflow-wrap:anywhere] outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {fileLocation(book)}
               </span>
-            </TooltipHint>}
+            </Tooltip>}
           </dd>
           </div>
         </dl>
@@ -371,7 +371,7 @@ export function BookDetailsPanel({
                 <Button
                   key={c.id}
                   aria-pressed={c.bookIds.includes(book.id)}
-                  variant="outline"
+                  variant="tertiary"
                   className="w-full justify-between"
                   onClick={() =>
                     setCollections((current) =>
@@ -442,7 +442,7 @@ export function BookDetailsPanel({
           <DialogFooter>
             {dialog === "edit" ? (
               <>
-                <DialogClose render={<Button variant="outline" />}>
+                <DialogClose render={<Button variant="tertiary" />}>
                   Cancel
                 </DialogClose>
                 <Button form="edit-book" type="submit">
