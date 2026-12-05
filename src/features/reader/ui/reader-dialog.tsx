@@ -40,7 +40,7 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
   const page = useSettingsUI(state => state.page);
   const preferences = useSettingsUI(state => state.reader);
   const surface = readerSurface(kind === "books" ? page : "Dark", preferences);
-  const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
+  const chromeStyle = { backgroundColor: kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--muted-foreground": surface.muted, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const id = book.id;
   const sample = demoFile(book);
   const imported = !!book.sourceId || !!sample;
@@ -83,7 +83,7 @@ export function ReaderDialog({ book, onClose }: { book: SampleBook; onClose: () 
 function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: { book: SampleBook; archive: ReaderArchive; onClose: () => void; controlsHidden: boolean; toggleControls: () => void }) {
   const ui = useSettingsUI();
   const surface = readerSurface(archive.kind === "books" ? ui.page : "Dark", ui.reader);
-  const chromeStyle = { backgroundColor: archive.kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
+  const chromeStyle = { backgroundColor: archive.kind === "comics" ? "var(--color-reader-canvas)" : surface.background, color: surface.foreground, "--foreground": surface.foreground, "--muted-foreground": surface.muted, "--hover": `color-mix(in srgb, ${surface.foreground} 10%, transparent)` } as CSSProperties;
   const annotations = useAnnotations((state) => state.annotations);
   const [initialLocation] = useLocalUIState(() => useWorkspace.getState().readerLocation);
   const pendingPassage = useRef(initialLocation);
