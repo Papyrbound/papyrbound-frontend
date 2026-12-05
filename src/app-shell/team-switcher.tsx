@@ -46,7 +46,7 @@ export function TeamSwitcher({
             <ChevronDownIcon className="opacity-50" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-[232px] rounded-lg"
+            className="w-[232px]"
             align="start"
             side="bottom"
             sideOffset={4}
@@ -59,7 +59,7 @@ export function TeamSwitcher({
                 <DropdownMenuItem
                   key={team.name}
                   onClick={() => setActiveTeam(team)}
-                  className="gap-2 p-2"
+                  className="gap-2"
                 >
                   <div className="flex size-6 items-center justify-center rounded-xs border">
                     {team.logo}
@@ -71,7 +71,7 @@ export function TeamSwitcher({
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem className="gap-2 p-2">
+              <DropdownMenuItem className="gap-2">
                 <div className="flex size-6 items-center justify-center rounded-md border bg-background">
                   <PlusIcon className="size-4" />
                 </div>
