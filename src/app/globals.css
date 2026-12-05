@@ -535,11 +535,11 @@
 }
 :root {
   /* Page height below the sticky header; the raised canvas keeps an 8px bottom margin on wider windows. */
-  --content-height: calc(100dvh - 3.5rem);
+  --content-height: calc(100svh - 3.5rem);
 }
 @media (min-width: 48rem) {
   :root {
-    --content-height: calc(100dvh - 4rem);
+    --content-height: calc(100svh - 4rem);
   }
 }
 :root {

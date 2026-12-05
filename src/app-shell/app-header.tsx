@@ -12,7 +12,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useWorkspace } from "./workspace-store";
-import { SidebarTrigger } from "@/shared/ui/sidebar";
+import { SidebarTrigger, useSidebar } from "@/shared/ui/sidebar";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
@@ -114,6 +115,7 @@ export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const compact = useIsCompactWindow();
+  const { open: sidebarOpen } = useSidebar();
   useEffect(() => { useWorkspace.setState({ dialog: null }); }, [pathname]);
   const { view, setView, panelOpen, setPanelOpen } = useWorkspace();
   const gallery =
@@ -126,8 +128,16 @@ export function AppHeader() {
     // space drags the window (double-click maximises) and the window's
     // buttons sit at its right edge.
     <header data-tauri-drag-region className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4 md:border-b-0">
-      <SidebarTrigger size="icon-sm" className="mr-1 text-muted-foreground [&_svg]:size-[17px]" />
-      <div className="mr-3 hidden items-center gap-1 md:flex">
+      {/* Sits over the sidebar while it's open (as wide as it, less the bar's
+          padding), so the breadcrumbs start where the page does. */}
+      <div
+        className={cn(
+          "mr-3 flex shrink-0 items-center gap-1 transition-[width] duration-160 ease-out md:mr-0",
+          sidebarOpen ? "md:w-[calc(var(--sidebar-width)-1rem)]" : "md:w-auto md:pr-3",
+        )}
+      >
+      <SidebarTrigger size="icon-sm" className="text-muted-foreground [&_svg]:size-[17px]" />
+      <div className="hidden items-center gap-1 md:flex">
         <Tooltip content="Go back"><Button
           size="icon-sm"
           variant="ghost"
@@ -144,6 +154,7 @@ export function AppHeader() {
         >
           <ChevronRight className="size-[17px] text-muted-foreground" />
         </Button></Tooltip>
+      </div>
       </div>
       <Suspense fallback={<span className="flex-1 text-sm">Papyrbound</span>}>
         <RouteBreadcrumbs pathname={pathname} />

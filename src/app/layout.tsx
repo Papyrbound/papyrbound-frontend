@@ -49,10 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <CollectionsProvider>
                 <AnnotationsProvider>
                   <TooltipProvider>
-                    <SidebarProvider className="min-h-screen w-full">
-                      <AppSidebar />
+                    {/* The top bar spans the window; the sidebar and the page sit side by side below it. */}
+                    <SidebarProvider className="h-svh min-h-0 w-full flex-col overflow-hidden">
+                      <AppHeader />
+                      <div className="flex min-h-0 flex-1">
+                      <AppSidebar className="h-full" />
                       <SidebarInset className="min-w-0 bg-shell">
-                        <AppHeader />
                         {/* Pages sit on a raised canvas inside the shell on wider windows. */}
                         <div className="flex min-w-0 flex-1 flex-col bg-background md:mb-2 md:mr-2 md:overflow-hidden md:rounded-xl md:shadow-raised">
                           {/* Pages that don't scroll a region of their own scroll here, under the same quiet Fluid scrollbar.
@@ -62,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                           <ScrollArea viewportClassName="[&>div]:min-w-0!" className="min-h-0 flex-1 md:h-(--content-height) md:flex-none">{children}</ScrollArea>
                         </div>
                       </SidebarInset>
+                      </div>
                       <Toaster />
                       <ReaderHost />
                       <SettingsHost />
