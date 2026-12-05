@@ -38,7 +38,6 @@ import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
 import { useCollections } from "@/features/collections/stores/collections-store";
 import { useCollectionUI } from "@/features/collections/ui/collections-page";
-import { WorkspaceTile } from "@/shared/ui/sidebar-workspace-header";
 import { Tooltip } from "@/shared/ui/tooltip";
 
 const navigation = [
@@ -138,17 +137,8 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
     <Sidebar collapsible="offcanvas" rail={false} {...props}>
-      {/* Part of the window's title bar: its empty space drags the window. */}
-      <SidebarHeader data-tauri-drag-region>
-        {/* Fluid's sidebar-app header: the brand row, then search as the list's first row. */}
-        <SidebarMenu aria-label="Papyrbound">
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link href="/" />} className="relative pl-8">
-              <span aria-hidden className="absolute left-1.5 top-1/2 -translate-y-1/2"><WorkspaceTile>P</WorkspaceTile></span>
-              <span className="truncate font-semibold">Papyrbound</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarHeader>
+        {/* Search leads the sidebar, then the Books/Comics switch. */}
         <BookSearchDialog />
         {/* Changed a bit: your Books/Comics switch keeps Fluid's active-label tabs. */}
         <Tabs
