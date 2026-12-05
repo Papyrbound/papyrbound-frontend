@@ -17,7 +17,7 @@ import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { BookCover } from "@/features/home/ui/book-cover";
 import { isDemoBook, isDemoCollection } from "@/features/library/model/demo-data";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent, CardTitle } from "@/shared/ui/card";
+import { Card, CardContent } from "@/shared/ui/card";
 import { Tabs, TabsItem, TabsPanel } from "@/shared/ui/tabs";
 
 const sections = ["Reading", "Highlights", "Reading activity"] as const;
@@ -70,9 +70,7 @@ export function ProfilePage() {
               Edit profile
             </Button>
           </div>
-          <CardTitle className="mt-4 break-words text-2xl font-semibold leading-tight sm:text-[28px]">
-            <h1>{profile.name}</h1>
-          </CardTitle>
+          <h1 className="mt-4 break-words text-2xl font-semibold leading-tight sm:text-[28px]">{profile.name}</h1>
           <Link href="/reading-titles" className="mt-1 inline-block text-sm text-muted-foreground hover:text-foreground">
             {activeTitle}
           </Link>
