@@ -55,8 +55,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                       <div className="flex min-h-0 flex-1">
                       <AppSidebar className="h-full" />
                       <SidebarInset className="min-w-0 bg-shell">
-                        {/* Pages sit on a raised canvas inside the shell on wider windows. */}
-                        <div className="flex min-w-0 flex-1 flex-col bg-background md:mb-2 md:mr-2 md:overflow-hidden md:rounded-xl md:shadow-raised">
+                        {/* Pages sit flush in the window, square-cornered, below the top bar's hairline. */}
+                        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
                           {/* Pages that don't scroll a region of their own scroll here, under the same quiet Fluid scrollbar.
                               Every vertical ScrollArea pins its content to the viewport's width ([&>div]:min-w-0!):
                               Base UI sizes it to fit-content, so one long unbroken line (a file path) would widen

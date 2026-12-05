@@ -534,13 +534,8 @@
   }
 }
 :root {
-  /* Page height below the sticky header; the raised canvas keeps an 8px bottom margin on wider windows. */
+  /* Page height below the top bar. */
   --content-height: calc(100svh - 3.5rem);
-}
-@media (min-width: 48rem) {
-  :root {
-    --content-height: calc(100svh - 4rem);
-  }
 }
 :root {
   --motion-reading-ease: cubic-bezier(0.22, 1, 0.36, 1);
