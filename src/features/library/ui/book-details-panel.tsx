@@ -221,7 +221,7 @@ export function BookDetailsPanel({
     <>
       {panelOpen && (
         <aside aria-label={`${itemLabel} details`} className="hidden w-80 shrink-0 self-stretch bg-card lg:block">
-          <ScrollArea className="h-full" viewportClassName="px-6 pb-8 pt-10">{body}</ScrollArea>
+          <ScrollArea className="h-full" viewportClassName="[&>div]:min-w-0! px-6 pb-8 pt-10">{body}</ScrollArea>
         </aside>
       )}
 

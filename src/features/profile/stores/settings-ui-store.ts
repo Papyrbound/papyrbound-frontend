@@ -45,7 +45,7 @@ export const useSettingsUI = create<{
   spacing: "Comfortable",
   interfaceSize: "Default",
   labels: true,
-  corners: "Rounded",
+  corners: "Pill",
   resume: true,
   editing: false,
   open: false,
@@ -60,6 +60,6 @@ export function startSettingsPersistence() {
     isRecord(value) && (value.showDemo === undefined || typeof value.showDemo === "boolean") && ["White", "Silver", "Paper", "Dark", "Solarized", "Custom"].includes(String(value.page)) &&
     ["Literata", "Georgia", "Sans serif"].includes(String(value.font)) && (value.reader === undefined || validReaderPreferences(value.reader)) && ["Compact", "Comfortable", "Spacious"].includes(String(value.spacing)) &&
     ["Small", "Default", "Large"].includes(String(value.interfaceSize)) && typeof value.labels === "boolean" && (value.corners === undefined || cornerShapes.includes(value.corners as CornerShape)) && typeof value.resume === "boolean", report);
-  if (saved) useSettingsUI.setState({ ...saved, showDemo: saved.showDemo ?? false, corners: saved.corners ?? "Rounded", font: saved.font === "Literata" ? "Georgia" : saved.font, reader: { ...defaultReaderPreferences, ...saved.reader } });
+  if (saved) useSettingsUI.setState({ ...saved, showDemo: saved.showDemo ?? false, corners: saved.corners ?? "Pill", font: saved.font === "Literata" ? "Georgia" : saved.font, reader: { ...defaultReaderPreferences, ...saved.reader } });
   return subscribeDeviceState(useSettingsUI, "papyrbound-reading-settings-v1", select, report);
 }

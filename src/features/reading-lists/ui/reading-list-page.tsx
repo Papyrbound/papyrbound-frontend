@@ -38,7 +38,7 @@ export function ReadingListsPage() {
         className="flex min-w-0 flex-1 flex-col"
         aria-label={selectedList?.name ?? "Reading lists"}
       >
-        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
           {selectedList ? (
             <BookGallery
               books={listBooks}

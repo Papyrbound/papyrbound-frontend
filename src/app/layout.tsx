@@ -35,12 +35,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Pill is the default corner shape; Settings → Appearance can change it.
+      data-shape="pill"
       className={cn("h-full", "antialiased", "font-sans", inter.variable)}
     >
       <body className="min-h-full flex flex-col">
         <NativeContextMenuGuard />
-        {/* Fluid Functionalism settings for every component: rounded corners, default size, Lucide icons. */}
-        <FluidProvider shape="rounded">
+        {/* Fluid Functionalism settings for every component: pill corners, default size, Lucide icons. */}
+        <FluidProvider shape="pill">
         <AppearanceProvider>
           <ReadingMotionProvider>
             <ReadingListsProvider>
@@ -53,8 +55,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                         <AppHeader />
                         {/* Pages sit on a raised canvas inside the shell on wider windows. */}
                         <div className="flex min-w-0 flex-1 flex-col bg-background md:mb-2 md:mr-2 md:overflow-hidden md:rounded-xl md:shadow-raised">
-                          {/* Pages that don't scroll a region of their own scroll here, under the same quiet Fluid scrollbar. */}
-                          <ScrollArea className="min-h-0 flex-1 md:h-(--content-height) md:flex-none">{children}</ScrollArea>
+                          {/* Pages that don't scroll a region of their own scroll here, under the same quiet Fluid scrollbar.
+                              Every vertical ScrollArea pins its content to the viewport's width ([&>div]:min-w-0!):
+                              Base UI sizes it to fit-content, so one long unbroken line (a file path) would widen
+                              the whole region instead of truncating. */}
+                          <ScrollArea viewportClassName="[&>div]:min-w-0!" className="min-h-0 flex-1 md:h-(--content-height) md:flex-none">{children}</ScrollArea>
                         </div>
                       </SidebarInset>
                       <Toaster />

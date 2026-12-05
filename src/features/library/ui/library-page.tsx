@@ -25,7 +25,7 @@ export function LibraryPage() {
   return (
     <div className="flex h-(--content-height) min-h-0 overflow-hidden">
       <main className="flex min-w-0 flex-1 flex-col" aria-label="Library">
-        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-3 pb-8 md:pl-9 md:pr-7">
+        <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-3 pb-8 md:pl-9 md:pr-7">
           <div className="mb-4"><LibraryFilter count={visible.length} /></div>
           <BookGallery
             books={visible}

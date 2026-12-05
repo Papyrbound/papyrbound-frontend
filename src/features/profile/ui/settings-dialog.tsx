@@ -233,7 +233,7 @@ export function SettingsDialog() {
               </div>
               <h3 className="hidden text-base font-semibold text-foreground sm:block">{current.label}</h3>
             </div>
-            <ScrollArea className="min-h-0 flex-1">
+            <ScrollArea viewportClassName="[&>div]:min-w-0!" className="min-h-0 flex-1">
               <div className="flex flex-col gap-6 px-6 pb-6">
                 <Panel />
               </div>

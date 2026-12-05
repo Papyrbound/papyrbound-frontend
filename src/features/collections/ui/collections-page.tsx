@@ -367,7 +367,7 @@ export function CollectionsPage() {
     <>
       <div className="flex h-(--content-height) min-h-0 overflow-hidden">
         <main className="flex min-w-0 flex-1 flex-col">
-          <ScrollArea className="@container min-h-0 flex-1" viewportClassName="px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
+          <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-[34px] pb-8 md:pl-9 md:pr-7">
             {opened ? (
               <>
                 <BookGallery
@@ -511,7 +511,7 @@ export function CollectionsPage() {
           panelOpen &&
           selected && (
             <aside className="hidden w-80 shrink-0 bg-card lg:block">
-              <ScrollArea className="h-full" viewportClassName="px-6 pb-10 pt-8">
+              <ScrollArea className="h-full" viewportClassName="[&>div]:min-w-0! px-6 pb-10 pt-8">
               <div className="mx-auto w-fit">
                 <CollectionStack collection={selected} panel />
               </div>
