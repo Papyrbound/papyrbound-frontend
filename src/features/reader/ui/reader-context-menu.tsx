@@ -3,7 +3,9 @@
 import type { ReactNode, RefObject } from "react";
 import { BookOpen, BookmarkPlus, Copy, Eraser, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check, GalleryHorizontalEnd } from "lucide-react";
 import { toast } from "sonner";
-import type { Annotation } from "@/features/annotations/model/annotation";
+import { annotationColors, type Annotation } from "@/features/annotations/model/annotation";
+import { Tooltip } from "@/shared/ui/tooltip";
+import { cn } from "@/shared/lib/utils";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent } from "@/shared/ui/context-menu";
@@ -52,6 +54,12 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
   const addNote = () => { setPassage(selection); setNote(""); setNoteOpen(true); };
   // Removing takes the highlight and any note on it; the toast can undo it.
   const removal = removalLabel(marked);
+  // Recolouring repaints the page at once; the bar stays so you can try another.
+  const markedColor = marked.length && marked.every((item) => item.color === marked[0].color) ? marked[0].color : undefined;
+  const recolor = (color: Annotation["color"]) => {
+    const ids = new Set(marked.map((item) => item.id));
+    useAnnotations.getState().setAnnotations((items) => items.map((item) => ids.has(item.id) ? { ...item, color } : item));
+  };
   const remove = () => {
     try { offerUndo(removeAnnotations(marked.map((item) => item.id), removal.done)); }
     catch (error) { reportActionError(error); }
@@ -78,7 +86,31 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
         <Button size="sm" variant="ghost" leadingIcon={Highlighter} onClick={done(() => save())}>Highlight</Button>
         <Button size="sm" variant="ghost" leadingIcon={NotebookPen} onClick={done(addNote)}>Note</Button>
         </>}
-        {marked.length > 0 && <Button size="sm" variant="ghost" leadingIcon={Eraser} onClick={done(remove)}>{removal.label}</Button>}
+        {marked.length > 0 && <>
+          {/* The colours of a saved highlight, its own one ringed. */}
+          {selection && <span aria-hidden="true" className="mx-1 h-5 w-px bg-soft-border" />}
+          <div role="group" aria-label="Highlight colour" className="flex items-center gap-1.5 px-1.5">
+            {(Object.keys(annotationColors) as Annotation["color"][]).map((color) => (
+              <Tooltip key={color} content={color.charAt(0).toUpperCase() + color.slice(1)}>
+                <button
+                  type="button"
+                  aria-label={color}
+                  aria-pressed={markedColor === color}
+                  onClick={() => recolor(color)}
+                  className={cn(
+                    "size-5 shrink-0 cursor-pointer rounded-full outline-none ring-offset-2 ring-offset-popover transition-shadow duration-80",
+                    "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)] hover:ring-2 hover:ring-foreground/30 focus-visible:ring-2 focus-visible:ring-ring",
+                    markedColor === color && "ring-2 ring-foreground hover:ring-foreground",
+                  )}
+                  style={{ backgroundColor: annotationColors[color] }}
+                />
+              </Tooltip>
+            ))}
+          </div>
+          <span aria-hidden="true" className="mx-1 h-5 w-px bg-soft-border" />
+          <Button size="sm" variant="ghost" leadingIcon={Eraser} onClick={done(remove)}>{removal.label}</Button>
+          {selection && <span aria-hidden="true" className="mx-1 h-5 w-px bg-soft-border" />}
+        </>}
         {selection && word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => {
           // The definition opens beside the word (below it, or above when
           // there's no room), not where the last right-click was.
