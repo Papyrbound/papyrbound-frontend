@@ -88,6 +88,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const [initialLocation] = useLocalUIState(() => useWorkspace.getState().readerLocation);
   const pendingPassage = useRef(initialLocation);
   const [selection, setSelection] = useLocalUIState<{ start: number; end: number; quote: string }>();
+  const [selectionAnchor, setSelectionAnchor] = useLocalUIState<DOMRect>();
   const storageError = useReadingLists((state) => state.storageError);
   const readingSeconds = useReadingLists((state) => state.reading.sessions.reduce((sum, session) => session.bookId === book.id ? sum + session.seconds : sum, 0));
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
@@ -148,8 +149,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   }, [archive, persist, setProgress, setOffset, spread]);
   const navigate = useCallback((position: number, offset = 0, fragment = "") => {
     if (position < 0 || position >= archive.entries.length) return;
-    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
-  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setOffset, touch]);
+    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setSelectionAnchor(undefined); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
+  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setSelectionAnchor, setOffset, touch]);
   useEffect(() => () => { cleanFrame.current?.(); persist(); }, [persist]);
   useEffect(() => {
     if (archive.kind === "comics") return;
@@ -310,6 +311,24 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     if (document.documentElement.getAttribute("data-reader-path") !== entry.path) return;
     applyAnnotations(document);
     const captureSelection = () => setSelection(selectionLocation(document.body, window.getSelection()));
+    // The selection bar sits over the selected text, in the parent's
+    // coordinates (the frame can be scaled). No text selected hides it.
+    const placeSelectionBar = () => {
+      const selected = window.getSelection();
+      const node = frame.current;
+      if (!node || !selected?.rangeCount || selected.isCollapsed || !selected.toString().trim()) { setSelectionAnchor(undefined); return; }
+      const range = selected.getRangeAt(0).getBoundingClientRect();
+      const box = node.getBoundingClientRect();
+      const scale = box.width / node.clientWidth;
+      setSelectionAnchor(new DOMRect(box.left + range.left * scale, box.top + range.top * scale, range.width * scale, range.height * scale));
+    };
+    // After the press ends, once the browser has settled the selection
+    // (a click on selected text collapses it only after mouseup).
+    const selectionEnded = (event: MouseEvent | KeyboardEvent) => {
+      if ("button" in event ? event.button !== 0 : !event.shiftKey) return;
+      setTimeout(placeSelectionBar, 0);
+    };
+    const hideSelectionBar = () => setSelectionAnchor(undefined);
     // Native events stop at the iframe boundary. Forward presses onto the frame
     // element so shared menus/popovers receive their normal outside-press events.
     const bridgePress = (event: MouseEvent) => {
@@ -330,7 +349,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     // Translate its pointer position into the parent viewport for shadcn's menu.
     const contextMenu = (event: MouseEvent | KeyboardEvent) => {
       event.preventDefault();
-      captureSelection(); touch();
+      captureSelection(); touch(); hideSelectionBar();
       const rect = frame.current?.getBoundingClientRect();
       if (!rect || !contextTrigger.current) return;
       const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).getBoundingClientRect() : undefined;
@@ -354,7 +373,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     };
     const offset = restoreOffset.current;
     const scroll = () => {
-      touch();
+      touch(); hideSelectionBar();
       const view = readerViewport(document, window);
       setChapterPages({ page: (view.page - 1) * view.columns + 1, end: Math.min(view.physicalTotal, view.page * view.columns), total: view.physicalTotal });
       observe(index, view.offset);
@@ -399,6 +418,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     document.addEventListener("click", click); document.addEventListener("keydown", frameKeyboard);
     document.addEventListener("contextmenu", contextMenu);
     document.addEventListener("mouseup", captureSelection); document.addEventListener("keyup", captureSelection);
+    document.addEventListener("mouseup", selectionEnded); document.addEventListener("keyup", selectionEnded);
+    document.addEventListener("pointerdown", hideSelectionBar);
     for (const event of ["pointerdown", "pointermove", "wheel", "touchstart"] as const) document.addEventListener(event, touch, { passive: true });
     cleanFrame.current = () => {
       alive = false; resize.disconnect();
@@ -408,6 +429,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
       window.removeEventListener("scroll", scroll); document.removeEventListener("click", click); document.removeEventListener("keydown", frameKeyboard);
       document.removeEventListener("contextmenu", contextMenu);
       document.removeEventListener("mouseup", captureSelection); document.removeEventListener("keyup", captureSelection);
+      document.removeEventListener("mouseup", selectionEnded); document.removeEventListener("keyup", selectionEnded);
+      document.removeEventListener("pointerdown", hideSelectionBar);
       for (const event of ["pointerdown", "pointermove", "wheel", "touchstart"] as const) document.removeEventListener(event, touch);
     };
   }
@@ -440,7 +463,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>
-    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection}>
+    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} selectionAnchor={selectionAnchor} onSelectionDone={() => setSelectionAnchor(undefined)}>
     {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: surface.background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
       : <ComicCanvas key={group.pages.join(":")} archive={archive} pages={group.pages} preferences={ui.reader} scroller={scroller} offset={offset} onScroll={() => {
         touch(); const node = scroller.current; if (node && ready) observe(index, node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight));

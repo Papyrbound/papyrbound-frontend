@@ -12,6 +12,7 @@ import { MenuItem } from "@/shared/ui/menu-item";
 import type { IconComponent } from "@/shared/lib/icon-context";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
+import { Popover, PopoverContent } from "@/shared/ui/popover";
 import { Textarea } from "@/shared/ui/textarea";
 import { readerAnnotation, type ReaderSelection } from "../model/reader-annotation";
 import { dictionaryWord } from "../model/dictionary";
@@ -21,9 +22,11 @@ import { ReaderDictionary } from "./reader-dictionary";
 
 type ReaderMenuActions = { comic: boolean; previous: boolean; next: boolean; preferences: ReaderPreferences; ready: boolean; action: (action: ReaderAction) => void };
 
-export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, reader, onMenuOpen }: {
+export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, selectionAnchor, onSelectionDone, reader, onMenuOpen }: {
   children: ReactNode; triggerRef: RefObject<HTMLDivElement | null>;
   bookId: string; chapter: string; location: NonNullable<Annotation["location"]>; selection?: ReaderSelection;
+  /** Where the selected text sits on screen; shows the selection bar above it. */
+  selectionAnchor?: DOMRect; onSelectionDone: () => void;
   reader: ReaderMenuActions;
   onMenuOpen: () => void;
 }) {
@@ -37,7 +40,35 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
     useAnnotations.getState().setAnnotations((items) => [...items, readerAnnotation({ bookId, chapter, location, selection: selected, note: text, bookmark })]);
     toast.success(bookmark ? "Bookmark saved" : selected ? "Highlight saved" : "Note saved");
   }
+  const copy = async () => {
+    if (!selection) return;
+    try { await navigator.clipboard.writeText(selection.quote); toast.success("Text copied"); }
+    catch { toast.error("Text could not be copied. Select it and press Ctrl+C."); }
+  };
+  const addNote = () => { setPassage(selection); setNote(""); setNoteOpen(true); };
+  // Each selection action closes the bar once it has run.
+  const done = (run: () => void) => () => { run(); onSelectionDone(); };
   return <>
+    {/* The selection bar: appears above text you select, with what you'd do
+        with a passage. No shield, so the page stays live: a press on the page,
+        a scroll or a new selection closes or moves it, and focus stays in the
+        text so Ctrl+C still copies. */}
+    {!reader.comic && <Popover shield={false} open={!!selectionAnchor && !!selection} onOpenChange={(open) => { if (!open) onSelectionDone(); }}>
+      <PopoverContent
+        aria-label="Selection actions"
+        anchor={{ getBoundingClientRect: () => selectionAnchor ?? new DOMRect() }}
+        side="top"
+        sideOffset={8}
+        initialFocus={false}
+        finalFocus={false}
+        className="w-auto flex-row items-center gap-0.5 p-1"
+      >
+        <Button size="sm" variant="ghost" leadingIcon={Highlighter} onClick={done(() => save())}>Highlight</Button>
+        <Button size="sm" variant="ghost" leadingIcon={NotebookPen} onClick={done(addNote)}>Note</Button>
+        {word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => setLookup(word))}>Look up</Button>}
+        <Button size="sm" variant="ghost" leadingIcon={Copy} onClick={done(() => void copy())}>Copy</Button>
+      </PopoverContent>
+    </Popover>}
     <ContextMenu>
       <ContextMenuTrigger render={<div ref={triggerRef} tabIndex={-1} onContextMenuCapture={(event) => { setPoint({ x: event.clientX, y: event.clientY }); onMenuOpen(); }} />} className="flex min-h-0 min-w-0 flex-1 flex-col outline-none">
         {children}
@@ -47,13 +78,9 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
         {readerMenu(reader, selection, word, {
           lookUp: () => setLookup(word),
           highlight: () => save(),
-          addNote: () => { setPassage(selection); setNote(""); setNoteOpen(true); },
+          addNote,
           bookmark: () => save(true),
-          copy: async () => {
-            if (!selection) return;
-            try { await navigator.clipboard.writeText(selection.quote); toast.success("Text copied"); }
-            catch { toast.error("Text could not be copied. Select it and press Ctrl+C."); }
-          },
+          copy: () => void copy(),
         }).reduce<{ nodes: ReactNode[]; index: number }>((acc, entry, position) => {
           if (entry === "separator") acc.nodes.push(<DropdownSeparator key={`separator-${position}`} />);
           else acc.nodes.push(<MenuItem key={entry.label} index={acc.index++} {...entry} />);

@@ -19,9 +19,15 @@ function Popover({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  shield = true,
   children,
   ...props
-}: PopoverPrimitive.Root.Props) {
+}: PopoverPrimitive.Root.Props & {
+  /** Lay Fluid's clear shield under the open popover. Turn it off for a
+   *  transient bar that must leave the page live, such as a reader's
+   *  selection actions; that popover then closes itself. @default true */
+  shield?: boolean
+}) {
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen)
   const open = openProp ?? uncontrolled
   return (
@@ -36,7 +42,7 @@ function Popover({
     >
       {/* Base UI also takes a render function here; nothing in the app uses one. */}
       {children as React.ReactNode}
-      <PopupShield open={open} />
+      <PopupShield open={shield && open} />
     </PopoverPrimitive.Root>
   )
 }
