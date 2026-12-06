@@ -265,6 +265,11 @@
   --primary: #171717;
   --primary-hover: #2E2E2E;
   --primary-foreground: #FFFFFF;
+  /* Primary buttons: a Notion-like blue with white text, in both themes. */
+  --button-primary: #2383E2;
+  --button-primary-hover: #0077D4;
+  --button-primary-active: #0067B8;
+  --button-primary-foreground: #FFFFFF;
   --secondary: #F4F4F5;
   --muted: #F4F4F5;
   --muted-foreground: #737373;
