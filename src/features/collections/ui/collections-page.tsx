@@ -268,13 +268,16 @@ export function CollectionsPage() {
   const router = useRouter();
   const search = useSearchParams();
   const opened = collections.find((c) => c.id === search.get("collection"));
-  const editorBooks = books.filter((book) => {
-    const query = ui.editorQuery.trim().toLocaleLowerCase();
-    return (
-      !query ||
-      `${book.title} ${book.author}`.toLocaleLowerCase().includes(query)
-    );
-  });
+  // Title order, counting numbers as numbers, so a series reads Vol. 1, 2 … 10.
+  const editorBooks = books
+    .filter((book) => {
+      const query = ui.editorQuery.trim().toLocaleLowerCase();
+      return (
+        !query ||
+        `${book.title} ${book.author}`.toLocaleLowerCase().includes(query)
+      );
+    })
+    .toSorted((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
   const visible = collections
     .filter((c) => !ui.pinned || c.pinned)
     .toSorted((a, b) => {
@@ -791,10 +794,13 @@ function EditorBookGrid({ books }: { books: SampleBook[] }) {
             className={grid ? "absolute right-1.5 top-1.5 z-10 bg-card shadow-sm" : "shrink-0"}
           />
         );
+        // Titles take two lines so volumes of one series stay distinct; an
+        // unknown author (a file with no metadata) is left out, not shown.
+        const author = b.author && b.author !== "Unknown author" ? b.author : "";
         const text = (
           <span className="block min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium" title={b.title}>{b.title}</span>
-            <span className="mt-0.5 block truncate text-xs text-muted-foreground" title={b.author}>{b.author}</span>
+            <span className="line-clamp-2 text-sm font-medium leading-5 break-words" title={b.title}>{b.title}</span>
+            {author && <span className="mt-0.5 block truncate text-xs text-muted-foreground" title={author}>{author}</span>}
           </span>
         );
         return grid ? (
