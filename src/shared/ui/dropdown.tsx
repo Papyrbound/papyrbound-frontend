@@ -129,6 +129,7 @@ const Dropdown = forwardRef<HTMLDivElement, DropdownProps>(
         <Elevated
           offset={2}
           shadowLevel={3}
+          minLevel={5}
           ref={(node) => {
             (containerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
             if (typeof ref === "function") ref(node);
@@ -660,6 +661,7 @@ const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
                   <Elevated
                     offset={2}
                     shadowLevel={3}
+                    minLevel={5}
                     ref={ref}
                   />
                 }

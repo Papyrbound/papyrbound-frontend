@@ -1032,6 +1032,7 @@ function FormatDropdown({
                   <Elevated
                     offset={2}
                     shadowLevel={3}
+                    minLevel={5}
                     ref={(node: HTMLDivElement | null) => {
                       (
                         containerRef as React.MutableRefObject<HTMLDivElement | null>

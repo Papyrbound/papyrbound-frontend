@@ -491,6 +491,7 @@ const SelectContent = forwardRef<HTMLDivElement, SelectContentProps>(
                   <Elevated
                     offset={2}
                     shadowLevel={3}
+                    minLevel={5}
                     ref={ref}
                   />
                 }

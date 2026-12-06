@@ -861,7 +861,7 @@ const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
             }}
           >
             <ComboboxPrimitive.Popup
-              render={<Elevated offset={2} shadowLevel={3} ref={ref} />}
+              render={<Elevated offset={2} shadowLevel={3} minLevel={5} ref={ref} />}
               className={cn(
                 // min-w tracks the field via the Positioner's --anchor-width
                 // var; the list inside owns padding and scrolling.

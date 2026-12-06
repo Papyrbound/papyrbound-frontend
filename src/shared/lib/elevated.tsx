@@ -31,13 +31,20 @@ interface ElevatedProps extends ComponentPropsWithoutRef<"div"> {
    * dialog, even though its background tracks the substrate.
    */
   shadowLevel?: number;
+  /**
+   * The lowest level the surface may sit at. Popups pass 5 so every menu,
+   * popover and select reads as the same lifted surface whether it opens on
+   * the sidebar, the page or a raised panel; over a dialog they still climb
+   * above it.
+   */
+  minLevel?: number;
   children?: ReactNode;
 }
 
 const Elevated = forwardRef<HTMLDivElement, ElevatedProps>(
-  ({ offset, shadowLevel, className, children, ...props }, ref) => {
+  ({ offset, shadowLevel, minLevel = 0, className, children, ...props }, ref) => {
     const substrate = useSurface();
-    const level = Math.min(substrate + offset, 8);
+    const level = Math.min(Math.max(substrate + offset, minLevel), 8);
     return (
       <SurfaceProvider value={level}>
         <div

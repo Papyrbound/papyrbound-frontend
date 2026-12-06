@@ -79,7 +79,7 @@ function PopoverContent({
       >
         <PopoverPrimitive.Popup
           data-slot="popover-content"
-          render={<Elevated offset={2} shadowLevel={3} />}
+          render={<Elevated offset={2} shadowLevel={3} minLevel={5} />}
           className={cn(
             "flex w-72 max-h-(--available-height) flex-col gap-3 overflow-y-auto p-3 text-foreground outline-none",
             typeClass("body", "default"),
