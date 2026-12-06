@@ -7,7 +7,7 @@ import { readerSurface } from "@/features/reader/model/reader-preferences";
 import { readerShortcutHints } from "@/features/reader/model/reader-shortcuts";
 import { useAccount, updatePreferences } from "../stores/account-store";
 import { cornerShapes, useSettingsUI, type CornerShape, type SettingsSection } from "../stores/settings-ui-store";
-import { shortcutGroups } from "./keyboard-shortcuts-dialog";
+import { shortcutGroups } from "../model/app-shortcuts";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/ui/dialog";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/shared/ui/sidebar";
