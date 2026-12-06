@@ -15,7 +15,7 @@ export function ReaderSearch({ archive, jump, open, onOpenChange }: { archive: R
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   return <Popover open={open} onOpenChange={onOpenChange}><Tooltip content="Search in book (Ctrl+F)"><PopoverTrigger aria-label="Search in book" render={<Button size="icon-sm" variant="ghost" />}><Search /></PopoverTrigger></Tooltip>
-    <PopoverContent aria-label="Search in book" align="end" className="w-80 max-w-[calc(100vw-3rem)] space-y-3">
+    <PopoverContent aria-label="Search in book" align="end" className="w-80 max-w-[calc(100vw-3rem)]">
       <form className="flex gap-2" onSubmit={async (event) => {
         event.preventDefault(); request.current?.abort();
         const job = new AbortController(); request.current = job;
