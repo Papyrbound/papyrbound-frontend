@@ -1,4 +1,6 @@
 "use client";
+
+import { SurfaceProvider } from "@/shared/lib/surface-context";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { removeCollection } from "@/features/library/model/undo-actions";
 import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
@@ -514,7 +516,10 @@ export function CollectionsPage() {
         ) : (
           panelOpen &&
           selected && (
-            <aside className="hidden w-80 shrink-0 bg-card lg:block">
+            <SurfaceProvider value={3}>
+              {/* The panel is Fluid's surface 3 (the card colour); saying so lets
+                  its menus rise two steps above it instead of matching it. */}
+              <aside className="hidden w-80 shrink-0 bg-surface-3 lg:block">
               <ScrollArea className="h-full" viewportClassName="[&>div]:min-w-0! px-6 pb-10 pt-8">
               <div className="mx-auto w-fit">
                 <CollectionStack collection={selected} panel />
@@ -546,6 +551,7 @@ export function CollectionsPage() {
               {actions}
               </ScrollArea>
             </aside>
+            </SurfaceProvider>
           )
         )}
       </div>
