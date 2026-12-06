@@ -1564,6 +1564,28 @@ html[data-shape="pill"] {
     --raised-shadow: 0 0 0 1px #8A8985;
   }
 }
+/* The reader's controls (its toolbar menus and every select, slider and list
+   opened from them) sit over a book page, so while the reader is open they
+   take the increased-contrast values above: stronger labels, edges, fills and
+   hovers. Scoped to the whole document because menus portal out of the
+   reader; the rest of the app is behind the reader while it's open. */
+:root:not(.dark):has([data-reader-open="true"]) {
+  --muted-foreground: #4A4A48;
+  --text-secondary: #333332;
+  --border: #A1A1A0;
+  --soft-border: #BDBDBB;
+  --selected: #BDBDBB;
+  --hover: rgb(0 0 0 / 0.07);
+}
+.dark:has([data-reader-open="true"]) {
+  --muted-foreground: #D4D4D0;
+  --text-secondary: #E5E5E1;
+  --border: #77766F;
+  --soft-border: #5C5B57;
+  --accent: #6B6B67;
+  --selected: #6B6B67;
+  --hover: rgb(255 255 255 / 0.1);
+}
   html.transitioning *, html.transitioning *::before, html.transitioning *::after {
     transition: border-radius 180ms ease-in-out, background-color 180ms ease-in-out, color 180ms ease-in-out, border-color 180ms ease-in-out, fill 180ms ease-in-out, stroke 180ms ease-in-out !important;
 }
