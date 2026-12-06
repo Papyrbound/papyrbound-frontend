@@ -31,7 +31,8 @@ function Meanings({ entry }: { entry: DictionaryEntry }) {
 }
 
 export function ReaderDictionary({ word, point, returnFocus, onClose }: {
-  word: string; point: { x: number; y: number }; returnFocus: RefObject<HTMLDivElement | null>; onClose: () => void;
+  /** Where to open: a right-click point, or the looked-up word's box so the card clears it. */
+  word: string; point: { x: number; y: number; width?: number; height?: number }; returnFocus: RefObject<HTMLDivElement | null>; onClose: () => void;
 }) {
   const [result, setResult] = useLocalUIState<DictionaryResult>();
   const [error, setError] = useLocalUIState("");
@@ -44,7 +45,7 @@ export function ReaderDictionary({ word, point, returnFocus, onClose }: {
     return () => { active = false; };
   }, [word, attempt, setResult, setError]);
   return <Popover open onOpenChange={(open) => { if (!open) onClose(); }}>
-    <PopoverContent anchor={{ getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }} align="start" sideOffset={8}
+    <PopoverContent anchor={{ getBoundingClientRect: () => new DOMRect(point.x, point.y, point.width ?? 0, point.height ?? 0) }} align="start" sideOffset={8}
       finalFocus={returnFocus} className="max-h-[min(32rem,var(--available-height))] w-88 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0"><PopoverDescription className="mb-1 flex items-center gap-1.5 text-xs"><BookOpen className="size-3.5" />English dictionary</PopoverDescription>

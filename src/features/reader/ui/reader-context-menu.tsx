@@ -33,7 +33,7 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
   const [noteOpen, setNoteOpen] = useLocalUIState(false);
   const [note, setNote] = useLocalUIState("");
   const [passage, setPassage] = useLocalUIState<ReaderSelection>();
-  const [point, setPoint] = useLocalUIState({ x: 0, y: 0 });
+  const [point, setPoint] = useLocalUIState<{ x: number; y: number; width?: number; height?: number }>({ x: 0, y: 0 });
   const [lookup, setLookup] = useLocalUIState("");
   const word = dictionaryWord(selection?.quote ?? "");
   function save(bookmark = false, selected = selection, text = "") {
@@ -65,7 +65,12 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
       >
         <Button size="sm" variant="ghost" leadingIcon={Highlighter} onClick={done(() => save())}>Highlight</Button>
         <Button size="sm" variant="ghost" leadingIcon={NotebookPen} onClick={done(addNote)}>Note</Button>
-        {word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => setLookup(word))}>Look up</Button>}
+        {word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => {
+          // The definition opens beside the word (below it, or above when
+          // there's no room), not where the last right-click was.
+          if (selectionAnchor) setPoint({ x: selectionAnchor.left, y: selectionAnchor.top, width: selectionAnchor.width, height: selectionAnchor.height });
+          setLookup(word);
+        })}>Look up</Button>}
         <Button size="sm" variant="ghost" leadingIcon={Copy} onClick={done(() => void copy())}>Copy</Button>
       </PopoverContent>
     </Popover>}
