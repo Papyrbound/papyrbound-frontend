@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
 import { NavProfile } from "@/features/profile/ui/nav-profile";
-import { BookSearchDialog } from "@/features/home/ui/book-search-dialog";
+import { BookSearchButton } from "@/features/home/ui/book-search-dialog";
 import {
   Sidebar,
   SidebarContent,
@@ -117,7 +117,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
     <Sidebar collapsible="offcanvas" rail={false} {...props}>
       <SidebarHeader>
         {/* Search leads the sidebar, then the Books/Comics switch. */}
-        <BookSearchDialog />
+        <BookSearchButton />
         {/* Changed a bit: your Books/Comics switch keeps Fluid's active-label tabs. */}
         <Tabs
           aria-label="Library type"

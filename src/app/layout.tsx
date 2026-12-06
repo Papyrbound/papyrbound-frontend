@@ -1,5 +1,6 @@
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { SettingsHost } from "@/features/profile/ui/settings-host";
+import { BookSearchHost } from "@/features/home/ui/book-search-dialog";
 import type { Metadata } from "next";
 import { AppHeader } from "@/app-shell/app-header";
 import { AppSidebar } from "@/app-shell/app-sidebar";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                       <Toaster />
                       <ReaderHost />
                       <SettingsHost />
+                      <BookSearchHost />
                       <FileImportHost />
                     </SidebarProvider>
                   </TooltipProvider>

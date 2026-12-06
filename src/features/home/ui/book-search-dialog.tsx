@@ -13,7 +13,7 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
+import { create } from "zustand";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { KeyCaps } from "@/shared/lib/key-cap";
 import { SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from "@/shared/ui/sidebar";
@@ -39,13 +39,57 @@ import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
  * Titles you read most recently come first. Type to filter by title, author
  * or genre; Enter shows the title in your library. Places to go sit in
  * their own group below. Ctrl/⌘ K opens it from anywhere.
+ *
+ * The dialog is hosted at the app root (BookSearchHost) and the sidebar only
+ * carries the row that opens it, so the search outlives the sidebar: it stays
+ * open after the collapsed sidebar's hover card slides away, and Ctrl/⌘ K
+ * still works while the sidebar is closed.
  */
-export function BookSearchDialog() {
+export const useBookSearchUI = create<{ open: boolean; setOpen: (open: boolean) => void }>((set) => ({
+  open: false,
+  setOpen: (open) => set({ open }),
+}));
+
+/** The sidebar's Search row, on the menu rows' rhythm. */
+export function BookSearchButton() {
+  const { plural } = useActiveLibrary();
+  const { setIsPeeking } = useSidebar();
+  return (
+    // Fluid's sidebar-app search row, with the shortcut chip revealed on
+    // hover or focus.
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          icon={Search}
+          className="text-muted-foreground"
+          aria-label={`Search ${plural}`}
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+k Meta+k"
+          onClick={() => {
+            // Opened from the collapsed sidebar's hover card, the card steps
+            // aside for the search, as Notion's does.
+            setIsPeeking(false);
+            useBookSearchUI.getState().setOpen(true);
+          }}
+        >
+          Search
+          <span className="ml-auto inline-flex opacity-0 transition-opacity duration-80 group-hover/menu-item:opacity-100 group-focus-within/menu-item:opacity-100">
+            <KeyCaps keys="Ctrl+K" aria-hidden />
+          </span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
+/** The search dialog itself, mounted once beside the other app-wide hosts. */
+export function BookSearchHost() {
   const { books, plural, kind } = useActiveLibrary();
   const revealBook = useWorkspace((state) => state.revealBook);
   const router = useRouter();
   const { setOpenMobile } = useSidebar();
-  const [open, setOpen] = useLocalUIState(false);
+  const open = useBookSearchUI((state) => state.open);
+  const setOpen = useBookSearchUI((state) => state.setOpen);
   const titles = kind === "comics" ? "Your comics" : "Your books";
   // Most recently read first; never-opened titles keep their library order.
   const shelf = useMemo(
@@ -78,27 +122,6 @@ export function BookSearchDialog() {
   }, [shelf, kind, titles, revealBook, router, setOpenMobile]);
 
   return (
-    <>
-      {/* Fluid's sidebar-app search row: on the menu rows' rhythm, with the
-          shortcut chip revealed on hover or focus. */}
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            icon={Search}
-            className="text-muted-foreground"
-            aria-label={`Search ${plural}`}
-            aria-haspopup="dialog"
-            aria-keyshortcuts="Control+k Meta+k"
-            onClick={() => setOpen(true)}
-          >
-            Search
-            <span className="ml-auto inline-flex opacity-0 transition-opacity duration-80 group-hover/menu-item:opacity-100 group-focus-within/menu-item:opacity-100">
-              <KeyCaps keys="Ctrl+K" aria-hidden />
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-
       <CommandMenuDialog
         open={open}
         onOpenChange={setOpen}
@@ -118,7 +141,6 @@ export function BookSearchDialog() {
           <CommandMenuFooter />
         </CommandMenu>
       </CommandMenuDialog>
-    </>
   );
 }
 

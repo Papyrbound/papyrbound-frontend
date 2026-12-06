@@ -653,7 +653,16 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") setIsPeeking(false);
       };
+      // A dialog or menu opened from the card portals outside it, and its
+      // owner (and so the layer itself) lives inside the card: closing the
+      // peek would unmount it mid-use. While such a layer is open, presses in
+      // it and the pointer's travel to it never count as leaving the card.
+      const layerOpen = () =>
+        document.querySelector(
+          '[role="dialog"][data-open], [role="alertdialog"][data-open], [role="menu"][data-open]'
+        ) !== null;
       const onPointerDown = (event: PointerEvent) => {
+        if (layerOpen()) return;
         if (!shellRef.current?.contains(event.target as Node)) setIsPeeking(false);
       };
       // Hover mode holds the peek by geometric containment, not
@@ -667,6 +676,10 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
         const overlay =
           shellRef.current?.querySelector('[data-sidebar="peek"]') ?? shellRef.current;
         if (!overlay) return;
+        if (layerOpen()) {
+          cancelPeekTimer();
+          return;
+        }
         const box = overlay.getBoundingClientRect();
         const inside =
           event.clientX >= box.left - 8 &&
