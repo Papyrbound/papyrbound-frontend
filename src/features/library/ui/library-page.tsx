@@ -8,7 +8,7 @@ import { ShelfStatusBar } from "./shelf-status-bar";
 import { orderBooks } from "../model/book-order";
 import { AddBookDialog } from "./add-book-dialog";
 import { Button } from "@/shared/ui/button";
-import { LibraryFilter } from "./library-filter";
+import { LibraryFilter, filterLabel } from "./library-filter";
 export function LibraryPage() {
   const { books, plural, noun } = useActiveLibrary();
   const { filter, sort, setFilter } = useWorkspace();
@@ -34,7 +34,7 @@ export function LibraryPage() {
             emptyAction={books.length && filter !== "all" ? <Button variant="secondary" onClick={() => setFilter("all")}>Clear filters</Button> : <AddBookDialog />}
           />
         </ScrollArea>
-        <ShelfStatusBar label={`Library / ${filter === "reading" ? "Currently reading" : filter === "new" ? `Unread ${plural}` : filter === "finished" ? `Finished ${plural}` : `All ${plural}`}`} count={visible.length} total={books.length} unit={noun} coverSize />
+        <ShelfStatusBar label={`Library / ${filterLabel(filter, plural)}`} count={visible.length} total={books.length} unit={noun} coverSize />
       </main>
       <BookDetailsPanel scope={visible} />
     </div>

@@ -22,6 +22,12 @@ import { DropdownMenu, DropdownTrigger, DropdownContent, DropdownLabel, Dropdown
 import { DropdownRadioGroup } from "@/shared/ui/dropdown-radio-group";
 import { MenuItem } from "@/shared/ui/menu-item";
 
+/** What each Show filter is called, shared with the status bar's path so the
+ *  two never name the same view differently. */
+export function filterLabel(filter: string, plural: string) {
+  return filter === "reading" ? "In progress" : filter === "new" ? "Not started" : filter === "finished" ? "Finished" : `All ${plural}`;
+}
+
 /** The library's Show / Sort by menu. With `count`, the trigger reads as the
  *  annotations page's: the filter icon, what is shown, how many, a chevron. */
 export function LibraryFilter({ iconOnly = false, count }: { iconOnly?: boolean; count?: number }) {
@@ -29,10 +35,10 @@ export function LibraryFilter({ iconOnly = false, count }: { iconOnly?: boolean;
   const { plural } = libraryCopy[libraryKind];
   const active = filter !== "all" || sort !== "recent";
   const filters = [
-    ["all", `All ${plural}`, Library],
-    ["reading", "In progress", BookOpen],
-    ["new", "Not started", Bookmark],
-    ["finished", "Finished", CircleCheck],
+    ["all", filterLabel("all", plural), Library],
+    ["reading", filterLabel("reading", plural), BookOpen],
+    ["new", filterLabel("new", plural), Bookmark],
+    ["finished", filterLabel("finished", plural), CircleCheck],
   ] as const;
   const sorts = [
     ["recent", "Recently added", Clock],
@@ -43,8 +49,8 @@ export function LibraryFilter({ iconOnly = false, count }: { iconOnly?: boolean;
   const trigger = count === undefined ? null : (
     <DropdownTrigger render={<Button variant="ghost" size="compact" className="-ml-2 gap-1.5 font-medium" aria-label={`Showing ${shown.toLowerCase()}, ${count}`} />}>
       <ListFilter />
+      {/* The count lives in the status bar below; the label still announces it. */}
       {shown}
-      <span className="tabular-nums text-muted-foreground">{count}</span>
       <ChevronDown className="text-muted-foreground" />
     </DropdownTrigger>
   );

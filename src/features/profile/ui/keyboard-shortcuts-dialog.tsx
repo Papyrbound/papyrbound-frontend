@@ -3,10 +3,12 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/ui/dialog";
 import { readerShortcutHints } from "@/features/reader/model/reader-shortcuts";
 import { Kbd, KbdGroup } from "@/shared/ui/kbd";
+import { SIDEBAR_KEYBOARD_SHORTCUT } from "@/shared/ui/sidebar-core";
 
 const shortcuts = [
   { label: "Search library", keys: ["Ctrl / ⌘", "K"] },
-  { label: "Toggle sidebar", keys: ["Ctrl / ⌘", "B"] },
+  // The sidebar listens for its own key, with no modifier.
+  { label: "Toggle sidebar", keys: [SIDEBAR_KEYBOARD_SHORTCUT] },
 ];
 const navigation = [
   { label: "Move through search results", keys: ["↑", "↓"] },

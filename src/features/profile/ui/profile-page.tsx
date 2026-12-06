@@ -39,11 +39,12 @@ export function ProfilePage() {
   const highlights = annotations.filter(
     (note) => note.kind === "highlight" && bookIds.has(note.bookId),
   );
+  const ownCollections = collections.filter((collection) => !isDemoCollection(collection) && (collection.kind ?? "books") === kind).length;
   const stats = [
     { label: personal.length === 1 ? (kind === "comics" ? "Comic" : "Book") : label, count: personal.length, href: "/library" },
     { label: "Finished", count: personal.filter((book) => book.progress >= 100).length, href: "/reading-lists?list=completed" },
-    { label: "Highlights", count: highlights.length, href: "/annotations" },
-    { label: "Collections", count: collections.filter((collection) => !isDemoCollection(collection) && (collection.kind ?? "books") === kind).length, href: "/collections" },
+    { label: highlights.length === 1 ? "Highlight" : "Highlights", count: highlights.length, href: "/annotations" },
+    { label: ownCollections === 1 ? "Collection" : "Collections", count: ownCollections, href: "/collections" },
   ];
 
   return (

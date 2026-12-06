@@ -163,7 +163,7 @@ export function BookDetailsPanel({
           <div className="h-full rounded-full bg-muted-foreground" style={{ width: `${Math.min(100, book.progress)}%` }} />
         </div>
         <p className="shrink-0 text-xs leading-4 tabular-nums text-muted-foreground">
-          {book.progress >= 100 ? "Finished" : book.progress ? `${book.progress}%` : "New"}
+          {book.progress >= 100 ? "Finished" : book.progress ? `${book.progress}%` : "Not started"}
           {where && book.progress < 100 ? ` · ${where}` : ""}
         </p>
       </div>

@@ -163,7 +163,6 @@ export function LibraryOverview() {
                     <ItemTitle className="w-full truncate">{book.title}</ItemTitle>
                     <ItemDescription className="line-clamp-1">{when(book, book.completedLabel ?? "Finished")}</ItemDescription>
                   </ItemContent>
-                  <span className="text-ui-meta tabular-nums text-success">100%</span>
                 </Item>
               ))}
             </div>

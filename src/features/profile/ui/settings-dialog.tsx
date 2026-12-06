@@ -77,7 +77,7 @@ function AppearancePanel() {
       <Row label="Interface size" description="Scales labels and navigation across the app.">
         <Choice label="Interface size" value={ui.interfaceSize} options={["Small", "Default", "Large"]} onChange={(interfaceSize) => ui.patch({ interfaceSize })} />
       </Row>
-      <Row label="Corner shape" description="Rounded, pill or sharp.">
+      <Row label="Corner shape" description="The corners of buttons, menus and panels.">
         <Choice label="Corner shape" value={ui.corners} options={cornerShapes} onChange={(corners) => ui.patch({ corners: corners as CornerShape })} />
       </Row>
       <Row label="Sidebar labels" description="Names each item in the sidebar.">
@@ -202,7 +202,7 @@ export function SettingsDialog() {
           <Sidebar collapsible="none" className="hidden h-full bg-[rgb(var(--overlay)/0.03)] sm:flex">
             <SidebarHeader className="px-4 pb-2 pt-5">
               <DialogTitle style={{ fontVariationSettings: fontWeights.normal }}>Settings</DialogTitle>
-              <DialogDescription className="sr-only">Appearance, reading and library preferences.</DialogDescription>
+              <DialogDescription className="sr-only">Appearance, reading, library, keyboard and profile settings.</DialogDescription>
             </SidebarHeader>
             <SidebarContent>
               <SidebarGroup>
