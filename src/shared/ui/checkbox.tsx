@@ -66,7 +66,9 @@ const Checkbox = forwardRef<HTMLElement, CheckboxProps>(
           onKeyDown?.(e);
         }}
         className={cn(
-          "relative inline-block shrink-0 cursor-pointer border-[1.5px] border-solid border-border bg-transparent p-0 outline-none",
+          // The resting outline is a 50% foreground, not the soft --border, so an
+          // empty box clears the 3:1 a control needs in both themes.
+          "relative inline-block shrink-0 cursor-pointer border-[1.5px] border-solid border-foreground/50 bg-transparent p-0 outline-none",
           // Base UI's hidden form input is `position: fixed`, and every
           // fixed element is a layer of its own that splits what paints
           // around it into more: a box per row cut a 34-row table into 230
@@ -79,10 +81,10 @@ const Checkbox = forwardRef<HTMLElement, CheckboxProps>(
           // Hovering the box, or the Field row it sits in, darkens the
           // border; a checked box keeps it clear at rest and brings it back
           // on hover.
-          "hover:not-data-checked:border-foreground/40 group-hover/field:not-data-checked:border-foreground/40",
+          "hover:not-data-checked:border-foreground/70 group-hover/field:not-data-checked:border-foreground/70",
           "data-checked:border-transparent data-indeterminate:border-transparent",
           "hover:data-checked:border-foreground/40 group-hover/field:not-data-disabled:data-checked:border-foreground/40",
-          "aria-invalid:not-data-checked:border-destructive/50",
+          "aria-invalid:not-data-checked:border-destructive",
           "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
           "data-disabled:pointer-events-none data-disabled:opacity-50",
           compact ? "size-[14px]" : "size-4",

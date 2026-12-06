@@ -28,6 +28,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--foreground);
   --color-destructive: var(--destructive);
+  --color-control-border: var(--control-border);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -266,19 +267,23 @@
   --primary-hover: #2E2E2E;
   --primary-foreground: #FFFFFF;
   /* Primary buttons: a Notion-like blue with white text, in both themes. */
-  --button-primary: #2383E2;
-  --button-primary-hover: #0077D4;
-  --button-primary-active: #0067B8;
+  /* Notion's blue, one step deeper so white labels clear 4.5:1 (#2383E2 is 3.9:1). */
+  --button-primary: #0077D4;
+  --button-primary-hover: #0067B8;
+  --button-primary-active: #005AA3;
   --button-primary-foreground: #FFFFFF;
   --secondary: #F4F4F5;
   --muted: #F4F4F5;
-  --muted-foreground: #737373;
+  --muted-foreground: #666666; /* 5.3:1 on the #F7F7F7 panels; #737373 fell to 4.4:1 */
   --accent: #E5E5E5;
   --border: color-mix(in oklab, #171717 12%, transparent);
+  /* The edge of a field (input, textarea, outlined select): strong enough to
+     find the control at 3:1, where --border is a soft divider at ~1.3:1. */
+  --control-border: color-mix(in oklab, #171717 48%, transparent);
   --input: #E5E5E5;
   /* Focus outlines use Fluid's accent, as Fluid's own components do. */
   --ring: var(--fluid-accent);
-  --destructive: #EF4444;
+  --destructive: #DC2626; /* 4.8:1 on white; #EF4444 was 3.8:1 */
   --sidebar-accent: rgb(0 0 0 / 0.04);
   --selected: #D4D4D4;
   --soft-border: color-mix(in oklab, #171717 8%, transparent);
@@ -337,7 +342,9 @@
   --active: rgb(0 0 0 / 0.07);
   --destructive-light: #FEF2F2;
   --overlay: 0 0 0;
-  --fluid-accent: #6B97FF;
+  /* One blue across the app: switches, checkboxes and focus rings use the
+     primary button blue, which also clears 3:1 against white (#6B97FF was 2.9:1). */
+  --fluid-accent: var(--button-primary);
   --focus-ring: var(--fluid-accent);
   --tint: rgb(0 0 0 / 0.08);
   --tint-hover: rgb(0 0 0 / 0.065);
@@ -407,6 +414,7 @@
   --muted-foreground: #A3A3A3;
   --accent: #525252;
   --border: color-mix(in oklab, #F5F5F5 12%, transparent);
+  --control-border: color-mix(in oklab, #F5F5F5 45%, transparent);
   --input: #404040;
   --ring: var(--fluid-accent);
   --destructive: #FCA5A5;
@@ -491,7 +499,7 @@
   --shadow-6: inset 0 1px 0 0 var(--dm-hi-high), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.18), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop);
   --shadow-7: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.20), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop);
   --shadow-8: inset 0 1px 0 0 var(--dm-hi-peak), inset 0 0 0 1px var(--dm-ring-high), 0 0 0 1px rgba(0,0,0,0.22), 0 1px 1px -0.5px var(--dm-drop), 0 3px 3px -1.5px var(--dm-drop), 0 6px 6px -3px var(--dm-drop), 0 12px 12px -6px var(--dm-drop), 0 24px 24px -12px var(--dm-drop), 0 48px 48px -24px var(--dm-drop), 0 96px 96px -48px var(--dm-drop);
-  --fluid-accent: #6B97FF;
+  --fluid-accent: var(--button-primary);
   --checker-a: #1f1f1f;
   --checker-b: #2a2a2a;
 }
@@ -1588,7 +1596,7 @@ html[data-shape="pill"] {
   --border: #77766F;
   --soft-border: #5C5B57;
   --accent: #6B6B67;
-  --selected: #6B6B67;
+  --selected: #4F4E4B; /* text on it stays above 4.5:1 */
   --hover: rgb(255 255 255 / 0.1);
 }
   html.transitioning *, html.transitioning *::before, html.transitioning *::after {
@@ -1716,4 +1724,11 @@ html[data-shape="pill"] {
     syntax: "<number>";
     inherits: false;
     initial-value: 1;
+}
+/* Secondary text on a selected surface. The selection tint is a mid grey in
+   both themes, so the usual muted grey falls under 4.5:1 on it (about 3:1).
+   Anything sitting on the tint takes a muted tone mixed mostly from the
+   foreground instead, which clears AA in light, dark and the reading themes. */
+[class*="bg-selected"] {
+  --muted-foreground: color-mix(in srgb, var(--foreground) 85%, var(--selected));
 }

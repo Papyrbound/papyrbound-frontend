@@ -65,12 +65,12 @@ export function ReadingTitlesPage() {
             {group.items.map((title) => {
               const Icon = titleIcons[titles.indexOf(title)] ?? Trophy;
               const selected = activeTitle === title.name;
-              return <section key={title.name} aria-label={title.name} className={cn("flex flex-wrap items-start gap-4 rounded-control px-3 py-5 sm:flex-nowrap", selected && "bg-selected/40")}>
+              return <section key={title.name} aria-label={title.name} className="flex flex-wrap items-start gap-4 rounded-control px-3 py-5 sm:flex-nowrap">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-muted text-muted-foreground"><Icon aria-hidden="true" className="size-5" strokeWidth={1.8} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h2 className="text-sm font-semibold">{title.name}</h2>
-                    <span className="flex items-center gap-1 text-ui-meta text-muted-foreground">{selected ? <><CheckIcon className="size-3.5" />Selected</> : !title.available ? <><LockKeyhole className="size-3.5" />Locked</> : "Available"}</span>
+                    <span className={cn("flex items-center gap-1 text-ui-meta", selected ? "font-medium text-foreground" : "text-muted-foreground")}>{selected ? <><CheckIcon className="size-3.5" />Selected</> : !title.available ? <><LockKeyhole className="size-3.5" />Locked</> : "Available"}</span>
                   </div>
                   <p className="mt-1 text-ui-label leading-5 text-muted-foreground">{title.description}</p>
                   {!title.available && <div className="mt-3 max-w-md">
@@ -78,10 +78,10 @@ export function ReadingTitlesPage() {
                     <Progress value={Math.min(100, title.current / title.target * 100)} aria-label={`${title.name} progress`} className="h-1" />
                   </div>}
                 </div>
-                {title.available && <Button variant={selected ? "secondary" : "tertiary"} size="sm" disabled={selected} onClick={() => {
+                {title.available && !selected && <Button variant="tertiary" size="sm" onClick={() => {
                   const saved = updateAccount((current) => ({ ...current, profile: { ...current.profile, title: title.name } }));
                   setMessage(saved ? `${title.name} selected.` : "Title selected for this session. Device storage is unavailable.");
-                }}>{selected ? <><CheckIcon />Current title</> : "Use title"}</Button>}
+                }}>Use title</Button>}
               </section>;
             })}
           </div> : <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">

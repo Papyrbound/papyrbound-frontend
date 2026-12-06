@@ -228,9 +228,7 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
               className={cn(
                 "col-start-1 row-start-1 transition-[color,stroke-width] duration-80",
                 destructive
-                  ? isActive
-                    ? "text-destructive"
-                    : "text-destructive/80"
+                  ? "text-destructive"
                   : isActive || checked
                     ? "text-foreground"
                     : "text-muted-foreground"
@@ -256,9 +254,7 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
             className={cn(
               "col-start-1 row-start-1 truncate pt-[0.25em] -mt-[0.25em] pb-[0.25em] -mb-[0.25em] transition-[color,font-variation-settings] duration-80 [text-box:trim-both_cap_alphabetic]",
               destructive
-                ? isActive
-                  ? "text-destructive"
-                  : "text-destructive/80"
+                ? "text-destructive"
                 : isActive || checked
                   ? "text-foreground"
                   : "text-muted-foreground"

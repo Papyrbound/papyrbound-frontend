@@ -797,7 +797,9 @@ function EditorBookGrid({ books }: { books: SampleBook[] }) {
               })
             }
             aria-label={`${checked ? "Remove" : "Add"} ${b.title}`}
-            className={grid ? "absolute right-1.5 top-1.5 z-10 bg-card shadow-sm" : "shrink-0"}
+            // Over cover art the box needs its own ground: card-filled when
+            // empty, the app blue with a white tick when chosen.
+            className={grid ? "absolute right-1.5 top-1.5 z-10 bg-card shadow-sm data-checked:bg-fluid-accent data-checked:[&_svg]:text-white" : "shrink-0"}
           />
         );
         // Titles take two lines so volumes of one series stay distinct; an

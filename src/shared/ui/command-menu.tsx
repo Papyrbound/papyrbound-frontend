@@ -1321,9 +1321,7 @@ const CommandMenuItem = memo(forwardRef<HTMLDivElement, CommandMenuItemProps>(
           listShape.item,
           "transition-[color] duration-80",
           item.destructive
-            ? isActive
-              ? "text-destructive"
-              : "text-destructive/80"
+            ? "text-destructive"
             : isActive
               ? "text-foreground"
               : "text-muted-foreground",

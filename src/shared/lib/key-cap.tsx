@@ -7,7 +7,9 @@ const cap =
   "inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-[2px] px-1 font-mono text-[length:var(--fs-micro,11px)] leading-none";
 
 const tones = {
-  default: "bg-foreground/[0.08] text-muted-foreground",
+  // The cap is tinted, so plain muted text drops to ~4:1 on it; a 75% foreground
+  // keeps 11px labels above 4.5:1 in both themes.
+  default: "bg-foreground/[0.08] text-foreground/75",
   inverted: "bg-background/15 text-background",
 };
 
