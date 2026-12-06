@@ -36,8 +36,10 @@ export function NavProfile() {
       {/* Fluid's sidebar-user-footer: a 20px avatar on the rows' icon axis and
           a menu that opens upward on the sidebar's menu grid. */}
       <SidebarUserFooter
-        name={<span title={`${profile.name}, ${activeTitle}`}>{profile.name}</span>}
-        avatar={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={20} />}
+        size="large"
+        name={profile.name}
+        subtitle={activeTitle}
+        avatar={<ReaderAvatar seed={profile.avatarSeed} src={profile.avatarUrl} size={32} />}
         menu={
           <>
             <MenuItem

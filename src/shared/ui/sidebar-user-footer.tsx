@@ -33,6 +33,11 @@ export interface SidebarUserFooterProps {
   avatar: ReactNode;
   /** Dropdown content (MenuItem rows). */
   menu: ReactNode;
+  /** "large" gives identity more room: a 32px avatar, a bigger name, and a
+   *  second line for `subtitle`. @default "default" */
+  size?: "default" | "large";
+  /** Second line under the name (large size only), e.g. a role or title. */
+  subtitle?: ReactNode;
   /** Extra classes for the wrapping SidebarMenu — pass "min-w-0 flex-1" when
    *  the row shares a horizontal footer line with icon buttons. */
   className?: string;
@@ -42,8 +47,11 @@ export function SidebarUserFooter({
   name,
   avatar,
   menu,
+  size = "default",
+  subtitle,
   className,
 }: SidebarUserFooterProps) {
+  const large = size === "large";
   const iconSize = useSize().icon;
   const icons = useIcons();
   const ChevronsUpDown = icons["chevrons-up-down"];
@@ -53,13 +61,26 @@ export function SidebarUserFooter({
         <DropdownMenu>
           <DropdownTrigger
             render={
-              <SidebarMenuButton aria-label="Open user menu">
-                <span className="-ml-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center">
+              <SidebarMenuButton aria-label="Open user menu" className={cn(large && "h-12 gap-2.5 py-1.5")}>
+                <span className={cn("flex shrink-0 items-center justify-center", large ? "-ml-1 size-8" : "-ml-0.5 -mr-0.5 size-5")}>
                   {avatar}
                 </span>
-                <span className="min-w-0 truncate text-[length:var(--fs-body,13px)] leading-[var(--lh-body,20px)] text-foreground">
-                  {name}
-                </span>
+                {large ? (
+                  <span className="flex min-w-0 flex-col">
+                    <span className="truncate text-[length:var(--fs-subtitle,14px)] leading-[var(--lh-subtitle,20px)] font-medium text-foreground">
+                      {name}
+                    </span>
+                    {subtitle && (
+                      <span className="truncate text-[length:var(--fs-caption,12px)] leading-[var(--lh-caption,16px)] text-muted-foreground">
+                        {subtitle}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="min-w-0 truncate text-[length:var(--fs-body,13px)] leading-[var(--lh-body,20px)] text-foreground">
+                    {name}
+                  </span>
+                )}
                 <span className="ml-auto -mr-0.5 flex size-6 shrink-0 items-center justify-center">
                   <ChevronsUpDown
                     size={iconSize}
