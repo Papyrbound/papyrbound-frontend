@@ -43,14 +43,16 @@ function PagePreviews({ archive, index, rtl, readingSeconds, navigate, onClose }
         <AnimatePresence initial={false} mode="popLayout">
           {comicPreviewPages(index, total).map(position => <m.div key={archive.entries[position].path} layout={reduced ? false : "position"}
             initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, scale: reduced || position === index ? 1 : 0.9 }} exit={{ opacity: 0, y: reduced ? 0 : 8 }} transition={transition} className="min-w-0 shrink">
-            <Button variant="ghost" aria-label={`Read page ${position + 1}`} aria-current={position === index ? "page" : undefined}
-              className={`relative h-auto min-w-0 flex-col gap-1 rounded-control p-1 transition-opacity hover:bg-transparent motion-reduce:transition-none ${position === index ? "" : "opacity-60 hover:opacity-100 focus-visible:opacity-100"}`} style={reduced ? { transitionDuration: "0s" } : undefined} onClick={() => select(position)}>
+            {/* A thumbnail, not a button-shaped control: the page, its number
+                centred underneath, and no hover fill. */}
+            <button type="button" aria-label={`Read page ${position + 1}`} aria-current={position === index ? "page" : undefined}
+              className={`relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-control p-1 outline-none transition-opacity focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${position === index ? "" : "opacity-60 hover:opacity-100 focus-visible:opacity-100"}`} style={reduced ? { transitionDuration: "0s" } : undefined} onClick={() => select(position)}>
               <span className="relative block">
                 {position === index && <m.span aria-hidden="true" layoutId={reduced ? undefined : selectionId} initial={false} transition={transition} className="absolute -inset-[3px] rounded-[7px] ring-2 ring-foreground/85" />}
                 <img src={archive.resource(archive.entries[position].path)} alt="" draggable={false} className="relative block h-[clamp(3.5rem,11dvh,6.5rem)] w-[clamp(2.25rem,7vw,4.5rem)] rounded-[4px] bg-shade-1 object-cover shadow-sm" />
               </span>
               <span className={`relative text-[11px] tabular-nums ${position === index ? "font-medium text-foreground" : "text-muted-foreground"}`}>{position + 1}</span>
-            </Button>
+            </button>
           </m.div>)}
         </AnimatePresence>
       </nav>
