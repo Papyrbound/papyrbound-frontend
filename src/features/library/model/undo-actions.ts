@@ -70,11 +70,17 @@ export function removeCollection(id: string): UndoableAction {
 }
 
 export function removeAnnotation(id: string): UndoableAction {
+  return removeAnnotations([id]);
+}
+
+/** Removes several annotations as one step, undone together. */
+export function removeAnnotations(ids: string[], message = ids.length === 1 ? "Annotation deleted" : `${ids.length} annotations deleted`): UndoableAction {
   const previous = useAnnotations.getState().annotations;
-  if (!previous.some((item) => item.id === id)) throw new Error("That annotation has already been removed.");
-  useAnnotations.getState().setAnnotations((items) => items.filter((item) => item.id !== id));
+  const removed = new Set(ids.filter((id) => previous.some((item) => item.id === id)));
+  if (!removed.size) throw new Error(ids.length === 1 ? "That annotation has already been removed." : "Those annotations have already been removed.");
+  useAnnotations.getState().setAnnotations((items) => items.filter((item) => !removed.has(item.id)));
   return {
-    message: "Annotation deleted",
-    undo: () => useAnnotations.getState().setAnnotations((items) => restoreRemoved(items, previous, new Set([id]), (item) => item.id)),
+    message,
+    undo: () => useAnnotations.getState().setAnnotations((items) => restoreRemoved(items, previous, removed, (item) => item.id)),
   };
 }

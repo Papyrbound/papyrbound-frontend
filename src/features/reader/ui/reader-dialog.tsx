@@ -89,6 +89,9 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   const pendingPassage = useRef(initialLocation);
   const [selection, setSelection] = useLocalUIState<{ start: number; end: number; quote: string }>();
   const [selectionAnchor, setSelectionAnchor] = useLocalUIState<DOMRect>();
+  /** Saved highlights or notes under the click, selection or right-click. */
+  const [markedIds, setMarkedIds] = useLocalUIState<string[]>([]);
+  const marked = annotations.filter((item) => markedIds.includes(item.id));
   const storageError = useReadingLists((state) => state.storageError);
   const readingSeconds = useReadingLists((state) => state.reading.sessions.reduce((sum, session) => session.bookId === book.id ? sum + session.seconds : sum, 0));
   const [saved] = useLocalUIState(() => ui.resume ? useReadingLists.getState().reading.positions[book.id] : undefined);
@@ -149,8 +152,8 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
   }, [archive, persist, setProgress, setOffset, spread]);
   const navigate = useCallback((position: number, offset = 0, fragment = "") => {
     if (position < 0 || position >= archive.entries.length) return;
-    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setSelectionAnchor(undefined); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
-  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setSelectionAnchor, setOffset, touch]);
+    persist(); touch(); setReady(false); setError(""); setSelection(undefined); setSelectionAnchor(undefined); setMarkedIds([]); setOffset(offset); pendingFragment.current = fragment; restoreOffset.current = offset; setIndex(position);
+  }, [archive.entries.length, persist, setIndex, setReady, setError, setSelection, setSelectionAnchor, setMarkedIds, setOffset, touch]);
   useEffect(() => () => { cleanFrame.current?.(); persist(); }, [persist]);
   useEffect(() => {
     if (archive.kind === "comics") return;
@@ -311,21 +314,46 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     if (document.documentElement.getAttribute("data-reader-path") !== entry.path) return;
     applyAnnotations(document);
     const captureSelection = () => setSelection(selectionLocation(document.body, window.getSelection()));
-    // The selection bar sits over the selected text, in the parent's
-    // coordinates (the frame can be scaled). No text selected hides it.
-    const placeSelectionBar = () => {
-      const selected = window.getSelection();
-      const node = frame.current;
-      if (!node || !selected?.rangeCount || selected.isCollapsed || !selected.toString().trim()) { setSelectionAnchor(undefined); return; }
-      const range = selected.getRangeAt(0).getBoundingClientRect();
+    // A rect inside the frame, in the parent's coordinates (the frame can be scaled).
+    const toParent = (rect: DOMRect) => {
+      const node = frame.current!;
       const box = node.getBoundingClientRect();
       const scale = box.width / node.clientWidth;
-      setSelectionAnchor(new DOMRect(box.left + range.left * scale, box.top + range.top * scale, range.width * scale, range.height * scale));
+      return new DOMRect(box.left + rect.left * scale, box.top + rect.top * scale, rect.width * scale, rect.height * scale);
+    };
+    // The saved highlight a press landed on, if any.
+    const markAt = (target: EventTarget | null) =>
+      (target as Element | null)?.closest?.("mark[data-annotation-id]")?.getAttribute("data-annotation-id") ?? undefined;
+    // Saved highlights and notes that share any text with a selection.
+    const overlapping = (start: number, end: number) => useAnnotations.getState().annotations
+      .filter((item) => item.bookId === book.id && !item.bookmark && item.location?.path === entry.path &&
+        item.location.start !== undefined && item.location.end !== undefined && item.location.start < end && item.location.end > start)
+      .map((item) => item.id);
+    let pressedMark: string | undefined;
+    // The selection bar sits over the selected text. With nothing selected, a
+    // click on a saved highlight shows the bar over that highlight instead, to
+    // remove it; anywhere else hides the bar.
+    const placeSelectionBar = () => {
+      const selected = window.getSelection();
+      if (!frame.current) return;
+      if (!selected?.rangeCount || selected.isCollapsed || !selected.toString().trim()) {
+        const pieces = pressedMark ? [...document.querySelectorAll<HTMLElement>(`mark[data-annotation-id="${CSS.escape(pressedMark)}"]`)] : [];
+        if (!pieces.length) { setSelectionAnchor(undefined); setMarkedIds([]); return; }
+        const rects = pieces.map((piece) => piece.getBoundingClientRect());
+        const left = Math.min(...rects.map((r) => r.left)), top = Math.min(...rects.map((r) => r.top));
+        setMarkedIds([pressedMark!]);
+        setSelectionAnchor(toParent(new DOMRect(left, top, Math.max(...rects.map((r) => r.right)) - left, Math.max(...rects.map((r) => r.bottom)) - top)));
+        return;
+      }
+      const location = selectionLocation(document.body, selected);
+      setMarkedIds(location ? overlapping(location.start, location.end) : []);
+      setSelectionAnchor(toParent(selected.getRangeAt(0).getBoundingClientRect()));
     };
     // After the press ends, once the browser has settled the selection
     // (a click on selected text collapses it only after mouseup).
     const selectionEnded = (event: MouseEvent | KeyboardEvent) => {
       if ("button" in event ? event.button !== 0 : !event.shiftKey) return;
+      pressedMark = "button" in event ? markAt(event.target) : undefined;
       setTimeout(placeSelectionBar, 0);
     };
     const hideSelectionBar = () => setSelectionAnchor(undefined);
@@ -350,6 +378,10 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
     const contextMenu = (event: MouseEvent | KeyboardEvent) => {
       event.preventDefault();
       captureSelection(); touch(); hideSelectionBar();
+      // Right-clicking a saved highlight, or selected text over one, offers to remove it.
+      const pressed = markAt(event.target);
+      const location = selectionLocation(document.body, window.getSelection());
+      setMarkedIds(pressed ? [pressed] : location ? overlapping(location.start, location.end) : []);
       const rect = frame.current?.getBoundingClientRect();
       if (!rect || !contextTrigger.current) return;
       const range = window.getSelection()?.rangeCount ? window.getSelection()!.getRangeAt(0).getBoundingClientRect() : undefined;
@@ -463,7 +495,7 @@ function ReaderView({ book, archive, onClose, controlsHidden, toggleControls }: 
         <ReaderShortcutHelp comic={archive.kind === "comics"} open={tool === "help"} onOpenChange={open => setTool(open ? "help" : null)} />
       </div>
     </div>
-    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} selectionAnchor={selectionAnchor} onSelectionDone={() => setSelectionAnchor(undefined)}>
+    <ReaderContextMenu reader={{ comic: archive.kind === "comics", previous: previousIndex >= 0 || archive.kind === "books" && offset > 0, next: nextIndex >= 0 || archive.kind === "books" && offset < 0.999, preferences: ui.reader, ready, action }} onMenuOpen={() => setTool(null)} triggerRef={contextTrigger} bookId={book.id} chapter={entry.label} location={{ index, path: entry.path, offset }} selection={selection} selectionAnchor={selectionAnchor} marked={marked} onSelectionDone={() => setSelectionAnchor(undefined)}>
     {error ? <p role="alert" className="m-auto p-6 text-sm text-destructive">{error}</p> : archive.kind === "books" ? source ? <iframe ref={frame} title={`${book.title} — ${entry.label}`} sandbox="allow-same-origin" srcDoc={source} className="block min-h-0 w-full min-w-0 flex-1 border-0" style={{ backgroundColor: surface.background }} onLoad={loadFrame} /> : <p role="status" className="m-auto text-sm text-muted-foreground">Loading chapter…</p>
       : <ComicCanvas key={group.pages.join(":")} archive={archive} pages={group.pages} preferences={ui.reader} scroller={scroller} offset={offset} onScroll={() => {
         touch(); const node = scroller.current; if (node && ready) observe(index, node.scrollTop / Math.max(1, node.scrollHeight - node.clientHeight));

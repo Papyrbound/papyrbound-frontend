@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode, RefObject } from "react";
-import { BookOpen, BookmarkPlus, Copy, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check, GalleryHorizontalEnd } from "lucide-react";
+import { BookOpen, BookmarkPlus, Copy, Eraser, Highlighter, NotebookPen, ArrowLeft, ArrowRight, List, ZoomIn, ZoomOut, RotateCcw, Columns2, MoveHorizontal, Scan, Keyboard, Image, Check, GalleryHorizontalEnd } from "lucide-react";
 import { toast } from "sonner";
 import type { Annotation } from "@/features/annotations/model/annotation";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
@@ -14,6 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/shared/ui/button";
 import { Popover, PopoverContent } from "@/shared/ui/popover";
 import { Textarea } from "@/shared/ui/textarea";
+import { removeAnnotations } from "@/features/library/model/undo-actions";
+import { offerUndo, reportActionError } from "@/shared/lib/undo-toast";
 import { readerAnnotation, type ReaderSelection } from "../model/reader-annotation";
 import { dictionaryWord } from "../model/dictionary";
 import type { ReaderAction } from "../model/reader-shortcuts";
@@ -22,11 +24,13 @@ import { ReaderDictionary } from "./reader-dictionary";
 
 type ReaderMenuActions = { comic: boolean; previous: boolean; next: boolean; preferences: ReaderPreferences; ready: boolean; action: (action: ReaderAction) => void };
 
-export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, selectionAnchor, onSelectionDone, reader, onMenuOpen }: {
+export function ReaderContextMenu({ children, triggerRef, bookId, chapter, location, selection, selectionAnchor, marked = [], onSelectionDone, reader, onMenuOpen }: {
   children: ReactNode; triggerRef: RefObject<HTMLDivElement | null>;
   bookId: string; chapter: string; location: NonNullable<Annotation["location"]>; selection?: ReaderSelection;
   /** Where the selected text sits on screen; shows the selection bar above it. */
   selectionAnchor?: DOMRect; onSelectionDone: () => void;
+  /** Saved highlights or notes under the click, selection or right-click. */
+  marked?: Annotation[];
   reader: ReaderMenuActions;
   onMenuOpen: () => void;
 }) {
@@ -46,6 +50,12 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
     catch { toast.error("Text could not be copied. Select it and press Ctrl+C."); }
   };
   const addNote = () => { setPassage(selection); setNote(""); setNoteOpen(true); };
+  // Removing takes the highlight and any note on it; the toast can undo it.
+  const removal = removalLabel(marked);
+  const remove = () => {
+    try { offerUndo(removeAnnotations(marked.map((item) => item.id), removal.done)); }
+    catch (error) { reportActionError(error); }
+  };
   // Each selection action closes the bar once it has run.
   const done = (run: () => void) => () => { run(); onSelectionDone(); };
   return <>
@@ -53,7 +63,7 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
         with a passage. No shield, so the page stays live: a press on the page,
         a scroll or a new selection closes or moves it, and focus stays in the
         text so Ctrl+C still copies. */}
-    {!reader.comic && <Popover shield={false} open={!!selectionAnchor && !!selection} onOpenChange={(open) => { if (!open) onSelectionDone(); }}>
+    {!reader.comic && <Popover shield={false} open={!!selectionAnchor && (!!selection || marked.length > 0)} onOpenChange={(open) => { if (!open) onSelectionDone(); }}>
       <PopoverContent
         aria-label="Selection actions"
         anchor={{ getBoundingClientRect: () => selectionAnchor ?? new DOMRect() }}
@@ -63,15 +73,19 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
         finalFocus={false}
         className="w-auto flex-row items-center gap-0.5 p-1"
       >
+        {/* Clicking a saved highlight (nothing selected) offers only to remove it. */}
+        {selection && <>
         <Button size="sm" variant="ghost" leadingIcon={Highlighter} onClick={done(() => save())}>Highlight</Button>
         <Button size="sm" variant="ghost" leadingIcon={NotebookPen} onClick={done(addNote)}>Note</Button>
-        {word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => {
+        </>}
+        {marked.length > 0 && <Button size="sm" variant="ghost" leadingIcon={Eraser} onClick={done(remove)}>{removal.label}</Button>}
+        {selection && word && <Button size="sm" variant="ghost" leadingIcon={BookOpen} onClick={done(() => {
           // The definition opens beside the word (below it, or above when
           // there's no room), not where the last right-click was.
           if (selectionAnchor) setPoint({ x: selectionAnchor.left, y: selectionAnchor.top, width: selectionAnchor.width, height: selectionAnchor.height });
           setLookup(word);
         })}>Look up</Button>}
-        <Button size="sm" variant="ghost" leadingIcon={Copy} onClick={done(() => void copy())}>Copy</Button>
+        {selection && <Button size="sm" variant="ghost" leadingIcon={Copy} onClick={done(() => void copy())}>Copy</Button>}
       </PopoverContent>
     </Popover>}
     <ContextMenu>
@@ -86,6 +100,7 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
           addNote,
           bookmark: () => save(true),
           copy: () => void copy(),
+          remove: marked.length ? { label: removal.label, onSelect: remove } : undefined,
         }).reduce<{ nodes: ReactNode[]; index: number }>((acc, entry, position) => {
           if (entry === "separator") acc.nodes.push(<DropdownSeparator key={`separator-${position}`} />);
           else acc.nodes.push(<MenuItem key={entry.label} index={acc.index++} {...entry} />);
@@ -110,7 +125,15 @@ export function ReaderContextMenu({ children, triggerRef, bookId, chapter, locat
 
 type ReaderMenuEntry = "separator" | { label: string; icon: IconComponent; onSelect: () => void; disabled?: boolean; checked?: boolean; shortcut?: string };
 
-function readerMenu(reader: ReaderMenuActions, selection: ReaderSelection | undefined, word: string, run: { lookUp: () => void; highlight: () => void; addNote: () => void; bookmark: () => void; copy: () => void }): ReaderMenuEntry[] {
+/** What removing the marked annotations is called, and what the toast says after. */
+function removalLabel(marked: Annotation[]) {
+  if (marked.length > 1) return { label: "Remove highlights", done: `${marked.length} highlights removed` };
+  return marked[0]?.note || marked[0]?.kind === "note"
+    ? { label: "Remove note", done: "Note removed" }
+    : { label: "Remove highlight", done: "Highlight removed" };
+}
+
+function readerMenu(reader: ReaderMenuActions, selection: ReaderSelection | undefined, word: string, run: { lookUp: () => void; highlight: () => void; addNote: () => void; bookmark: () => void; copy: () => void; remove?: { label: string; onSelect: () => void } }): ReaderMenuEntry[] {
   const rtl = reader.comic && reader.preferences.direction === "rtl";
   const comic: ReaderMenuEntry[] = reader.comic ? [
     ...([["width", "Fit width", MoveHorizontal], ["page", "Fit page", Scan], ["original", "Original size", Image]] as const).map(([fit, label, icon]) => ({ label, icon, checked: reader.preferences.fit === fit, shortcut: fit === "original" ? "W" : undefined, onSelect: () => reader.action(`fit-${fit}`) })),
@@ -128,6 +151,7 @@ function readerMenu(reader: ReaderMenuActions, selection: ReaderSelection | unde
     "separator",
     { label: "Highlight", icon: Highlighter, disabled: !selection, onSelect: run.highlight },
     { label: "Add note", icon: NotebookPen, onSelect: run.addNote },
+    ...(run.remove ? [{ label: run.remove.label, icon: Eraser, onSelect: run.remove.onSelect }] : []),
   ];
   return [
     { label: "Previous", icon: ArrowLeft, disabled: !reader.previous, shortcut: rtl ? "→" : "←", onSelect: () => reader.action("previous") },
