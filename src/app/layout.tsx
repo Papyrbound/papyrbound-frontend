@@ -49,8 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <CollectionsProvider>
                 <AnnotationsProvider>
                   <TooltipProvider>
-                    {/* The top bar spans the window; the sidebar and the page sit side by side below it. */}
-                    <SidebarProvider className="h-svh min-h-0 w-full flex-col overflow-hidden">
+                    {/* The top bar spans the window; the sidebar and the page sit side by side below it.
+                        Collapsed, the sidebar floats back out as a card when you rest on the left edge or the sidebar icon. */}
+                    <SidebarProvider peek="hover" className="h-svh min-h-0 w-full flex-col overflow-hidden">
                       <AppHeader />
                       <div className="flex min-h-0 flex-1">
                       <AppSidebar className="h-full" />

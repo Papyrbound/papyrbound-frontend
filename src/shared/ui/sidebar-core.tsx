@@ -695,6 +695,7 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
     }, [peekEnabled, isPeeking, setIsPeeking, peek, cancelPeekTimer, scheduleDismissPeek]);
     const substrate = useSurface();
     const floatingLevel = Math.min(substrate + 1, 8);
+    const peekLevel = Math.min(substrate + 2, 8);
     // Drag-resize needs the panel glued to the pointer; the spring resumes
     // for open/close. Reduced motion snaps instead of sliding — the state
     // change stays legible without the 256px of travel. The open/close ride
@@ -851,23 +852,17 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
                   data-sidebar="peek"
                   className={cn(
                     "absolute inset-y-2 z-50 flex flex-col overflow-hidden",
-                    // The card's edge inset matches where the PINNED rail's
-                    // content sits, so pinning from a peek never shifts the
-                    // rows sideways: floating pins into a card inset by the
-                    // same gutter; inset/sidebar pin flush to the edge.
-                    side === "left"
-                      ? variant === "floating"
-                        ? "left-2"
-                        : "left-0"
-                      : variant === "floating"
-                        ? "right-2"
-                        : "right-0",
+                    // The peek is always a card floating over the page, so it
+                    // stands off the window edge by the gutter whatever the
+                    // pinned variant, the way Notion's hover sidebar does.
+                    side === "left" ? "left-2" : "right-2",
                     shape.container,
-                    surfaceClasses(floatingLevel, 3)
+                    // One step brighter than the pinned rail and the deepest
+                    // popover shadow, so it reads as lifted over the page
+                    // rather than as part of it.
+                    surfaceClasses(peekLevel, 6)
                   )}
-                  style={{
-                    width: `calc(${width} - ${variant === "floating" ? "1rem" : "0.5rem"})`,
-                  }}
+                  style={{ width: `calc(${width} - 1rem)` }}
                   initial={reduceMotion ? false : { x: side === "left" ? "-108%" : "108%" }}
                   animate={{ x: 0 }}
                   exit={{
@@ -876,7 +871,7 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
                   }}
                   transition={reduceMotion ? { duration: 0 } : spring.moderate}
                 >
-                  <SurfaceProvider value={floatingLevel}>{children}</SurfaceProvider>
+                  <SurfaceProvider value={peekLevel}>{children}</SurfaceProvider>
                 </motion.div>
               )}
             </AnimatePresence>
