@@ -2,6 +2,7 @@ import { SIDEBAR_KEYBOARD_SHORTCUT } from "@/shared/ui/sidebar-core";
 
 const shortcuts = [
   { label: "Search library", keys: ["Ctrl / ⌘", "K"] },
+  { label: "Add books or comics", keys: ["Ctrl / ⌘", "O"] },
   // The sidebar listens for its own key, with no modifier.
   { label: "Toggle sidebar", keys: [SIDEBAR_KEYBOARD_SHORTCUT] },
 ];

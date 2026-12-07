@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, LoaderCircle, Plus, UploadIcon } from "lucide-react";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
@@ -12,6 +12,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { useActiveLibrary } from "../model/use-active-library";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
+import { KeyCaps } from "@/shared/lib/key-cap";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/shared/ui/sidebar";
 
 /** Imports EPUB books or CBZ comics. `sidebar` draws it as the sidebar's
@@ -78,6 +79,22 @@ export function AddBookDialog({ variant = "button" }: { variant?: "button" | "si
     } finally { setBusy(false); }
   }
 
+  // Ctrl+O / ⌘O imports from anywhere, as Ctrl+K searches. Only the
+  // sidebar's row listens, so the shortcut is bound once; it stands aside
+  // while a dialog or menu is open (the reader included).
+  const onShortcut = useEffectEvent(() => { if (!importing.current && importsReady) void chooseFiles(); });
+  useEffect(() => {
+    if (variant !== "sidebar") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "o") return;
+      if (document.querySelector('[role="dialog"][data-open], [role="alertdialog"][data-open], [role="menu"][data-open]')) return;
+      event.preventDefault();
+      onShortcut();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [variant]);
+
   return (
     <>
       <input
@@ -101,10 +118,14 @@ export function AddBookDialog({ variant = "button" }: { variant?: "button" | "si
               className={busy ? "[&_svg]:animate-spin" : undefined}
               aria-label={busy ? "Importing files" : `Add ${plural}`}
               aria-busy={busy}
+              aria-keyshortcuts="Control+o Meta+o"
               disabled={busy || !importsReady}
               onClick={() => { sidebar.setIsPeeking(false); void chooseFiles(); }}
             >
               {busy ? "Importing…" : `Add ${plural}`}
+              <span className="ml-auto inline-flex opacity-0 transition-opacity duration-80 group-hover/menu-item:opacity-100 group-focus-within/menu-item:opacity-100">
+                <KeyCaps keys="Ctrl+O" aria-hidden />
+              </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
