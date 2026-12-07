@@ -243,7 +243,7 @@ const triggerVariants = cva(
       variant: {
         bordered:
           // Held while its list is open: the pointer has left for the list.
-          "border border-control-border bg-transparent text-foreground hover:bg-hover data-[popup-open]:bg-active",
+          "border border-border bg-transparent text-foreground hover:bg-hover data-[popup-open]:bg-active",
         borderless:
           "border border-transparent bg-transparent text-foreground hover:bg-hover data-[popup-open]:bg-active",
       },

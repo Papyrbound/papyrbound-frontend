@@ -1579,13 +1579,12 @@ html[data-shape="pill"] {
 }
 /* The reader's controls (its toolbar menus and every select, slider and list
    opened from them) sit over a book page, so while the reader is open they
-   take the increased-contrast values above: stronger labels, edges, fills and
-   hovers. Scoped to the whole document because menus portal out of the
+   take the increased-contrast values above: stronger labels, fills and
+   hovers. Control outlines keep Fluid's faint --border. Scoped to the whole document because menus portal out of the
    reader; the rest of the app is behind the reader while it's open. */
 :root:not(.dark):has([data-reader-open="true"]) {
   --muted-foreground: #4A4A48;
   --text-secondary: #333332;
-  --border: #A1A1A0;
   --soft-border: #BDBDBB;
   --selected: #BDBDBB;
   --hover: rgb(0 0 0 / 0.07);
@@ -1593,7 +1592,6 @@ html[data-shape="pill"] {
 .dark:has([data-reader-open="true"]) {
   --muted-foreground: #D4D4D0;
   --text-secondary: #E5E5E1;
-  --border: #77766F;
   --soft-border: #5C5B57;
   --accent: #6B6B67;
   --selected: #4F4E4B; /* text on it stays above 4.5:1 */
