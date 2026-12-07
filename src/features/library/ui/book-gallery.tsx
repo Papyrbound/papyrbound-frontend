@@ -2,9 +2,11 @@
 
 import {
   BookOpen,
-  Heart,
-  Check,
-  FolderPlus,
+  BookHeart,
+  BookCheck,
+  BookDashed,
+  BookMinus,
+  LayersPlus,
   Pencil,
   Trash2,
   Plus,
@@ -169,14 +171,15 @@ const BookTile = memo(function BookTile({ book, selectionMode, checked, active, 
 /** The book's actions, shared by the cover tiles' and the table rows' context menus. */
 function BookMenuItems({ book, listId, noun }: { book: SampleBook; listId?: string; noun: string }) {
   const { selectBook, setDialog, openReader } = useWorkspace.getState();
-  const { toggleBook, markAsRead, markAsUnread } = useReadingLists.getState();
+  const { toggleBook, markAsRead, markAsUnread, lists } = useReadingLists.getState();
+  const favourite = lists.find((list) => list.id === "favourites")?.bookIds?.includes(book.id);
   const items = [
     { label: book.progress ? "Continue reading" : "Start reading", icon: BookOpen, onSelect: () => { selectBook(book.id); openReader(book.id); } },
-    { label: "Toggle favourite", icon: Heart, onSelect: () => toggleBook("favourites", book.id) },
-    { label: "Add to collection", icon: FolderPlus, onSelect: () => { selectBook(book.id); setDialog("collections"); } },
-    { label: book.progress >= 100 ? "Mark as unread" : "Mark as finished", icon: Check, onSelect: () => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id)) },
+    { label: favourite ? "Remove from favourites" : "Add to favourites", icon: BookHeart, onSelect: () => toggleBook("favourites", book.id) },
+    { label: "Add to collection", icon: LayersPlus, onSelect: () => { selectBook(book.id); setDialog("collections"); } },
+    { label: book.progress >= 100 ? "Mark as unread" : "Mark as finished", icon: book.progress >= 100 ? BookDashed : BookCheck, onSelect: () => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id)) },
     { label: `Edit ${noun} details`, icon: Pencil, onSelect: () => { selectBook(book.id); setDialog("edit"); } },
-    ...(listId && listId !== "completed" ? [{ label: "Remove from shelf", icon: undefined, onSelect: () => toggleBook(listId, book.id) }] : []),
+    ...(listId && listId !== "completed" ? [{ label: "Remove from shelf", icon: BookMinus, onSelect: () => toggleBook(listId, book.id) }] : []),
     { label: `Delete ${noun}`, icon: Trash2, destructive: true, onSelect: () => { selectBook(book.id); setDialog("delete"); } },
   ];
   // Fluid menus number their items in order for keyboard navigation.

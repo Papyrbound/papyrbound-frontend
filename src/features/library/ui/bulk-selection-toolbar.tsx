@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { CheckSquare2, Heart, Check, Bookmark, FolderPlus, Trash2, X, MoreHorizontal } from "lucide-react";
+import { CheckSquare2, BookHeart, BookCheck, BookMarked, BookDashed, LayersPlus, Trash2, X, MoreHorizontal } from "lucide-react";
 import { useWorkspace } from "@/app-shell/workspace-store";
 import { useVisibleCollections as useCollections } from "@/features/collections/stores/use-visible-collections";
 import { useActiveLibrary } from "../model/use-active-library";
@@ -48,14 +48,14 @@ export function BulkSelectionToolbar({ books }: { books: SampleBook[] }) {
     <div role="toolbar" aria-label="Selected items" className="sticky top-0 z-20 mb-5 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-soft">
       <Checkbox aria-label={`Select all visible ${plural}`} disabled={!books.length || busy} checked={selected.length > 0 && selected.length === books.length} indeterminate={selected.length > 0 && selected.length < books.length} onCheckedChange={(checked) => useWorkspace.setState({ selectedIds: checked ? books.map((book) => book.id) : [] })} />
       <span role="status" className="mr-auto text-xs text-muted-foreground">{ids.length} selected</span>
-      <Tooltip content={allFavourite ? "Remove from favourites" : "Add to favourites"}><Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} aria-label={allFavourite ? "Remove selected from favourites" : "Favourite selected"} onClick={() => apply({ kind: "favourite", value: !allFavourite })}><Heart className={allFavourite ? "fill-current" : ""} /></Button></Tooltip>
-      <DropdownMenu><DropdownTrigger aria-label="Add selected to collection" render={<Button size="sm" variant="ghost" disabled={!ids.length || busy} />}><FolderPlus /><span className="hidden sm:inline">Collection</span></DropdownTrigger>
+      <Tooltip content={allFavourite ? "Remove from favourites" : "Add to favourites"}><Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} aria-label={allFavourite ? "Remove selected from favourites" : "Favourite selected"} onClick={() => apply({ kind: "favourite", value: !allFavourite })}><BookHeart className={allFavourite ? "fill-current" : ""} /></Button></Tooltip>
+      <DropdownMenu><DropdownTrigger aria-label="Add selected to collection" render={<Button size="sm" variant="ghost" disabled={!ids.length || busy} />}><LayersPlus /><span className="hidden sm:inline">Collection</span></DropdownTrigger>
         <DropdownContent><DropdownLabel>Add to collection</DropdownLabel>{shelfCollections.map((item, index) => <MenuItem key={item.id} index={index} label={item.name} onSelect={() => apply({ kind: "collection", id: item.id })} />)}{!shelfCollections.length && <MenuItem index={0} label="Create a collection first" disabled />}</DropdownContent>
       </DropdownMenu>
       <DropdownMenu><DropdownTrigger aria-label="Change selected reading status" render={<Button size="icon-sm" variant="ghost" disabled={!ids.length || busy} />}><MoreHorizontal /></DropdownTrigger><DropdownContent align="end">
-        <MenuItem index={0} icon={Bookmark} label="Want to Read" onSelect={() => apply({ kind: "want-to-read" })} />
-        <MenuItem index={1} icon={Check} label="Mark as finished" onSelect={() => apply({ kind: "finished" })} />
-        <MenuItem index={2} icon={Bookmark} label="Mark as unread" onSelect={() => apply({ kind: "unread" })} />
+        <MenuItem index={0} icon={BookMarked} label="Want to Read" onSelect={() => apply({ kind: "want-to-read" })} />
+        <MenuItem index={1} icon={BookCheck} label="Mark as finished" onSelect={() => apply({ kind: "finished" })} />
+        <MenuItem index={2} icon={BookDashed} label="Mark as unread" onSelect={() => apply({ kind: "unread" })} />
       </DropdownContent></DropdownMenu>
       <Tooltip content="Delete selected"><Button variant="ghost" size="icon-sm" aria-label="Delete selected" className="text-destructive" disabled={!ids.length || busy} onClick={() => setConfirm(true)}><Trash2 /></Button></Tooltip>
       <Tooltip content="Exit selection"><Button variant="ghost" size="icon-sm" aria-label="Exit selection" disabled={busy} onClick={() => setSelectionMode(false)}><X /></Button></Tooltip>

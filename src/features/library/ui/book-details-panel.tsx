@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { fileLocation } from "../model/file-location";
 import { demoFile } from "../model/demo-data";
 
-import { BookOpen, Heart, FolderPlus, Pencil, Trash2, Bookmark, Check, Copy, MoreHorizontal } from "lucide-react";
+import { BookOpen, BookHeart, LayersPlus, Pencil, Trash2, BookMarked, BookCheck, BookDashed, Copy, Check, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { useAnnotations } from "@/features/annotations/stores/annotations-store";
 import { Badge } from "@/shared/ui/badge";
@@ -147,10 +147,10 @@ export function BookDetailsPanel({
             </DropdownTrigger>
           </Tooltip>
           <DropdownContent align="end">
-            <MenuItem index={0} icon={Heart} label={favourite ? "Remove from favourites" : "Add to favourites"} onSelect={() => toggleBook("favourites", book.id)} />
-            <MenuItem index={1} icon={FolderPlus} label="Add to collection" onSelect={() => setDialog("collections")} />
-            <MenuItem index={2} icon={Bookmark} label={lists.find((list) => list.id === "want-to-read")?.bookIds?.includes(book.id) ? "Remove from Want to Read" : "Want to Read"} onSelect={() => toggleBook("want-to-read", book.id)} />
-            <MenuItem index={3} icon={Check} label={book.progress >= 100 ? "Mark as unread" : "Mark as finished"} onSelect={() => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id))} />
+            <MenuItem index={0} icon={BookHeart} label={favourite ? "Remove from favourites" : "Add to favourites"} onSelect={() => toggleBook("favourites", book.id)} />
+            <MenuItem index={1} icon={LayersPlus} label="Add to collection" onSelect={() => setDialog("collections")} />
+            <MenuItem index={2} icon={BookMarked} label={lists.find((list) => list.id === "want-to-read")?.bookIds?.includes(book.id) ? "Remove from Want to Read" : "Want to Read"} onSelect={() => toggleBook("want-to-read", book.id)} />
+            <MenuItem index={3} icon={book.progress >= 100 ? BookDashed : BookCheck} label={book.progress >= 100 ? "Mark as unread" : "Mark as finished"} onSelect={() => (book.progress >= 100 ? markAsUnread(book.id) : markAsRead(book.id))} />
             <MenuItem index={4} icon={Pencil} label={`Edit ${noun} details`} onSelect={() => setDialog("edit")} />
             <DropdownSeparator />
             <MenuItem index={5} icon={Trash2} label={`Delete ${noun}`} destructive onSelect={() => setDialog("delete")} />
