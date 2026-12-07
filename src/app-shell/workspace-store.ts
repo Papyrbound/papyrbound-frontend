@@ -5,6 +5,8 @@ import { isRecord, readDeviceValue, subscribeDeviceState } from "@/shared/lib/de
 
 type View = "grid" | "list";
 export const COVER_SIZES = { min: 120, max: 240 } as const;
+/** Cover thumbnail width in the list view, in CSS pixels. */
+export const ROW_COVER_SIZES = { min: 20, max: 44 } as const;
 type WorkspaceState = {
   libraryKind: "books" | "comics";
   selectedId: string | null;
@@ -14,6 +16,8 @@ type WorkspaceState = {
   view: View;
   /** Cover width in the book grids, in CSS pixels. */
   coverSize: number;
+  /** Cover thumbnail width in the book lists, in CSS pixels. */
+  rowCoverSize: number;
   selectionMode: boolean;
   selectedIds: string[];
   query: string;
@@ -27,6 +31,7 @@ type WorkspaceState = {
   setPanelOpen: (open: boolean) => void;
   setView: (view: View) => void;
   setCoverSize: (coverSize: number) => void;
+  setRowCoverSize: (rowCoverSize: number) => void;
   setSelectionMode: (enabled: boolean) => void;
   toggleSelection: (id: string) => void;
   setQuery: (query: string) => void;
@@ -42,6 +47,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
   panelOpen: true,
   view: "grid",
   coverSize: 168,
+  rowCoverSize: 20,
   selectionMode: false,
   selectedIds: [],
   query: "",
@@ -55,6 +61,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
   setPanelOpen: (panelOpen) => set({ panelOpen }),
   setView: (view) => set({ view }),
   setCoverSize: (coverSize) => set({ coverSize: Math.min(COVER_SIZES.max, Math.max(COVER_SIZES.min, Math.round(coverSize))) }),
+  setRowCoverSize: (rowCoverSize) => set({ rowCoverSize: Math.min(ROW_COVER_SIZES.max, Math.max(ROW_COVER_SIZES.min, Math.round(rowCoverSize))) }),
   setSelectionMode: (selectionMode) => set({ selectionMode, selectedIds: [] }),
   toggleSelection: (id) => set((state) => ({ selectionMode: true, selectedIds: state.selectedIds.includes(id) ? state.selectedIds.filter((item) => item !== id) : [...state.selectedIds, id] })),
   setQuery: (query) => set({ query }),
@@ -64,10 +71,11 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
 }));
 
 export function startWorkspacePersistence(onError: (message: string) => void) {
-  const select = ({ libraryKind, view, panelOpen, coverSize }: WorkspaceState) => ({ libraryKind, view, panelOpen, coverSize });
+  const select = ({ libraryKind, view, panelOpen, coverSize, rowCoverSize }: WorkspaceState) => ({ libraryKind, view, panelOpen, coverSize, rowCoverSize });
   const saved = readDeviceValue("papyrbound-workspace-v1", (value): value is ReturnType<typeof select> => isRecord(value) &&
     (value.libraryKind === "books" || value.libraryKind === "comics") && (value.view === "grid" || value.view === "list") && typeof value.panelOpen === "boolean" &&
-    (value.coverSize === undefined || (typeof value.coverSize === "number" && value.coverSize >= COVER_SIZES.min && value.coverSize <= COVER_SIZES.max)), onError);
+    (value.coverSize === undefined || (typeof value.coverSize === "number" && value.coverSize >= COVER_SIZES.min && value.coverSize <= COVER_SIZES.max)) &&
+    (value.rowCoverSize === undefined || (typeof value.rowCoverSize === "number" && value.rowCoverSize >= ROW_COVER_SIZES.min && value.rowCoverSize <= ROW_COVER_SIZES.max)), onError);
   if (saved) useWorkspace.setState(saved);
   return subscribeDeviceState(useWorkspace, "papyrbound-workspace-v1", select, onError);
 }

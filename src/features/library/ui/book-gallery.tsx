@@ -206,6 +206,7 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
   compact: boolean;
 }) {
   const { selectBook, toggleSelection, openReader } = useWorkspace.getState();
+  const rowCoverSize = useWorkspace((state) => state.rowCoverSize);
   const { ref, start, end, style } = useWindowedItems<HTMLTableSectionElement>(books.length);
   const [menuBook, setMenuBook] = useState<SampleBook>();
   const selected = books.flatMap((book, index) => (selectionMode ? selectedIds.includes(book.id) : book.id === activeId) ? [index] : []);
@@ -216,23 +217,23 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
         if (open && menuBook) useWorkspace.setState({ selectedId: menuBook.id, ...(compact ? { panelOpen: false } : {}) });
       }}
     >
-      <Table selectedIndices={selected} className="w-full table-fixed text-[13px]">
+      <Table selectedIndices={selected} className="w-full table-fixed text-[13px]" style={{ "--row-cover": `${rowCoverSize}px` } as CSSProperties}>
         {/* The column names are for screen readers only; the colgroup sizes
             the columns now the header row no longer shows. */}
         <colgroup>
           {selectionMode && <col className="w-10" />}
           <col />
-          <col className="hidden w-20 lg:table-column" />
+          <col className="hidden w-20 @min-[640px]:table-column" />
           <col className="w-24" />
-          <col className="hidden w-36 sm:table-column" />
+          <col className="hidden w-36 @min-[460px]:table-column" />
         </colgroup>
         <TableHeader className="sr-only">
           <TableRow>
             {selectionMode && <TableHead><span className="sr-only">Selected</span></TableHead>}
             <TableHead>Title</TableHead>
-            <TableHead className="hidden lg:table-cell">Format</TableHead>
+            <TableHead className="hidden @min-[640px]:table-cell">Format</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="hidden sm:table-cell">Progress</TableHead>
+            <TableHead className="hidden @min-[460px]:table-cell">Progress</TableHead>
           </TableRow>
         </TableHeader>
         <ContextMenuTrigger
@@ -274,13 +275,13 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
                 )}
                 <TableCell>
                   <span className="flex min-w-0 items-center gap-3">
-                    <span className="w-5 shrink-0 [&_.cover-type]:hidden [&_.cover-credit]:hidden"><BookCover book={book} /></span>
+                    <span className="w-(--row-cover) shrink-0 [&_.cover-type]:hidden [&_.cover-credit]:hidden"><BookCover book={book} /></span>
                     <span className="truncate text-foreground">{book.title}</span>
                   </span>
                 </TableCell>
-                <TableCell className="hidden lg:table-cell">{book.format ?? "EPUB"}</TableCell>
+                <TableCell className="hidden @min-[640px]:table-cell">{book.format ?? "EPUB"}</TableCell>
                 <TableCell className="truncate tabular-nums">{readingStatus(book.progress)}</TableCell>
-                <TableCell className="hidden sm:table-cell">
+                <TableCell className="hidden @min-[460px]:table-cell">
                   <span className="flex items-center gap-2">
                     <span role="progressbar" aria-label={`${book.title} progress`} aria-valuenow={book.progress} aria-valuemin={0} aria-valuemax={100} className="h-1 flex-1 overflow-hidden rounded-full bg-accent">
                       <span className="block h-full rounded-full bg-foreground/70" style={{ width: `${Math.min(100, book.progress)}%` }} />
