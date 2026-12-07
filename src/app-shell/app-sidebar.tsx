@@ -4,8 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
-  BookCopy,
-  PanelsTopLeft,
   Library,
   Highlighter,
   Heart,
@@ -32,8 +30,6 @@ import {
   SidebarMenuButton,
   useSidebar,
 } from "@/shared/ui/sidebar";
-import { useWorkspace } from "@/app-shell/workspace-store";
-import { Tabs, TabsItem } from "@/shared/ui/tabs";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { useCollectionUI } from "@/features/collections/ui/collections-page";
 import { Tooltip } from "@/shared/ui/tooltip";
@@ -112,26 +108,13 @@ function Navigation() {
   );
 }
 export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
-  const libraryKind = useWorkspace((state) => state.libraryKind);
-  const setLibraryKind = useWorkspace((state) => state.setLibraryKind);
   return (
     <Sidebar collapsible="offcanvas" rail={false} {...props}>
       <SidebarHeader>
-        {/* Add and Search lead the sidebar, then the Books/Comics switch. */}
+        {/* Add and Search lead the sidebar; the Books/Comics switch sits
+            above it, in the top bar. */}
         <AddBookDialog variant="sidebar" />
         <BookSearchButton />
-        {/* Changed a bit: your Books/Comics switch keeps Fluid's active-label tabs. */}
-        <Tabs
-          aria-label="Library type"
-          activeLabel
-          size="compact"
-          selectedIndex={libraryKind === "books" ? 0 : 1}
-          onSelect={(index) => setLibraryKind(index === 0 ? "books" : "comics")}
-          className="mt-1"
-        >
-          <TabsItem index={0} icon={BookCopy} label="Books" />
-          <TabsItem index={1} icon={PanelsTopLeft} label="Comics" />
-        </Tabs>
       </SidebarHeader>
       <SidebarContent>
         <Suspense>
