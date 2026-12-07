@@ -253,11 +253,14 @@ const MenuItem = forwardRef<HTMLDivElement, MenuItemProps>(
           <span
             className={cn(
               "col-start-1 row-start-1 truncate pt-[0.25em] -mt-[0.25em] pb-[0.25em] -mb-[0.25em] transition-[color,font-variation-settings] duration-80 [text-box:trim-both_cap_alphabetic]",
+              // Resting labels read at 85% foreground, not the muted grey:
+              // they are the menu's content, and grey read as faint. Hover,
+              // focus and checked still lift them to full strength.
               destructive
                 ? "text-destructive"
                 : isActive || checked
                   ? "text-foreground"
-                  : "text-muted-foreground"
+                  : "text-foreground/85"
             )}
             style={{
               fontVariationSettings: checked

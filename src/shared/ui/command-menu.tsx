@@ -1320,11 +1320,12 @@ const CommandMenuItem = memo(forwardRef<HTMLDivElement, CommandMenuItemProps>(
           sizeClasses.text,
           listShape.item,
           "transition-[color] duration-80",
+          // Resting rows at 85% foreground, as in the menus.
           item.destructive
             ? "text-destructive"
             : isActive
               ? "text-foreground"
-              : "text-muted-foreground",
+              : "text-foreground/85",
           item.disabled && "opacity-50 pointer-events-none",
           className
         )}
