@@ -1,7 +1,6 @@
 "use client";
 
 import { WindowControls } from "./window-controls";
-import { LibraryKindSwitch } from "./library-kind-switch";
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -154,8 +153,6 @@ export function AppHeader() {
           <ChevronRight className="size-[17px] text-muted-foreground" />
         </Button></Tooltip>
       </div>
-      {/* Right-aligned to the sidebar's edge, inset like its rows. */}
-      <LibraryKindSwitch className={cn("ml-2", sidebarOpen && "md:mr-2 md:ml-auto")} />
       </div>
       <Suspense fallback={<span className="flex-1 text-sm">Papyrbound</span>}>
         <RouteBreadcrumbs pathname={pathname} />
