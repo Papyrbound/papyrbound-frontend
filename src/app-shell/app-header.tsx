@@ -16,10 +16,9 @@ import { SidebarTrigger, useSidebar } from "@/shared/ui/sidebar";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
-import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
 import { LibraryFilter } from "@/features/library/ui/library-filter";
 import { SelectionToggle } from "@/features/library/ui/bulk-selection-toolbar";
-import { AddBookDialog } from "@/features/library/ui/add-book-dialog";
+import { StorageAlert } from "@/features/library/ui/add-book-dialog";
 import { CollectionToolbar } from "@/features/collections/ui/collections-page";
 import { AnnotationsToolbar } from "@/features/annotations/ui/annotations-page";
 import {
@@ -114,7 +113,6 @@ function RouteBreadcrumbs({ pathname }: { pathname: string }) {
 export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const compact = useIsCompactWindow();
   const { open: sidebarOpen } = useSidebar();
   useEffect(() => { useWorkspace.setState({ dialog: null }); }, [pathname]);
   const { view, setView, panelOpen, setPanelOpen } = useWorkspace();
@@ -171,7 +169,7 @@ export function AppHeader() {
             <CollectionToolbar />
           </Suspense>
         )}
-        <AddBookDialog compact={compact} />
+        <StorageAlert />
         {gallery && (
           <div
             className="flex h-8 items-center gap-0.5 rounded-control bg-field p-0.5"

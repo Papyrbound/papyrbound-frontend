@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, LoaderCircle, UploadIcon } from "lucide-react";
+import { AlertCircle, LoaderCircle, Plus, UploadIcon } from "lucide-react";
 import { useLocalUIState } from "@/shared/hooks/use-local-ui-state";
 import { useIsCompactWindow } from "@/shared/hooks/use-mobile";
 import { useWorkspace } from "@/app-shell/workspace-store";
@@ -12,9 +12,12 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { useActiveLibrary } from "../model/use-active-library";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/shared/ui/popover";
 import { useReadingLists } from "@/features/reading-lists/stores/reading-lists-store";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/shared/ui/sidebar";
 
-export function AddBookDialog({ compact = false }: { compact?: boolean }) {
-  const { kind, plural, accept, importBook, importsReady, storageError } = useActiveLibrary();
+/** Imports EPUB books or CBZ comics. `sidebar` draws it as the sidebar's
+ *  leading "Add" row; otherwise it is a primary button (empty states). */
+export function AddBookDialog({ variant = "button" }: { variant?: "button" | "sidebar" }) {
+  const { kind, plural, accept, importBook, importsReady } = useActiveLibrary();
   const [busy, setBusy] = useLocalUIState(false);
   // The result stays set while the summary closes, so its closing animation keeps the right text.
   const [result, setResult] = useLocalUIState<{ added: number; duplicates: number; errors: string[] } | null>(null);
@@ -24,6 +27,7 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
   const compactWindow = useIsCompactWindow();
   const router = useRouter();
   const label = `Import ${plural}`;
+  const sidebar = useSidebar();
 
   async function importFiles(files: File[], paths: string[] = []) {
     if (!files.length || importing.current) return;
@@ -89,34 +93,27 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
           void importFiles(files);
         }}
       />
-      <Tooltip content={busy ? "Importing files…" : label}>
-      <span className="inline-flex" tabIndex={busy || !importsReady ? 0 : undefined} aria-label={busy || !importsReady ? label : undefined}>
-      <Button
-        size="sm"
-        className={`gap-2 ${compact ? "w-8 p-0" : "px-3"}`}
-        aria-label={busy ? "Importing files" : label}
-        aria-busy={busy}
-        disabled={busy || !importsReady}
-        onClick={() => void chooseFiles()}
-      >
-        <span className="flex size-4 items-center justify-center" aria-hidden="true">
-          {busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <UploadIcon className="size-3.5" />}
-        </span>
-        {!compact && <span>{busy ? "Importing…" : label}</span>}
-      </Button>
-      </span>
-      </Tooltip>
-      {storageError && <Popover>
-        <span role="alert" className="sr-only">{storageError}</span>
-        <Tooltip content="Changes could not be saved on this device">
-          <PopoverTrigger aria-label="Device storage problem" render={<Button variant="destructive" size="icon-sm" />}><AlertCircle /></PopoverTrigger>
-        </Tooltip>
-        <PopoverContent align="end" className="w-72">
-          <PopoverTitle>Device storage</PopoverTitle>
-          <p className="text-sm leading-6 text-muted-foreground">{storageError}</p>
-          <Button variant="secondary" onClick={() => useReadingLists.setState({ storageError: "" })}>Dismiss</Button>
-        </PopoverContent>
-      </Popover>}
+      {variant === "sidebar" ? (
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              icon={busy ? LoaderCircle : Plus}
+              className={busy ? "[&_svg]:animate-spin" : undefined}
+              aria-label={busy ? "Importing files" : `Add ${plural}`}
+              aria-busy={busy}
+              disabled={busy || !importsReady}
+              onClick={() => { sidebar.setIsPeeking(false); void chooseFiles(); }}
+            >
+              {busy ? "Importing…" : `Add ${plural}`}
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      ) : (
+        <Button className="gap-2 px-3" aria-label={busy ? "Importing files" : label} aria-busy={busy} disabled={busy || !importsReady} onClick={() => void chooseFiles()}>
+          {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <UploadIcon aria-hidden />}
+          {busy ? "Importing…" : label}
+        </Button>
+      )}
       <Dialog open={resultOpen} onOpenChange={setResultOpen}>
         <DialogContent>
           <DialogHeader>
@@ -131,5 +128,24 @@ export function AddBookDialog({ compact = false }: { compact?: boolean }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+/** Shown in the top bar when the library could not be saved on this device. */
+export function StorageAlert() {
+  const storageError = useReadingLists((state) => state.storageError);
+  if (!storageError) return null;
+  return (
+    <Popover>
+      <span role="alert" className="sr-only">{storageError}</span>
+      <Tooltip content="Changes could not be saved on this device">
+        <PopoverTrigger aria-label="Device storage problem" render={<Button variant="destructive" size="icon-sm" />}><AlertCircle /></PopoverTrigger>
+      </Tooltip>
+      <PopoverContent align="end" className="w-72">
+        <PopoverTitle>Device storage</PopoverTitle>
+        <p className="text-sm leading-6 text-muted-foreground">{storageError}</p>
+        <Button variant="secondary" onClick={() => useReadingLists.setState({ storageError: "" })}>Dismiss</Button>
+      </PopoverContent>
+    </Popover>
   );
 }
