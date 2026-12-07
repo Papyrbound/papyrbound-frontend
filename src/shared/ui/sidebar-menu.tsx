@@ -789,12 +789,12 @@ function rowGutter(actionCount: number, hasBadge: boolean) {
 function rowHeightClass(isSubRow: boolean, variant: string) {
   return isSubRow
     ? cn(
-        variant === "compact" ? "[--row-h:24px]" : "[--row-h:28px]",
+        "[--row-h:24px]",
         "has-[>[data-size=sm]]:[--row-h:24px]"
       )
     : cn(
-        variant === "compact" ? "[--row-h:28px]" : "[--row-h:32px]",
-        "has-[>[data-size=sm]]:[--row-h:28px] has-[>[data-size=lg]]:[--row-h:48px]"
+        variant === "compact" ? "[--row-h:24px]" : "[--row-h:28px]",
+        "has-[>[data-size=sm]]:[--row-h:24px] has-[>[data-size=lg]]:[--row-h:48px]"
       );
 }
 
@@ -1028,12 +1028,12 @@ const SidebarMenuButton = forwardRef<HTMLButtonElement, SidebarMenuButtonProps>(
     const lit = effectiveActive || (item?.isHovered ?? false);
     const heightClass =
       size === "sm"
-        ? "h-7"
+        ? "h-6"
         : size === "lg"
           ? "h-12"
           : sizeClasses.variant === "compact"
-            ? "h-7"
-            : "h-8";
+            ? "h-6"
+            : "h-7";
     const textClass = size === "sm" ? typeClass("body", "compact") : sizeClasses.text;
 
     // Roving tabindex: the active rows' buttons are the menu's tab stops; with
@@ -1332,7 +1332,7 @@ const SidebarMenuSkeleton = forwardRef<HTMLDivElement, SidebarMenuSkeletonProps>
         data-sidebar="menu-skeleton"
         className={cn(
           "flex items-center gap-2 px-2",
-          sizeClasses.variant === "compact" ? "h-7" : "h-8",
+          sizeClasses.variant === "compact" ? "h-6" : "h-7",
           className
         )}
         {...props}
@@ -1519,7 +1519,7 @@ const SidebarMenuSubButton = forwardRef<HTMLAnchorElement, SidebarMenuSubButtonP
           className: cn(
             "relative z-10 flex w-full cursor-pointer select-none items-center gap-2 pl-2 text-left outline-none",
             "transition-[padding] duration-80 pr-[var(--row-gutter)] group-hover/menu-sub-item:pr-[var(--row-gutter-hover)] group-focus-within/menu-sub-item:pr-[var(--row-gutter-hover)] data-[action-open]:pr-[var(--row-gutter-hover)]",
-            size === "sm" ? "h-6" : sizeClasses.variant === "compact" ? "h-6" : "h-7",
+            "h-6",
             shape.item,
             className
           ),

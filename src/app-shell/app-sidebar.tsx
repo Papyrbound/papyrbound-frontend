@@ -110,7 +110,7 @@ function Navigation() {
 export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="offcanvas" rail={false} {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="gap-0.5">
         {/* Add and Search lead the sidebar; the Books/Comics switch sits
             above it, in the top bar. */}
         <AddBookDialog variant="sidebar" />
