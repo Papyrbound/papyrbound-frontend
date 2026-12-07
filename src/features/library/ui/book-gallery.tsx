@@ -206,7 +206,7 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
   const { ref, start, end, style } = useWindowedItems<HTMLTableSectionElement>(books.length);
   const [menuBook, setMenuBook] = useState<SampleBook>();
   const selected = books.flatMap((book, index) => (selectionMode ? selectedIds.includes(book.id) : book.id === activeId) ? [index] : []);
-  const columns = selectionMode ? 6 : 5;
+  const columns = selectionMode ? 5 : 4;
   return (
     <ContextMenu
       onOpenChange={(open) => {
@@ -214,14 +214,22 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
       }}
     >
       <Table selectedIndices={selected} className="w-full table-fixed text-[13px]">
-        <TableHeader>
+        {/* The column names are for screen readers only; the colgroup sizes
+            the columns now the header row no longer shows. */}
+        <colgroup>
+          {selectionMode && <col className="w-10" />}
+          <col />
+          <col className="hidden w-20 lg:table-column" />
+          <col className="w-24" />
+          <col className="hidden w-36 sm:table-column" />
+        </colgroup>
+        <TableHeader className="sr-only">
           <TableRow>
-            {selectionMode && <TableHead className="w-10"><span className="sr-only">Selected</span></TableHead>}
+            {selectionMode && <TableHead><span className="sr-only">Selected</span></TableHead>}
             <TableHead>Title</TableHead>
-            <TableHead className="hidden w-[22%] md:table-cell">Author</TableHead>
-            <TableHead className="hidden w-20 lg:table-cell">Format</TableHead>
-            <TableHead className="w-24">Status</TableHead>
-            <TableHead className="hidden w-36 sm:table-cell">Progress</TableHead>
+            <TableHead className="hidden lg:table-cell">Format</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="hidden sm:table-cell">Progress</TableHead>
           </TableRow>
         </TableHeader>
         <ContextMenuTrigger
@@ -267,7 +275,6 @@ function BookTable({ books, listId, noun, selectionMode, selectedIds, activeId, 
                     <span className="truncate text-foreground">{book.title}</span>
                   </span>
                 </TableCell>
-                <TableCell className="hidden truncate md:table-cell">{book.author}</TableCell>
                 <TableCell className="hidden lg:table-cell">{book.format ?? "EPUB"}</TableCell>
                 <TableCell className="truncate tabular-nums">{readingStatus(book.progress)}</TableCell>
                 <TableCell className="hidden sm:table-cell">
