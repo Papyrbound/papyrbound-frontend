@@ -127,7 +127,7 @@ export function AppHeader() {
     // The desktop window has no native title bar: this bar is it. Its empty
     // space drags the window (double-click maximises) and the window's
     // buttons sit at its right edge.
-    <header data-tauri-drag-region className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-soft-border bg-shell px-4">
+    <header data-tauri-drag-region className="sticky top-0 z-30 flex h-11 shrink-0 items-center border-b border-soft-border bg-shell px-4">
       {/* Sits over the sidebar while it's open (as wide as it, less the bar's
           padding), so the breadcrumbs start where the page does. */}
       <div

@@ -506,8 +506,8 @@
 
 @layer base {
   html {
-    /* Keep navigation and anchor targets below the sticky h-14 header. */
-    scroll-padding-top: 3.5rem;
+    /* Keep navigation and anchor targets below the sticky h-11 header. */
+    scroll-padding-top: 2.75rem;
   }
   * {
     @apply border-border outline-ring/50;
@@ -548,7 +548,7 @@
 }
 :root {
   /* Page height below the top bar. */
-  --content-height: calc(100svh - 3.5rem);
+  --content-height: calc(100svh - 2.75rem);
 }
 :root {
   --motion-reading-ease: cubic-bezier(0.22, 1, 0.36, 1);
