@@ -304,8 +304,8 @@ const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
             {Icon && (
               <Icon
                 size={sizeClasses.icon}
-                strokeWidth={1.75}
-                className="shrink-0 text-muted-foreground transition-[color,stroke-width] duration-80 group-hover:text-foreground group-hover:stroke-[2]"
+                strokeWidth={2}
+                className="shrink-0 text-muted-foreground transition-[color,stroke-width] duration-80 group-hover:text-foreground group-hover:stroke-[2.25]"
               />
             )}
             <SelectPrimitive.Value
@@ -702,7 +702,7 @@ const SelectItem = forwardRef<HTMLDivElement, SelectItemProps>(
         {Icon && (
           <Icon
             size={sizeClasses.icon}
-            strokeWidth={isActive || isChecked ? 2 : 1.75}
+            strokeWidth={isActive || isChecked ? 2.25 : 2}
             className="shrink-0 transition-[color,stroke-width] duration-80"
           />
         )}

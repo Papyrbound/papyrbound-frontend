@@ -993,7 +993,7 @@ function FormatDropdown({
         <span>{FORMAT_LABELS[value]}</span>
         <ChevronDownIcon
           size={14}
-          strokeWidth={1.75}
+          strokeWidth={2}
           className={cn(
             "text-muted-foreground transition-transform duration-150",
             open && "rotate-180"
@@ -1639,7 +1639,7 @@ function EyeDropperButton({ onPick }: { onPick: (hex: string) => void }) {
         shape.input
       )}
     >
-      <PipetteIcon size={sizeClasses.icon} strokeWidth={1.75} />
+      <PipetteIcon size={sizeClasses.icon} strokeWidth={2} />
     </button>
   );
 }
@@ -2561,7 +2561,7 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
                   innerRadius
                 )}
               >
-                <XIcon size={14} strokeWidth={1.75} />
+                <XIcon size={14} strokeWidth={2} />
               </button>
             </div>
           ) : (

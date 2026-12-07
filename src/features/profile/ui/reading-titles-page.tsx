@@ -66,7 +66,7 @@ export function ReadingTitlesPage() {
               const Icon = titleIcons[titles.indexOf(title)] ?? Trophy;
               const selected = activeTitle === title.name;
               return <section key={title.name} aria-label={title.name} className="flex flex-wrap items-start gap-4 rounded-control px-3 py-5 sm:flex-nowrap">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-muted text-muted-foreground"><Icon aria-hidden="true" className="size-5" strokeWidth={1.8} /></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-muted text-muted-foreground"><Icon aria-hidden="true" className="size-5" strokeWidth={2} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <h2 className="text-sm font-semibold">{title.name}</h2>

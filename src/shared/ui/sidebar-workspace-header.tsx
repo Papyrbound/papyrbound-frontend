@@ -124,7 +124,7 @@ export function SidebarWorkspaceHeader({
                 <span className="ml-auto inline-flex @max-[7rem]:hidden">
                   <ChevronDown
                     size={iconSize}
-                    strokeWidth={1.75}
+                    strokeWidth={2}
                     className="text-muted-foreground"
                   />
                 </span>

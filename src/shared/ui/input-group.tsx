@@ -228,7 +228,7 @@ const InputField = forwardRef<HTMLDivElement, InputFieldProps>(
           {Icon && (
             <Icon
               size={sizeClasses.icon}
-              strokeWidth={labelActive ? 2 : 1.75}
+              strokeWidth={labelActive ? 2.25 : 2}
               className={cn(
                 "shrink-0 transition-[color,stroke-width] duration-80",
                 labelActive
@@ -266,7 +266,7 @@ const InputField = forwardRef<HTMLDivElement, InputFieldProps>(
             )}
             style={{ fontVariationSettings: fontWeights.normal }}
           >
-            <AlertIcon size={compact ? 12 : 14} strokeWidth={1.75} className="shrink-0" aria-hidden />
+            <AlertIcon size={compact ? 12 : 14} strokeWidth={2} className="shrink-0" aria-hidden />
             {error}
           </Field.Error>
         )}
