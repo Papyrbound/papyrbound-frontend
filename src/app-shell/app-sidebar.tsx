@@ -8,10 +8,10 @@ import {
   PanelsTopLeft,
   Library,
   Highlighter,
-  Heart,
-  Folder,
-  Bookmark,
-  CircleCheck,
+  BookHeart,
+  Layers,
+  BookMarked,
+  BookCheck,
   Plus,
 } from "lucide-react";
 import { useSettingsUI } from "@/features/profile/stores/settings-ui-store";
@@ -44,17 +44,17 @@ const navigation = [
   { label: "Annotations", href: "/annotations", icon: Highlighter },
 ];
 const shelves = [
-  { label: "Favourites", href: "/reading-lists?list=favourites", icon: Heart },
-  { label: "Collections", href: "/collections", icon: Folder },
+  { label: "Favourites", href: "/reading-lists?list=favourites", icon: BookHeart },
+  { label: "Collections", href: "/collections", icon: Layers },
   {
     label: "Want to Read",
     href: "/reading-lists?list=want-to-read",
-    icon: Bookmark,
+    icon: BookMarked,
   },
   {
     label: "Finished",
     href: "/reading-lists?list=completed",
-    icon: CircleCheck,
+    icon: BookCheck,
   },
 ];
 function Navigation() {

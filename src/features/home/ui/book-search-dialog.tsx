@@ -3,11 +3,11 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Bookmark,
+  BookHeart,
+  Layers,
+  BookMarked,
+  BookCheck,
   BookOpen,
-  CircleCheck,
-  Folder,
-  Heart,
   Highlighter,
   Library,
   Search,
@@ -113,10 +113,10 @@ export function BookSearchHost() {
       { value: "go:reading-now", label: "Reading Now", icon: BookOpen, group: "Go to", onSelect: go("/") },
       { value: "go:library", label: "Library", icon: Library, group: "Go to", onSelect: go("/library") },
       ...(kind === "books" ? [{ value: "go:annotations", label: "Annotations", icon: Highlighter, group: "Go to", onSelect: go("/annotations") }] : []),
-      { value: "go:favourites", label: "Favourites", icon: Heart, group: "Go to", onSelect: go("/reading-lists?list=favourites") },
-      { value: "go:collections", label: "Collections", icon: Folder, group: "Go to", onSelect: go("/collections") },
-      { value: "go:want-to-read", label: "Want to Read", icon: Bookmark, group: "Go to", onSelect: go("/reading-lists?list=want-to-read") },
-      { value: "go:finished", label: "Finished", icon: CircleCheck, group: "Go to", onSelect: go("/reading-lists?list=completed") },
+      { value: "go:favourites", label: "Favourites", icon: BookHeart, group: "Go to", onSelect: go("/reading-lists?list=favourites") },
+      { value: "go:collections", label: "Collections", icon: Layers, group: "Go to", onSelect: go("/collections") },
+      { value: "go:want-to-read", label: "Want to Read", icon: BookMarked, group: "Go to", onSelect: go("/reading-lists?list=want-to-read") },
+      { value: "go:finished", label: "Finished", icon: BookCheck, group: "Go to", onSelect: go("/reading-lists?list=completed") },
       { value: "go:settings", label: "Settings", icon: Settings, group: "Go to", onSelect: () => { setOpenMobile(false); useSettingsUI.getState().patch({ open: true }); } },
     ];
   }, [shelf, kind, titles, revealBook, router, setOpenMobile]);

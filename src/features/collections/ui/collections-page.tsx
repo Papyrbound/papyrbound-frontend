@@ -21,7 +21,7 @@ import {
   FolderOpen,
   Check,
   ListFilter,
-  Folder,
+  Layers,
   Clock,
   Languages,
   Calendar,
@@ -185,7 +185,7 @@ export function CollectionToolbar() {
         <DropdownContent align="end">
           <DropdownLabel>Show</DropdownLabel>
           <DropdownRadioGroup value={ui.pinned ? 1 : 0}>
-            <MenuItem index={0} icon={Folder} label="All collections" checked={!ui.pinned} onSelect={() => ui.patch({ pinned: false })} />
+            <MenuItem index={0} icon={Layers} label="All collections" checked={!ui.pinned} onSelect={() => ui.patch({ pinned: false })} />
             <MenuItem index={1} icon={Pin} label="Pinned only" checked={ui.pinned} onSelect={() => ui.patch({ pinned: true })} />
           </DropdownRadioGroup>
           <DropdownSeparator />
@@ -466,7 +466,7 @@ export function CollectionsPage() {
                 {!visible.length && (
                   <Card className="mx-auto my-8 max-w-md border border-dashed border-border bg-transparent shadow-none ring-0">
                     <CardContent className="py-7 text-center">
-                      <Folder className="mx-auto mb-4 size-7 text-muted-foreground" />
+                      <Layers className="mx-auto mb-4 size-7 text-muted-foreground" />
                       <h2 className="text-base font-medium">
                         {ui.pinned
                           ? "No pinned collections"
