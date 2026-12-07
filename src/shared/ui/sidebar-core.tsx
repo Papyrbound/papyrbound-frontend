@@ -1550,7 +1550,7 @@ const SidebarGroupLabel = forwardRef<HTMLDivElement, SidebarGroupLabelProps>(
                 ? ({ "--group-actions-pad": `${group.actionsCount * 28 + 6}px` } as CSSProperties)
                 : undefined,
             className: cn(
-              "flex h-7 w-full shrink-0 cursor-pointer select-none items-center gap-2 px-2 text-left text-muted-foreground outline-none",
+              "flex h-7.5 w-full shrink-0 cursor-pointer select-none items-center gap-2 px-2 text-left text-muted-foreground outline-none",
               "transition-colors duration-80 hover:text-muted-foreground",
               group.actionsCount > 0 && "pr-[var(--group-actions-pad)]",
               "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
@@ -1610,7 +1610,7 @@ const SidebarGroupLabel = forwardRef<HTMLDivElement, SidebarGroupLabelProps>(
         props={{
           "data-sidebar": "group-label",
           className: cn(
-            "flex h-7 shrink-0 items-center gap-2 px-2 text-muted-foreground outline-none",
+            "flex h-7.5 shrink-0 items-center gap-2 px-2 text-muted-foreground outline-none",
             typeClass("caption", sizeVariant),
             className
           ),
@@ -1700,7 +1700,7 @@ const SidebarGroupActions = forwardRef<HTMLDivElement, SidebarGroupActionsProps>
           // right-3.5 lands the last 24px action's centre 26px from the
           // sidebar's inner edge — the rows' badge/action axis, so the header's
           // controls line up with the column below them.
-          "absolute right-3.5 top-2 z-10 flex h-7 items-center gap-1",
+          "absolute right-3.5 top-2 z-10 flex h-7.5 items-center gap-1",
           className
         )}
         {...props}
