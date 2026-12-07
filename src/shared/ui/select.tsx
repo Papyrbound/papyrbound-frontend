@@ -241,9 +241,11 @@ const triggerVariants = cva(
   {
     variants: {
       variant: {
+        // Fluid's dropdowns carry no outline: a soft tint marks the control
+        // at rest on any surface, and deepens on hover. The state is held
+        // while the list is open, since the pointer has left for the list.
         bordered:
-          // Held while its list is open: the pointer has left for the list.
-          "border border-control-border bg-transparent text-foreground hover:bg-hover data-[popup-open]:bg-active",
+          "border border-transparent bg-foreground/[0.06] text-foreground hover:bg-foreground/[0.1] data-[popup-open]:bg-foreground/[0.12]",
         borderless:
           "border border-transparent bg-transparent text-foreground hover:bg-hover data-[popup-open]:bg-active",
       },

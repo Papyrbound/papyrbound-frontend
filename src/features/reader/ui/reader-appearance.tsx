@@ -124,7 +124,7 @@ export function ReaderAppearance({ comic, open, onOpenChange }: Controlled) {
           <Choice label="Reading font" value={ui.font} options={plain("Georgia", "Sans serif")} onChange={(font) => ui.patch({ font })} />
         </Row>
         <Row label="Text size">
-          <div role="group" aria-label="Text size" className="flex h-7 w-36 items-center justify-between rounded-lg border border-border px-0.5">
+          <div role="group" aria-label="Text size" className="flex h-7 w-36 items-center justify-between rounded-lg bg-foreground/[0.06] px-0.5">
             <Button size="icon-sm" variant="ghost" className="size-6 rounded-md" aria-label="Smaller text" disabled={ui.reader.fontSize <= 14} onClick={() => patch({ fontSize: ui.reader.fontSize - 2 })}><Minus /></Button>
             <span aria-live="polite" className="text-xs tabular-nums text-foreground">{ui.reader.fontSize}</span>
             <Button size="icon-sm" variant="ghost" className="size-6 rounded-md" aria-label="Larger text" disabled={ui.reader.fontSize >= 32} onClick={() => patch({ fontSize: ui.reader.fontSize + 2 })}><Plus /></Button>
