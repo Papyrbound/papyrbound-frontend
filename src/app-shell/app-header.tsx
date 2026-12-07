@@ -1,13 +1,11 @@
 "use client";
 
 import { WindowControls } from "./window-controls";
+import { ViewControls } from "./view-controls";
 import { Suspense, useEffect } from "react";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  LayoutGridIcon,
-  ListIcon,
-  PanelRightIcon,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -17,7 +15,6 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
 import { LibraryFilter } from "@/features/library/ui/library-filter";
-import { SelectionToggle } from "@/features/library/ui/bulk-selection-toolbar";
 import { StorageAlert } from "@/features/library/ui/add-book-dialog";
 import { CollectionToolbar } from "@/features/collections/ui/collections-page";
 import { AnnotationsToolbar } from "@/features/annotations/ui/annotations-page";
@@ -115,12 +112,10 @@ export function AppHeader() {
   const router = useRouter();
   const { open: sidebarOpen } = useSidebar();
   useEffect(() => { useWorkspace.setState({ dialog: null }); }, [pathname]);
-  const { view, setView, panelOpen, setPanelOpen } = useWorkspace();
   const gallery =
     pathname === "/library" ||
     pathname === "/reading-lists" ||
     pathname === "/collections";
-  const hasPanel = gallery;
   return (
     // The desktop window has no native title bar: this bar is it. Its empty
     // space drags the window (double-click maximises) and the window's
@@ -159,7 +154,6 @@ export function AppHeader() {
       </Suspense>
       <div className="ml-auto flex shrink-0 items-center gap-2">
         <DemoIndicator />
-        <Suspense><SelectionToggle /></Suspense>
         {pathname === "/annotations" && <AnnotationsToolbar />}
         {pathname === "/reading-lists" && (
           <LibraryFilter iconOnly />
@@ -170,42 +164,7 @@ export function AppHeader() {
           </Suspense>
         )}
         <StorageAlert />
-        {gallery && (
-          <div
-            className="flex h-8 items-center gap-0.5 rounded-control bg-field p-0.5"
-            role="group"
-            aria-label="Library view"
-          >
-            {(["grid", "list"] as const).map((v) => (
-              <Tooltip key={v} content={v === "grid" ? "Grid view" : "List view"}><Button
-                key={v}
-                variant="ghost"
-                size="icon-sm"
-                className={
-                  view === v
-                    ? "size-7 rounded-lg bg-popover text-foreground shadow-soft hover:bg-popover dark:bg-selected-strong dark:hover:bg-selected-strong"
-                    : "size-7 rounded-lg text-text-secondary hover:text-foreground"
-                }
-                aria-label={`${v} view`}
-                aria-pressed={view === v}
-                onClick={() => setView(v)}
-              >
-                {v === "grid" ? <LayoutGridIcon /> : <ListIcon />}
-              </Button></Tooltip>
-            ))}
-          </div>
-        )}
-        {hasPanel && (
-          <Tooltip content={panelOpen ? "Hide details panel" : "Show details panel"}><Button
-            variant={panelOpen ? "secondary" : "ghost"}
-            size="icon-sm"
-            aria-label={panelOpen ? "Hide details panel" : "Show details panel"}
-            aria-pressed={panelOpen}
-            onClick={() => setPanelOpen(!panelOpen)}
-          >
-            <PanelRightIcon />
-          </Button></Tooltip>
-        )}
+        {gallery && pathname !== "/library" && <ViewControls />}
       </div>
       <WindowControls className="-mr-4 ml-3 self-stretch" />
     </header>

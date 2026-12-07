@@ -1,6 +1,7 @@
 "use client";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { useWorkspace } from "@/app-shell/workspace-store";
+import { ViewControls } from "@/app-shell/view-controls";
 import { useActiveLibrary } from "@/features/library/model/use-active-library";
 import { BookGallery } from "./book-gallery";
 import { BookDetailsPanel } from "./book-details-panel";
@@ -26,7 +27,7 @@ export function LibraryPage() {
     <div className="flex h-(--content-height) min-h-0 overflow-hidden">
       <main className="flex min-w-0 flex-1 flex-col" aria-label="Library">
         <ScrollArea className="@container min-h-0 flex-1" viewportClassName="[&>div]:min-w-0! px-5 pt-3 pb-8 md:pl-9 md:pr-7">
-          <div className="mb-4"><LibraryFilter count={visible.length} /></div>
+          <div className="mb-4 flex items-center justify-between gap-3"><LibraryFilter count={visible.length} /><ViewControls /></div>
           <BookGallery
             books={visible}
             emptyMessage={books.length ? `Try another filter to find your ${plural}.` : `Import your first ${noun} to keep your reading in one place.`}
