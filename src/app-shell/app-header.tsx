@@ -122,11 +122,13 @@ export function AppHeader() {
     // buttons sit at its right edge.
     <header data-tauri-drag-region className="sticky top-0 z-30 flex h-11 shrink-0 items-center border-b border-soft-border bg-shell px-4">
       {/* Sits over the sidebar while it's open (as wide as it, less the bar's
-          padding), so the breadcrumbs start where the page does. */}
+          padding), so the breadcrumbs start where the page does. The sidebar
+          button holds the left edge and back/forward the sidebar's right
+          edge, each inset by the bar's padding. */}
       <div
         className={cn(
           "mr-3 flex shrink-0 items-center gap-1 transition-[width] duration-160 ease-out md:mr-0",
-          sidebarOpen ? "md:w-[calc(var(--sidebar-width)-1rem)]" : "md:w-auto md:pr-3",
+          sidebarOpen ? "md:w-[calc(var(--sidebar-width)-1rem)] md:justify-between md:pr-4" : "md:w-auto md:pr-3",
         )}
       >
       <SidebarTrigger size="icon-sm" className="text-muted-foreground [&_svg]:size-[17px]" />
